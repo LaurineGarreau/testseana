@@ -854,8 +854,8 @@ function vCapteursGrid(){
     ${zoom}
     ${S.cview==='carte'?parcMapHTML():`<section class="card"><div class="card-b" style="display:flex;flex-direction:column;gap:12px">
       <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between">
-        <div class="fchips">${[['all','Tous',B.length],['crit','Alerte',cnt('crit')],['warn','À surveiller',cnt('warn')],['ok','OK',cnt('ok')]].concat(S.pmode==='fondu'&&S.offer>=3?[['pred','Pannes probables',PRED.length]]:[]).map(([id,l,n])=>`<button class="fchip" data-cf="${id}" aria-pressed="${S.cf===id}">${id==='pred'?ic('sparkle',14)+' ':''}${l} <span>${n}</span></button>`).join('')}</div>
-        <div class="fchips cmpchips"><span class="muted" style="font-size:12.5px">Comparer :</span>${cols.map(c=>`<button class="fchip" data-dev="${c}" aria-pressed="${c===k}">${esc(DEV.find(d=>d.k===c).n)}</button>`).join('')}</div>
+        <div class="seg cfseg" role="group" aria-label="Filtrer par état">${[['all','Tous',B.length],['crit','Alerte',cnt('crit')],['warn','À surveiller',cnt('warn')],['ok','OK',cnt('ok')]].concat(S.pmode==='fondu'&&S.offer>=3?[['pred','Pannes probables',PRED.length]]:[]).map(([id,l,n])=>`<button data-cf="${id}" aria-pressed="${S.cf===id}">${id==='pred'?ic('sparkle',14)+' ':''}${l} <span class="cfn">${n}</span></button>`).join('')}</div>
+        <label class="cmpsel">${ic('pulse',18)}<span class="sr">Comparer un capteur sur tout le parc</span><select id="cmpsel"><option value="">Comparer un capteur sur le parc…</option>${cols.map(c=>`<option value="${c}" ${c===k?'selected':''}>${esc(DEV.find(d=>d.k===c).n)}</option>`).join('')}</select></label>
       </div>
       ${mx}
       <div class="muted" style="font-size:12.5px">${S.boats.length-B.length} bateaux n’envoient pas de données (stock, mise en service) et ne sont pas affichés. Pastilles choisies pour le ${ro.l.toLowerCase()}.</div>
@@ -3496,6 +3496,8 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let 
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('sumenu')){e.stopPropagation();suClose();}},true);
 {const pp7=pmPanel;pmPanel=function(id){const h=pp7(id),x=pmData().find(y=>y.b.id===id);if(!h||!x||x.st==='ok'||x.st==='nogps')return h;return h.replace('<div class="seg pp-tabs"',`<div class="pp-su">${suiviHTML(id)}</div><div class="seg pp-tabs"`);};}
 
+/* « Comparer » : une liste déroulante au lieu de 10 boutons */
+document.addEventListener('change',e=>{if(e.target.id!=='cmpsel')return;const k=e.target.value;if(!k){S.dev=null;render();return;}const b=document.createElement('button');b.dataset.dev=k;b.hidden=true;document.body.appendChild(b);b.click();b.remove();});
 document.body.dataset.layout=S.layout;renderTop();render();fbBtn();tourBoot();
 
 
