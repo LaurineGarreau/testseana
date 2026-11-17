@@ -1789,3 +1789,13 @@ table.ltab{width:100%;border-collapse:collapse;font-size:13.5px}
 .prow-d dl{flex:1 1 280px;margin:8px 0 0;display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;font-size:14px}.prow-d dt{color:var(--ink-3)}.prow-d dd{margin:0}
 @media (max-width:900px){.prow-m{grid-template-columns:120px minmax(0,1fr) 20px}.prow-m .psp,.prow-m .pcf{display:none}}
 @media (prefers-reduced-motion:reduce){.prow-d{animation:none}.prow-m .xch{transition:none}}
+/* prévisions fondues dans les bateaux */
+.pinl{display:flex;gap:6px;align-items:flex-start;width:100%;text-align:left;margin:6px 0 2px;padding:6px 8px;border:0;border-radius:8px;background:var(--line-2);font:inherit;font-size:14px;color:var(--ink-2);cursor:pointer;min-height:36px}
+.pinl:hover{background:var(--blue-softer);color:var(--ink)}.pinl>svg{flex:none;color:var(--blue);margin-top:2px}
+.pinl b{font-weight:600}.pinl b.is-crit{color:var(--red)}.pinl b.is-warn{color:var(--orange-ink)}.pinl b.is-ok{color:var(--ink)}
+.pinl.is-lock{color:var(--ink-3)}.pinl.is-lock u{color:var(--blue)}
+.ltab .pinl{margin-top:6px}
+.pinb{display:flex;flex-direction:column;gap:8px}
+.pinb-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pinb-h>svg{color:var(--blue)}.pinb-h b{font-size:15px}.pinb-h .muted{font-size:14px}.pinb-h .btn{margin-left:auto;min-height:44px}
+.proto-note .linkbtn{border:0;background:none;padding:0 2px;font:inherit;color:var(--blue);cursor:pointer;text-decoration:underline}
+.proto-note .linkbtn[aria-pressed=true]{font-weight:600;text-decoration:none;color:var(--ink)}

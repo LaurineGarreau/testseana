@@ -767,7 +767,7 @@ function vCapteursGrid(){
   const ro=roleOf(S.role),cols=COLS[S.role],k=S.dev||null;
   const B=withData();
   const worst=b=>{const s=cols.map(c=>V[b.id][c]===undefined?'ok':DEV.find(d=>d.k===c).st(V[b.id])[0]);return s.includes('crit')?'crit':s.includes('warn')?'warn':'ok'};
-  let rows=B.map(b=>({b,w:worst(b)})).filter(r=>S.cf==='all'||r.w===S.cf).sort((a,c)=>RANK[a.w]-RANK[c.w]||a.b.name.localeCompare(c.b.name,'fr'));
+  let rows=B.map(b=>({b,w:worst(b)})).filter(r=>S.cf==='all'||(S.cf==='pred'?predOf(r.b.id).length>0:r.w===S.cf)).sort((a,c)=>RANK[a.w]-RANK[c.w]||a.b.name.localeCompare(c.b.name,'fr'));
   const tot=rows.length,shown=rows.slice(0,S.clim+5);
   const colBad=c=>B.filter(b=>V[b.id][c]!==undefined&&DEV.find(d=>d.k===c).st(V[b.id])[0]!=='ok').length;
   const colMiss=c=>B.filter(b=>V[b.id][c]===undefined).length;
@@ -782,7 +782,7 @@ function vCapteursGrid(){
     return `<article class="scard st-${w}">
       <div class="sc-h"><span class="sc-boat st-${w}">${ic('boat',20)}</span><b><a class="sc-name" href="#capteurs" data-capboat="${b.id}" title="Voir les capteurs de ce bateau">${esc(b.name)}</a></b>${deferred(b.id)?retChip():`<span class="sc-badge b-${bc?bc.s[0]:'ok'}">${ic(STI[bc?bc.s[0]:'ok'],16)} ${bc?esc((SHORT[bc.c]||[bc.d.n])[0]):STL.ok}</span>`}</div>
       ${top?`<div class="sc-v sc-vt">${esc(top.n)} : ${esc(top.main(v))}</div>
-      <p class="sc-d">${esc(top.s[1])+(bad.length>1?` · et ${bad.length-1} autre${bad.length>2?'s':''} point${bad.length>2?'s':''} à regarder`:'')}</p>`:''}${top?locLine(b.id):''}${gpsTag(b.id)}
+      <p class="sc-d">${esc(top.s[1])+(bad.length>1?` · et ${bad.length-1} autre${bad.length>2?'s':''} point${bad.length>2?'s':''} à regarder`:'')}</p>`:''}${S.pmode==='fondu'?predInline(b.id):''}${top?locLine(b.id):''}${gpsTag(b.id)}
       ${dots?`<div class="bdots">${dots}</div>`:''}
       <div class="sc-b">${miss.length?`<button class="btn btn-ghost btn-sm" data-propose="${b.id}|${miss[0]}">Proposer un capteur</button>`:`<a class="btn btn-ghost btn-sm" href="#bateaux" data-go-boat="${b.id}">Voir la fiche</a>`}<a class="btn btn-out btn-sm" href="#capteurs" data-capboat="${b.id}">Voir les capteurs</a></div>
     </article>`};
@@ -801,7 +801,7 @@ function vCapteursGrid(){
     const ds=cols.filter(c=>v[c]!==undefined).map(c=>{const d=DEV.find(x=>x.k===c);return {c,d,s:d.st(v)}}),bc=ds.filter(x=>x.s[0]!=='ok').sort((p,q)=>RANK[p.s[0]]-RANK[q.s[0]])[0];
     const dots=cols.filter(c=>v[c]!==undefined&&DEV.find(x=>x.k===c).st(v)[0]!=='ok').map(c=>{const d=DEV.find(x=>x.k===c),st=d.st(v);return `<span class="bdot" data-gosen="${b.id}|${c}" role="button" tabindex="0" aria-label="Voir la courbe : ${esc(d.n)}" data-tip="${esc(d.main(v))} · ${esc(st[1])}|${esc(b.name)} · ${esc(d.n)}">${sDot(c,v,st[0],38)}</span>`}).join('');
     return `<tr class="lrow" data-capboat="${b.id}">${lcell(b.id,b.name,b.owner)}
-      <td>${top?`<b class="lval st-${top.s[0]}">${esc(top.n)} : ${esc(top.main(v))}</b><small>${esc(top.s[1])}${bad.length>1?` · +${bad.length-1}`:''}</small>`+locLine(b.id,'sm')+gpsTag(b.id):'<span class="muted">—</span>'+gpsTag(b.id)}</td>
+      <td>${top?`<b class="lval st-${top.s[0]}">${esc(top.n)} : ${esc(top.main(v))}</b><small>${esc(top.s[1])}${bad.length>1?` · +${bad.length-1}`:''}</small>`+locLine(b.id,'sm')+gpsTag(b.id)+(S.pmode==='fondu'?predInline(b.id):''):'<span class="muted">—</span>'+gpsTag(b.id)+(S.pmode==='fondu'?predInline(b.id):'')}</td>
       <td><div class="bdots">${dots||'<span class="muted">—</span>'}</div></td>
       <td class="muted">${esc(v.lastSeen)}</td>
       <td>${bc?stPill(bc.s[0],(SHORT[bc.c]||[bc.d.n])[0]):stPill('ok','OK')}</td>${lacts(b.id)}</tr>`};
@@ -829,7 +829,7 @@ function vCapteursGrid(){
       <p class="kd">${top?`${esc(top.val)} · ${esc(top.why)}`:esc(R.serial?'Boîtier '+R.serial:'Export base Seanapps')}</p>${top?locLine(R.id,'sm'):''}
     </article>`}};
   const reals=Object.values(REALS).map(krcard);
-  const board=`<div class="kboard">${[['crit','Alerte'],['warn','À surveiller'],['ok','OK']].filter(([s])=>S.cf==='all'||S.cf===s).map(([s,l])=>{const R=reals.filter(x=>x.w===s),Bs=rows.filter(r=>r.w===s);
+  const board=`<div class="kboard">${[['crit','Alerte'],['warn','À surveiller'],['ok','OK']].filter(([s])=>S.cf==='all'||S.cf==='pred'||S.cf===s).map(([s,l])=>{const R=reals.filter(x=>x.w===s),Bs=rows.filter(r=>r.w===s);
     return `<section class="kcol k-${s}"><div class="kcol-h"><span class="kdot"></span><b>${l}</b><span class="kn">${R.length+Bs.length}</span></div>
       <div class="kcol-b">${R.map(x=>x.h).join('')}${Bs.map(kcard).join('')||(R.length?'':'<p class="muted kempty">Aucun bateau</p>')}</div></section>`}).join('')}</div>`;
   const mx=`${S.cview==='liste'?list:S.cview==='tableau'?board:`<div class="scgrid bgrid">${S.cf==='all'?Object.values(REALS).map(rcard).join(''):''}${shown.map(bcard).join('')}</div>`}
@@ -850,17 +850,17 @@ function vCapteursGrid(){
   return `<div class="top"><div class="h1">Capteurs</div>${infoBtn()}${roleTabs()}<div class="seg cvseg" role="group" aria-label="Affichage du parc">${[['cartes','grid','Grille'],['liste','list','Liste'],['tableau','board','Tableau'],['carte','pin','Carte']].map(([id,i,l])=>`<button data-cview2="${id}" aria-pressed="${(S.cview||'cartes')===id}">${ic(i,16)} ${l}</button>`).join('')}</div></div>
   <div class="wrap">
     <p class="role-intro">${S.cview==='carte'?'<b>Le parc sur la carte.</b> Les bateaux se regroupent quand on dézoome. Survolez un bateau dans la liste pour le repérer sur la carte, touchez-le pour son aperçu.':S.cview==='tableau'?'<b>Le parc en tableau.</b> Une colonne par état : alerte, à surveiller, OK. Touchez une carte pour ouvrir les capteurs du bateau, une pastille pour voir sa courbe.':S.cview==='liste'?'<b>Le parc en liste.</b> Une ligne par bateau, les problèmes en premier. Les pastilles ne montrent que les capteurs à regarder pour votre métier : touchez-en une pour voir sa courbe. « Comparer » montre un capteur sur tout le parc.':'<b>Le parc en cartes.</b> Une carte par bateau, les problèmes en premier. En haut de chaque carte, le capteur qui ne va pas. Les pastilles en bas ne montrent que les capteurs à regarder pour votre métier : ceux qui vont bien sont masqués. « Comparer » montre un capteur sur tout le parc.'}</p>
-    ${predSection(PRED,true)}
+    ${S.pmode==='bloc'?predSection(PRED,true):''}
     ${zoom}
     ${S.cview==='carte'?parcMapHTML():`<section class="card"><div class="card-b" style="display:flex;flex-direction:column;gap:12px">
       <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between">
-        <div class="fchips">${[['all','Tous',B.length],['crit','Alerte',cnt('crit')],['warn','À surveiller',cnt('warn')],['ok','OK',cnt('ok')]].map(([id,l,n])=>`<button class="fchip" data-cf="${id}" aria-pressed="${S.cf===id}">${l} <span>${n}</span></button>`).join('')}</div>
+        <div class="fchips">${[['all','Tous',B.length],['crit','Alerte',cnt('crit')],['warn','À surveiller',cnt('warn')],['ok','OK',cnt('ok')]].concat(S.pmode==='fondu'&&S.offer>=3?[['pred','Pannes probables',PRED.length]]:[]).map(([id,l,n])=>`<button class="fchip" data-cf="${id}" aria-pressed="${S.cf===id}">${id==='pred'?ic('sparkle',14)+' ':''}${l} <span>${n}</span></button>`).join('')}</div>
         <div class="fchips cmpchips"><span class="muted" style="font-size:12.5px">Comparer :</span>${cols.map(c=>`<button class="fchip" data-dev="${c}" aria-pressed="${c===k}">${esc(DEV.find(d=>d.k===c).n)}</button>`).join('')}</div>
       </div>
       ${mx}
       <div class="muted" style="font-size:12.5px">${S.boats.length-B.length} bateaux n’envoient pas de données (stock, mise en service) et ne sont pas affichés. Pastilles choisies pour le ${ro.l.toLowerCase()}.</div>
     </div></section>`}
-    <div class="proto-note">Prototype · ${S.boats.length} bateaux d’exemple. Le guide des 169 capteurs est dans le bouton ⓘ, en haut de la page.</div>
+    <div class="proto-note">Prototype · essai, prévisions de l’IA : <button class="linkbtn" data-pmode="fondu" aria-pressed="${S.pmode==='fondu'}">dans les bateaux</button> ou <button class="linkbtn" data-pmode="bloc" aria-pressed="${S.pmode==='bloc'}">en bloc</button> · ${S.boats.length} bateaux d’exemple. Le guide des 169 capteurs est dans le bouton ⓘ, en haut de la page.</div>
   </div>`;
 }
 
@@ -915,7 +915,7 @@ function capDetail(b){
       ${act&&S.ex.show.length?`<div id="explorer" class="cexp" data-boat="${b.id}">${explorerHTML(b.id)}</div>`:`<div class="muted chint">Touchez un capteur pour voir sa courbe${f.rs.length>1?', plusieurs pour les croiser':''}.</div>`}
     </section>`}).join('');
   const bb=berthBanner(b.id),left=bb+brief;
-  return `<div class="ctop${left?'':' solo'}">${left?`<div class="cleft">${left}</div>`:''}${jr}</div>${predSection(PRED.filter(p=>p.id===b.id),false)}${kitCard(b)}${famHTML}`;
+  return `<div class="ctop${left?'':' solo'}">${left?`<div class="cleft">${left}</div>`:''}${jr}</div>${S.pmode==='bloc'?predSection(PRED.filter(p=>p.id===b.id),false):predBoat(b.id)}${kitCard(b)}${famHTML}`;
 }
 document.addEventListener('click',e=>{const cv=e.target.closest('[data-cview]');if(cv){const k=cv.dataset.cview,f=cv.dataset.cfam;S.ex.grp=f;S.ex.show=[k];S.ex.mode='cartes';S.ex.z=null;if(typeof hideTip==='function')hideTip();render();const ex=document.getElementById('explorer');if(ex)ex.scrollIntoView({behavior:'smooth',block:'center'});return}
   const el=e.target.closest('[data-csen]');if(!el)return;
@@ -3190,6 +3190,20 @@ document.addEventListener('click',e=>{const t=e.target;
     goTo('messages',()=>{const c=convFor(b);S.conv=c.id;S.mdraft={c:c.id,t:`Bonjour${fn&&!/\.$/.test(fn)?' '+fn:''}, ${p.msg}`,from:'IA prédictive : '+p.t};},()=>{const r=document.getElementById('reply');if(r)r.focus({preventScroll:true});return r;});}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.offerOpen){S.offerOpen=false;renderOffers();}});
 document.addEventListener('change',e=>{if(e.target.id==='tboffer'){S.offer=+e.target.value;try{localStorage.setItem('sp-offer',S.offer)}catch(_){}render();}});
+
+/* prévisions « fondues » dans les bateaux (essai) ou en bloc ; choix gardé dans le navigateur */
+S.pmode=(()=>{try{return localStorage.getItem('sp-pmode')||'fondu'}catch(e){return 'fondu'}})();
+const pWhen=p=>p.when.startsWith('avant')?p.when:p.when.startsWith('≈')?'dans '+p.when:'d’ici '+p.when;
+const predOf=id=>PRED.filter(p=>p.id===id).sort((a,c)=>a.days-c.days);
+function predInline(id){const P=predOf(id)[0];if(!P)return'';
+  if(S.offer<3)return `<button class="pinl is-lock" data-offers>${ic('sparkle',14)}<span>Une panne probable · <u>IA prédictive</u></span></button>`;
+  return `<button class="pinl" data-pgo="${P.i}" title="Voir la prévision">${ic('sparkle',14)}<span><b class="is-${urg(P)}">${esc(P.short)} ${esc(pWhen(P))}</b> <span class="muted">· prévu par l’IA</span></span></button>`;}
+function predBoat(id){const L=predOf(id);if(!L.length)return'';
+  if(S.offer<3)return `<section class="blk pinb"><div class="pinb-h">${ic('sparkle',16)}<b>Panne probable</b><button class="btn btn-ghost" data-offers>Découvrir l’IA prédictive</button></div></section>`;
+  return `<section class="blk pinb"><div class="pinb-h">${ic('sparkle',16)}<b>Prévu par l’IA</b><span class="muted">estimation, pas une certitude</span></div><div class="plist2">${L.map(p=>predRow(p,false)).join('')}</div></section>`;}
+document.addEventListener('click',e=>{const t=e.target;
+  const g=t.closest('[data-pgo]');if(g){e.preventDefault();e.stopPropagation();const p=PRED[+g.dataset.pgo];S.pOpen=p.i;goTo('capteurs',()=>{S.capBoat=p.id;},()=>document.querySelector('.pinb')||document.querySelector('.psec'));return;}
+  const m=t.closest('[data-pmode]');if(m){S.pmode=m.dataset.pmode;try{localStorage.setItem('sp-pmode',S.pmode)}catch(_){}render();}},true);
 
 document.body.dataset.layout=S.layout;renderTop();render();fbBtn();tourBoot();
 
