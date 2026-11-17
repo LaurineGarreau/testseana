@@ -1378,3 +1378,26 @@ table.ltab{width:100%;border-collapse:collapse;font-size:13.5px}
 .fchip.pmchip[aria-pressed=false] .pmsw{opacity:.45}
 .pmhid{font-size:14px;font-style:italic}
 .pmctl[hidden]{display:none}
+
+/* v28 · contacter le client */
+.cacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.cacts .btn{min-height:44px}
+.cacts .muted{font-size:14px}
+.bnotif .cacts{margin:8px 0 4px}
+.ccont{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.fcard .ccont:first-of-type{border-top:0}
+.cc-t{display:flex;flex-direction:column;gap:2px;font-size:14px;min-width:0}
+.cc-t b{font-size:15px}
+.cc-r{display:flex;flex-wrap:wrap;gap:8px;align-items:center;grid-column:1}
+.cc-a{display:flex;gap:6px;grid-column:2;grid-row:1/span 2}
+.cc-a .btn{min-height:44px}.cc-a .btn-icon{width:44px;min-width:44px}
+.cc-tel{display:inline-flex;gap:6px;align-items:center;font-size:15px;font-weight:500;color:var(--ink);text-decoration:none;font-variant-numeric:tabular-nums}
+.cc-tel:hover{color:var(--blue)}
+.cc-n{font-size:14px;padding-top:8px}
+.csay{display:flex;flex-direction:column;gap:4px;padding:12px 14px;background:var(--line-2);border-radius:10px;font-size:14px;margin-bottom:6px}
+.cm{max-width:520px}
+.cm .ccont{grid-template-columns:minmax(0,1fr) auto}
+.mdraft{display:flex;gap:8px;align-items:center;padding:8px 12px;margin:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--blue-softer);font-size:14px;color:var(--ink-2)}
+#cmodal[hidden]{display:none}
+#cmodal{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:16px}
+#cmodal[hidden]{display:none}

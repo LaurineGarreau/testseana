@@ -1,5 +1,10 @@
 [
   {
+    "v": "v28",
+    "date": "2026-11-17",
+    "t": "Contacter le client depuis une alerte : Appeler (contacts par préférence, ce qu’il faut dire, noter l’appel) et Envoyer un message prérempli dans la messagerie existante ; bloc « À appeler en cas de problème » dans la fiche (propriétaire, gardien de port ou proche, numéro, préférence)"
+  },
+  {
     "v": "v27",
     "date": "2026-11-17",
     "t": "Carte du parc dans Capteurs (vue « Carte ») : bateaux regroupés en grappes, pastille par état (alerte, hors ligne, à surveiller, position non partagée, OK) avec légende qui sert de filtre, zoom et recentrer, aperçu au clic puis fiche, liste et carte synchronisées au survol ; plan simplifié si la carte ne charge pas"
