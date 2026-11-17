@@ -1,5 +1,10 @@
 [
   {
+    "v": "v41",
+    "date": "2026-11-17",
+    "t": "Corrections : un seul calcul de l’état de chaque bateau, mêmes chiffres en Grille, Liste, Tableau et Carte ; GPS non partagé = bateau à sa place au port avec un picto à part ; « En mer · place au retour » partout pareil. Inclut aussi : carte plein écran et vue bateau en grand avec gestion des capteurs, courbes refaites, icônes justes, suivi des alertes, filtres sur une ligne, une seule offre Pro + IA"
+  },
+  {
     "v": "v40",
     "date": "2026-11-17",
     "t": "Offres avec IA (simulées) : Seanapps Pro, Pro + Assistant IA (analyse du jour et 3 actions conseillées sur le tableau de bord, à la place des recherches toutes prêtes), Pro + IA prédictive (pannes probables dans Capteurs) ; aperçu flouté et « Découvrir l’offre » sinon, comparatif des offres ; Activité refaite (sobre, zoom au clic), graphiques animés seulement quand ils changent"
