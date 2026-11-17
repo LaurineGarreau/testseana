@@ -3336,6 +3336,114 @@ function pmSelect(id,fly){const p=document.getElementById('pmpanel'),w=document.
   if(PM&&PMK[id]){const go=()=>{PM.setView(PMK[id].getLatLng(),Math.max(PM.getZoom(),14),{animate:!RMm()});pmHalo(id);};if(fly)PMC.zoomToShowLayer(PMK[id],go);else go();}}
 {const bp4=buildParcMap;buildParcMap=function(el){bp4(el);setTimeout(pmFit,30);};}
 
+/* ======================= Vue bateau v5 : courbes refaites + gestion complète des capteurs depuis la carte ======================= */
+S.pp={tab:'vue',sk:'battS',per:'7j',open:null};
+try{S.sset=JSON.parse(localStorage.getItem('sp-sset')||'{}')}catch(_){S.sset={}}
+const STU={battS:[' V',2],battM:[' V',1],carb:[' %',0],eau:[' %',0],noires:[' %',0],sol:[' W',0],eh:[' h',0],hum:[' %',0],pres:[' hPa',0],gsm:[' / 5',0]};
+const STH={battS:{v:11.8,st:.1,dir:'<'},battM:{v:12.2,st:.1,dir:'<'},carb:{v:15,st:5,dir:'<'},eau:{v:10,st:5,dir:'<'},noires:{v:80,st:5,dir:'>'},hum:{v:75,st:5,dir:'>'},pres:{v:1000,st:2,dir:'<'}};
+const BOOLT={quai:['Branché','Débranché'],cale:['Sec','Eau détectée'],porte:['Fermée','Ouverte'],mvt:['Aucun mouvement','Mouvement'],fumee:['Pas de fumée','Fumée']};
+const DJ5=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
+const isNum=k=>!!STU[k],isBool=k=>!!BOOLT[k];
+function sget(id,k){return Object.assign({thr:STH[k]?STH[k].v:null,on:true,pause:false},S.sset[id+'|'+k]||{});}
+function sset(id,k,o){S.sset[id+'|'+k]=Object.assign(sget(id,k),o);try{localStorage.setItem('sp-sset',JSON.stringify(S.sset))}catch(_){}}
+const SS5={};
+/* série horaire sur 7 jours pour n'importe quel capteur (données d'exemple) */
+function sSeries(id,k){const key=id+'|'+k;if(SS5[key])return SS5[key];const v=V[id]||{},N=NOWH+1,sd=seedOf(key),r=rng(sd),out=(s=>{s[s.length-1]=typeof v[k]==='number'?v[k]:s[s.length-1];return s});
+  const trip=N-1-(40+sd%60),A=f=>Array.from({length:N},(_,i)=>f(i));let s;
+  if(k==='battS'||k==='hum'||k==='pres'){s=serOf(id)[k==='battS'?'batt':k].slice(-N);}
+  else if(k==='battM')s=out(A(i=>v.battM+.06*Math.sin(i/24*2*Math.PI)+(r()-.5)*.02));
+  else if(k==='carb')s=out(A(i=>i<trip?Math.min(100,v.carb+7):i<trip+3?v.carb+7-(i-trip)*7/3:v.carb));
+  else if(k==='eau')s=out(A(i=>v.eau+9*(1-i/(N-1))));
+  else if(k==='noires')s=out(A(i=>Math.max(0,v.noires-11*(1-i/(N-1)))));
+  else if(k==='eh')s=out(A(i=>i<trip?v.eh-2:i<trip+2?v.eh-2+(i-trip):v.eh));
+  else if(k==='gsm')s=out(A(i=>Math.max(0,Math.min(5,v.gsm+((sd+i)%37===0?-2:(sd+i)%11===0?-1:0)))));
+  else if(k==='sol'){const h0=new Date().getHours();s=A(i=>{const h=((h0-(N-1-i))%24+24)%24;return Math.max(0,Math.sin((h-7)/12*Math.PI))*(v.sol*1.6+40)*(.85+r()*.15)});}
+  else if(isBool(k)){const bad=k==='quai'?v.quai===false:!!v[k],since=k==='quai'&&id==='b2'?CUT:N-1-(6+sd%20);
+    s=A(i=>bad?(i>=since?1:0):(k==='porte'&&Math.abs(i-(N-1-(50+sd%40)))<2?1:0));}
+  else s=A(()=>typeof v[k]==='number'?v[k]:0);
+  return SS5[key]=s;}
+function tLab(hAgo,withDay){const d=new Date(Date.now()-hAgo*36e5);return `${withDay?DJ5[d.getDay()]+' '+d.getDate()+' · ':''}${d.getHours()} h`;}
+const LC5={};let LC5n=0;
+/* la courbe : axes en HTML (texte toujours lisible), tracé en SVG, survol pour lire une valeur */
+function lc5(id,k){const d=DEV.find(z=>z.k===k);if(!d)return'';const per=S.pp.per,step=per==='24h'?1:2,len=per==='24h'?25:169;
+  const raw=sSeries(id,k).slice(-len),pts=[];for(let i=raw.length-1;i>=0;i-=step)pts.unshift(raw[i]);
+  const n=pts.length,ago=j=>(n-1-j)*step,uid='c'+(++LC5n),perL=per==='24h'?'sur 24 h':'sur 7 jours';
+  const xl=(per==='24h'?[24,18,12,6,0]:[168,112,56,0]).map(a=>[100-a/(len-1)*100,a===0?'maintenant':tLab(a,per!=='24h')]);
+  const xs=`<div class="lc5-x">${xl.map(([p,t])=>`<span style="left:${p}%">${t}</span>`).join('')}</div>`;
+  if(isBool(k)){const T=BOOLT[k],runs=[];pts.forEach((b,j)=>{const L=runs[runs.length-1];if(L&&L.b===b)L.e=j;else runs.push({b,s:j,e:j});});
+    const ev=runs.filter(x=>x.b);
+    return `<div class="lc5"><div class="lc5-h"><div><span class="lc5-v">${esc(d.main(V[id]))}</span><span class="muted">${perL}</span></div></div>
+      <div class="lc5-strip" role="img" aria-label="${esc(d.n)} ${perL} : ${ev.length?ev.length+' fois « '+T[1]+' »':'toujours « '+T[0]+' »'}">${runs.map(x=>`<span class="${x.b?'is-bad':'is-ok'}" style="width:${(x.e-x.s+1)/n*100}%">${(x.e-x.s+1)/n>.16?esc(x.b?T[1]:T[0]):''}</span>`).join('')}</div>${xs}
+      <ul class="lc5-ev">${ev.length?ev.map(x=>`<li>${ic('alert',14)}<span><b>${esc(T[1])}</b> · ${tLab(ago(x.s),true)} → ${x.e===n-1?'maintenant':tLab(ago(x.e),true)}</span></li>`).join(''):`<li>${ic('check',14)}<span>${esc(T[0])} pendant toute la période.</span></li>`}</ul></div>`;}
+  const [u,dc]=STU[k]||['',1],f=x=>nf(x,dc),P=per==='24h'?pts:pts.map((x,j)=>(pts[Math.max(0,j-1)]+x+pts[Math.min(n-1,j+1)])/3);P[n-1]=pts[n-1];
+  const cfg=sget(id,k),thr=STH[k]?cfg.thr:null;let lo=Math.min(...P),hi=Math.max(...P);
+  const ms={battS:.4,battM:.4,carb:10,eau:10,noires:10,sol:40,eh:4,hum:6,pres:6,gsm:2}[k]||1;if(hi-lo<ms){const c=(hi+lo)/2;lo=c-ms/2;hi=c+ms/2;}
+  const sp=hi-lo,thrIn=thr!=null&&thr>=lo-sp*1.2&&thr<=hi+sp*1.2;if(thrIn){lo=Math.min(lo,thr);hi=Math.max(hi,thr);}
+  const pd=(hi-lo)*.12,yl=lo-pd,yh=hi+pd,Y=x=>(yh-x)/(yh-yl)*100,X=j=>j/(n-1)*100;
+  const ticks=[hi,(hi+lo)/2,lo],avg=P.reduce((a,b)=>a+b,0)/n,mx=Math.max(...P),mn=Math.min(...P);
+  const line=P.map((x,j)=>`${j?'L':'M'}${X(j).toFixed(2)},${Y(x).toFixed(2)}`).join('');
+  const bad=thr!=null&&(STH[k].dir==='<'?pts[n-1]<thr:pts[n-1]>thr);
+  LC5[uid]={P:pts,f:x=>f(x)+u,lab:j=>j===n-1?'maintenant':tLab(ago(j),true),Y:pts.map(Y)};
+  return `<div class="lc5"><div class="lc5-h"><div><span class="lc5-v ${bad?'is-crit':''}">${f(pts[n-1])}<small>${u}</small></span><span class="muted">maintenant</span></div>
+      <div class="lc5-s"><span>moyenne <b>${f(avg)}</b></span><span>min <b>${f(mn)}</b></span><span>max <b>${f(mx)}</b></span></div></div>
+    <div class="lc5-b"><div class="lc5-y" aria-hidden="true">${ticks.map(t=>`<span style="top:${Y(t)}%">${f(t)}</span>`).join('')}</div>
+      <div class="lc5-plot" data-lc5="${uid}" role="img" aria-label="${esc(d.n)} ${perL} : de ${f(pts[0])} à ${f(pts[n-1])}${u}, minimum ${f(mn)}, maximum ${f(mx)}${thr!=null?', seuil d’alerte '+f(thr)+u:''}">
+        ${ticks.map(t=>`<i class="lc5-g" style="top:${Y(t)}%"></i>`).join('')}
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${line}L100,100L0,100Z" class="lc5-a"/><path d="${line}" class="lc5-l" vector-effect="non-scaling-stroke"/></svg>
+        ${thrIn?`<i class="lc5-t" style="top:${Y(thr)}%"></i><span class="lc5-tl" style="top:${Y(thr)}%">Seuil ${f(thr)}${u}</span>`:''}
+        <i class="lc5-dot" style="left:100%;top:${Y(pts[n-1])}%"></i><i class="lc5-hl" hidden></i><i class="lc5-hd" hidden></i><span class="lc5-tip" hidden></span></div></div>${xs}
+    ${thr!=null&&!thrIn?`<div class="lc5-n">Seuil d’alerte : ${f(thr)}${u}, loin des valeurs de la période.</div>`:''}</div>`;}
+document.addEventListener('mousemove',e=>{const p=e.target.closest&&e.target.closest('.lc5-plot');document.querySelectorAll('.lc5-plot.is-hv').forEach(q=>{if(q!==p){q.classList.remove('is-hv');q.querySelectorAll('.lc5-hl,.lc5-hd,.lc5-tip').forEach(z=>z.hidden=true);}});
+  if(!p)return;const D=LC5[p.dataset.lc5];if(!D)return;const r=p.getBoundingClientRect(),n=D.P.length,j=Math.max(0,Math.min(n-1,Math.round((e.clientX-r.left)/r.width*(n-1)))),x=j/(n-1)*100;
+  p.classList.add('is-hv');const hl=p.querySelector('.lc5-hl'),hd=p.querySelector('.lc5-hd'),tp=p.querySelector('.lc5-tip');
+  hl.hidden=hd.hidden=tp.hidden=false;hl.style.left=x+'%';hd.style.left=x+'%';hd.style.top=D.Y[j]+'%';
+  tp.innerHTML=`<b>${D.f(D.P[j])}</b><span>${D.lab(j)}</span>`;tp.style.left=Math.max(12,Math.min(88,x))+'%';tp.style.top=Math.max(0,D.Y[j]-4)+'%';});
+function ppDefK(id){const x=pmData().find(y=>y.b.id===id);if(x&&x.bad&&(isNum(x.bad.k)||isBool(x.bad.k)))return x.bad.k;return V[id]&&V[id].battS!=null?'battS':(devicesOf(id)[0]||{}).k;}
+function ppSensors(id){const v=V[id],isCom=S.role==='commercial',D=devicesOf(id).sort((p,q)=>RANK[p.s[0]]-RANK[q.s[0]]),miss=DEV.filter(d=>v[d.k]===undefined);
+  const row=d=>{const c=sget(id,d.k),o=S.pp.open===d.k,T=STH[d.k],[u,dc]=STU[d.k]||['',1];
+    const flags=[c.pause?`${ic('clock',14)} En pause jusqu’à demain`:'',!c.on?`${ic('bell',14)} Alertes coupées`:''].filter(Boolean).join(' · ');
+    return `<li class="sx ${o?'is-open':''}"><button class="sx-h" data-ppsen="${d.k}" aria-expanded="${o}">${sDot(d.k,v,d.s[0],36)}<span class="sx-n"><b>${esc(d.n)}</b><span>${esc(d.s[1])}${flags?' · '+flags:''}</span></span><span class="sx-v is-${d.s[0]}">${esc(d.main(v))}</span>${ic('chev',16)}</button>
+      ${o?`<div class="sx-b"><p>${esc(d.what)}</p>${d.subs(v).length?`<ul class="pmf">${d.subs(v).map(([a,b])=>`<li><span>${esc(a)}</span><b>${esc(String(b))}</b></li>`).join('')}</ul>`:''}
+        ${lc5(id,d.k)}
+        <div class="sx-set"><b>Réglages</b>
+          <div class="sx-r"><span>Recevoir les alertes de ce capteur</span><span class="toggle" role="switch" tabindex="0" data-sson="${d.k}" aria-checked="${c.on}" aria-label="Recevoir les alertes de ${esc(d.n)}"></span></div>
+          ${T?`<div class="sx-r"><span>Alerte ${T.dir==='<'?'sous':'au-dessus de'}</span>${isCom?`<b>${nf(c.thr,dc)}${u}</b>`:`<span class="sx-st"><button class="btn btn-out btn-icon" data-sthr="${d.k}|-1" aria-label="Baisser le seuil">${ic('minus',18)}</button><b aria-live="polite">${nf(c.thr,dc)}${u}</b><button class="btn btn-out btn-icon" data-sthr="${d.k}|1" aria-label="Monter le seuil">${ic('plus',18)}</button></span>`}</div>`:''}
+          <div class="sx-a"><button class="btn btn-out" data-stest="${d.k}">${ic('pulse',16)} Tester le capteur</button><button class="btn btn-ghost" data-spause="${d.k}">${ic('clock',16)} ${c.pause?'Reprendre les alertes':'Mettre en pause 24 h'}</button></div></div></div>`:''}</li>`;};
+  return `<section class="pmc"><div class="pmc-h">${ic('pulse',18)}<span>Capteurs installés</span><span class="muted">${D.length} capteurs · ${D.filter(d=>d.s[0]!=='ok').length} à surveiller</span></div><ul class="sxl">${D.map(row).join('')}</ul></section>
+    ${miss.length?`<section class="pmc"><div class="pmc-h">${ic('plus',18)}<span>Capteurs à ajouter</span><span class="muted">pas encore sur ce bateau</span></div><ul class="sxm">${miss.map(d=>`<li><span class="sx-n"><b>${esc(d.n)}</b><span>${esc(d.what)}</span></span>${isCom?`<button class="btn btn-out" data-propose="${id}|opp|${encodeURIComponent('Capteur : '+d.n)}">Proposer</button>`:`<button class="btn btn-ghost" data-ksig="${id}|${d.k}">Signaler au commercial</button>`}</li>`).join('')}</ul></section>`:''}`;}
+function pmPanel(id){const x=pmData().find(y=>y.b.id===id);if(!x)return'';const b=x.b,v=V[id],g=x.g,R=boatRecos(id),keep=S.pm.tab,D=devicesOf(id);S.pm.tab='vue';
+  if(!D.some(d=>d.k===S.pp.sk))S.pp.sk=ppDefK(id);
+  const where=g.k==='sea'?`En mer · ${g.where}`:g.k==='off'?'Position non partagée':`${x.B.short} · ${x.B.port.split(' · ')[0]}`;
+  const recoBody=R.length?`<ol class="prc">${R.map(r=>`<li><span class="prc-i">${ic(r.i,16)}</span><div><b>${esc(r.t)}</b><span>${esc(r.why)}</span>${r.a?`<div class="prc-a">${r.a}</div>`:''}</div></li>`).join('')}</ol>`:'<div class="fempty">Rien à faire pour ce bateau.</div>';
+  const reco=`<section class="pmc pp-reco"><div class="pmc-h">${ic('sparkle',18)}<span>Recommandations</span>${offBadge(2)}</div>${S.offer>=2?recoBody:`<div class="plock"><div class="plock-in" aria-hidden="true" inert>${recoBody}</div><div class="plock-o"><span>L’assistant vous dit quoi faire pour ce bateau.</span><button class="btn btn-pri" data-offers>Découvrir l’offre</button></div></div>`}</section>`;
+  const det=pmDetail(id);S.pm.tab=keep;const ev=det.slice(0,det.indexOf('</section>')+10),sd=DEV.find(z=>z.k===S.pp.sk);
+  const per=`<div class="seg" role="group" aria-label="Période">${[['24h','24 h'],['7j','7 jours']].map(([k,l])=>`<button data-ppper="${k}" aria-pressed="${S.pp.per===k}">${l}</button>`).join('')}</div>`;
+  const chart=`<section class="pmc pp-ch"><div class="pmc-h">${ic('pulse',18)}<span>${esc(sd?sd.n:'')}</span><span class="pp-chp">${per}</span></div>${lc5(id,S.pp.sk)}</section>`;
+  const tiles=`<section class="pmc"><div class="pmc-h">${ic('grid',18)}<span>Mesures</span><span class="muted">touchez pour voir la courbe</span></div>
+    <div class="pmk">${D.sort((p,q)=>RANK[p.s[0]]-RANK[q.s[0]]).slice(0,8).map(d=>`<button class="pmkt" data-ppsk="${d.k}" aria-pressed="${d.k===S.pp.sk}">${sDot(d.k,v,d.s[0],34)}<span><span class="muted">${esc(d.n)}</span><b>${esc(d.main(v))}</b></span></button>`).join('')}</div>
+    <div class="pmacts"><button class="btn btn-out" data-pptab="cap">${ic('pulse',16)} Gérer les capteurs</button></div></section>`;
+  const J=typeof journal==='function'?journal(b):[];
+  const body=S.pp.tab==='cap'?`<div class="pp-one">${ppSensors(id)}</div>`
+    :S.pp.tab==='jr'?`<div class="pp-one"><section class="pmc">${J.length?`<ol class="jrnl">${J.map(e=>`<li class="is-${e[2]}"><span class="jd">${esc(e[0])}</span><span>${esc(e[1])}</span></li>`).join('')}</ol>`:'<div class="fempty">Rien dans le journal.</div>'}</section></div>`
+    :`<div class="pp-g">${ev}${reco}${chart}${tiles}</div>`;
+  return `<div class="pp-h"><div class="pp-t"><b>${esc(b.name)}</b>${stChip(boatState(id))}</div><a class="btn btn-ghost" href="#bateaux" data-go-boat="${id}">Ouvrir la fiche</a><button class="btn btn-ghost btn-icon" data-ppclose aria-label="Fermer et revenir à la carte" title="Fermer">${ic('x',18)}</button></div>
+    <div class="pp-s">${esc(b.model||'')} · ${esc(capW(b.owner))} · ${esc(where)} · mis à jour ${esc(v.lastSeen||'—')}</div>
+    <div class="seg pp-tabs" role="tablist">${[['vue','Vue d’ensemble'],['cap',`Capteurs (${D.length})`],['jr','Journal']].map(([k,l])=>`<button role="tab" data-pptab="${k}" aria-selected="${S.pp.tab===k}" aria-pressed="${S.pp.tab===k}">${l}</button>`).join('')}</div>
+    ${body}`;}
+function ppRe(){const p=document.getElementById('pmpanel');if(!p||!S.pm.sel)return;const st=p.scrollTop;p.innerHTML=pmPanel(S.pm.sel);p.scrollTop=st;}
+{const ps5=pmSelect;pmSelect=function(id,fly){if(id&&id!==S.pm.sel){S.pp.tab='vue';S.pp.open=null;S.pp.sk=ppDefK(id);}ps5(id,fly);};}
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!t.closest('#pmpanel'))return;const id=S.pm.sel;let a;
+  if(a=t.closest('[data-pptab]')){S.pp.tab=a.dataset.pptab;ppRe();document.getElementById('pmpanel').scrollTop=0;return;}
+  if(a=t.closest('[data-ppsk]')){S.pp.sk=a.dataset.ppsk;ppRe();return;}
+  if(a=t.closest('[data-ppper]')){S.pp.per=a.dataset.ppper;ppRe();return;}
+  if(a=t.closest('[data-ppsen]')){const k=a.dataset.ppsen;S.pp.open=S.pp.open===k?null:k;ppRe();return;}
+  if(a=t.closest('[data-sson]')){const k=a.dataset.sson,on=!sget(id,k).on;sset(id,k,{on});ppRe();toast(on?'Alertes réactivées pour ce capteur':'Alertes coupées pour ce capteur');return;}
+  if(a=t.closest('[data-sthr]')){const [k,s]=a.dataset.sthr.split('|'),T=STH[k],c=sget(id,k);sset(id,k,{thr:+(c.thr+(+s)*T.st).toFixed(2)});ppRe();return;}
+  if(a=t.closest('[data-spause]')){const k=a.dataset.spause,p=!sget(id,k).pause;sset(id,k,{pause:p});ppRe();toast(p?'Alertes en pause jusqu’à demain':'Alertes reprises');return;}
+  if(a=t.closest('[data-stest]')){const k=a.dataset.stest,d=DEV.find(z=>z.k===k);a.disabled=true;a.innerHTML=`${ic('clock',16)} Test en cours…`;setTimeout(()=>{toast(online(id)?`${d.n} a répondu : ${d.main(V[id])}`:'Pas de réponse : le boîtier est hors ligne');ppRe();},900);return;}
+},true);
+document.addEventListener('keydown',e=>{const t=e.target;if((e.key==='Enter'||e.key===' ')&&t.matches&&t.matches('#pmpanel [data-sson]')){e.preventDefault();t.click();}});
+
 document.body.dataset.layout=S.layout;renderTop();render();fbBtn();tourBoot();
 
 
