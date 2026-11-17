@@ -348,7 +348,7 @@ const PEOPLE={directeur:{n:'Laurine G.',t:'Directrice de concession'},commercial
 const roleTabs=()=>''; /* bloc « Voir comme » retiré : chaque profil voit sa propre vue */
 function setUser(u){S.user=u;S.role=u;try{localStorage.setItem('sp-user',u);localStorage.setItem('sp-role',u)}catch(_){}if(typeof renderTop==='function')renderTop();render();}
 const kpi=(l,v,s,st='')=>`<section class="card kpi ${st?'is-'+st:''}"><small>${l}</small><b>${v}</b><span class="s">${s}</span></section>`;
-const stChip=s=>s==='crit'?`<span class="sc-badge b-crit">${ic('alert',14)} Alerte</span>`:s==='warn'?`<span class="sc-badge b-warn">${ic('alert',14)} À surveiller</span>`:s==='off'?`<span class="sc-badge b-none">${ic('wifi',14)} Pas de données</span>`:`<span class="sc-badge b-ok">${ic('check',14)} OK</span>`;
+const stChip=s=>s==='crit'?`<span class="sc-badge b-crit">${ic('alert',14)} Alerte</span>`:s==='warn'?`<span class="sc-badge b-warn">${ic('alert',14)} À surveiller</span>`:s==='off'?`<span class="sc-badge b-none">${ic('sigoff',14)} Pas de données</span>`:`<span class="sc-badge b-ok">${ic('check',14)} OK</span>`;
 
 /* ======================= Tableau de bord ======================= */
 
@@ -660,17 +660,17 @@ function sensorLook(k,v){
   else if(k==='quai')L.icon=v.quai?'plug':'unplug';
   else if(k==='sol'){L.p=cl(v.sol/200*100);L.icon=v.sol>0?'sun':'sundim';}
   else if(k==='eh'){L.p=cl(v.eh/v.next*100);L.icon='gauge';}
-  else if(k==='carb'||k==='eau'||k==='noires'){L.liq=cl(v[k]);L.lc=LIQ[k];L.icon=k==='carb'?'fuel':'droplet';}
+  else if(k==='carb'||k==='eau'||k==='noires'){L.liq=cl(v[k]);L.lc=LIQ[k];L.icon=k==='carb'?'fuel':k==='noires'?'toilet':'droplet';}
   else if(k==='cale'){L.liq=v.cale?45:0;L.lc=LIQ.cale;L.icon='waves';}
   else if(k==='porte')L.icon=v.porte?'dooro':'doorc';
-  else if(k==='mvt')L.icon=v.mvt?'person':'shield';
-  else if(k==='fumee')L.icon=v.fumee?'flame':'shield';
-  else if(k==='hum'){L.p=cl(v.hum);L.icon='droplet';}
-  else if(k==='gsm'){L.p=cl(v.gsm/5*100);L.icon='wifi';}
+  else if(k==='mvt')L.icon='person';
+  else if(k==='fumee')L.icon=v.fumee?'flame':'smoke';
+  else if(k==='hum'){L.p=cl(v.hum);L.icon='droplets';}
+  else if(k==='gsm'){L.p=cl(v.gsm/5*100);L.icon=sigIc(v.gsm);}
   else if(k==='hubB'){L.p=cl(v.hubB);L.icon=v.hubB>66?'batfull':v.hubB>33?'batmed':'batlow';}
-  else if(k==='sat'){L.p=cl(v.sat/12*100);L.icon='compass';}
+  else if(k==='sat'){L.p=cl(v.sat/12*100);L.icon='satellite';}
   else if(k==='tc'){L.p=cl((v.tc+5)/40*100);L.icon='thermo';}
-  else if(k==='pres'){L.mark=Math.max(0,Math.min(1,(v.pres-980)/60));L.icon='gauge';}
+  else if(k==='pres'){L.mark=Math.max(0,Math.min(1,(v.pres-980)/60));L.icon='cloudsun';}
   return L;
 }
 let _dotN=0;
@@ -730,7 +730,7 @@ function journal(b){
 }
 function tabCapteurs(b){
   const v=V[b.id],ro=roleOf(S.role);S.cb=b.id;
-  if(!v)return `<div class="blk offline"><div class="medal">${ic('wifi',28,1.6)}</div><div style="flex:1;min-width:200px"><b>${esc(b.name)} n’envoie pas encore de données</b><div class="muted">${NOBOX[b.id]}</div></div>${b.steps?`<button class="btn btn-out btn-sm" data-ftab="suivi">Voir la mise en service</button>`:''}</div>`;
+  if(!v)return `<div class="blk offline"><div class="medal">${ic('sigoff',28,1.6)}</div><div style="flex:1;min-width:200px"><b>${esc(b.name)} n’envoie pas encore de données</b><div class="muted">${NOBOX[b.id]}</div></div>${b.steps?`<button class="btn btn-out btn-sm" data-ftab="suivi">Voir la mise en service</button>`:''}</div>`;
   const {svg,list,zi}=boatPlan(b);
   const J=journal(b);
   const CH4={
@@ -758,7 +758,7 @@ const COLS={
   commercial:['cale','porte','mvt','battS','hum','eh','quai','gsm','carb','noires'],
   directeur:['battS','quai','cale','gsm','eh','hum','porte','battM','carb','noires']
 };
-const SHORT={battS:['Batt. service','V'],battM:['Batt. moteur','V'],quai:['Prise de quai',''],eh:['Révision dans',''],cale:['Cale',''],porte:['Porte',''],mvt:['Mouvement',''],hum:['Humidité',''],carb:['Carburant',''],noires:['Eaux noires',''],gsm:['Réseau',''],eau:['Eau douce',''],pres:['Pression','hPa'],fumee:['Fumée',''],sol:['Solaire','']};
+const SHORT={battS:['Batt. service','V'],battM:['Batt. moteur','V'],quai:['Prise de quai',''],eh:['Révision moteur',''],cale:['Cale',''],porte:['Porte',''],mvt:['Mouvement',''],hum:['Humidité',''],carb:['Carburant',''],noires:['Eaux noires',''],gsm:['Réseau',''],eau:['Eau douce',''],pres:['Pression','hPa'],fumee:['Fumée',''],sol:['Solaire','']};
 function cellVal(k,v){
   switch(k){case'battS':return nf(v.battS,1);case'battM':return nf(v.battM,1);case'quai':return v.quai?'Branché':'Coupé';case'eh':return (v.next-v.eh)+' h';case'cale':return v.cale?'Eau':'Sec';
   case'porte':return v.porte?'Ouverte':'Fermée';case'mvt':return v.mvt?'Oui':'Non';case'hum':return nf(v.hum)+' %';case'carb':return v.carb+' %';case'noires':return v.noires+' %';case'gsm':return v.gsm+'/5';default:return DEV.find(d=>d.k===k).main(v)}
@@ -777,7 +777,7 @@ function vCapteursGrid(){
   const bcard=({b})=>{const v=V[b.id],ds=cols.filter(c=>v[c]!==undefined).map(c=>{const d=DEV.find(x=>x.k===c);return {c,d,s:d.st(v)}});
     const all=devicesOf(b.id),bad=all.filter(d=>d.s[0]!=='ok').sort((p,q)=>RANK[p.s[0]]-RANK[q.s[0]]),w=worst(b),top=bad[0];
     const miss=isCom?cols.filter(c=>v[c]===undefined&&PROD[c]&&!S.sent[sentKey(b.id,c)]):[];
-    const bc=ds.filter(x=>x.s[0]!=='ok').sort((p,q)=>RANK[p.s[0]]-RANK[q.s[0]])[0];
+    const bc=top?{c:top.k,d:top,s:top.s}:null;
     const dots=cols.filter(c=>v[c]===undefined||DEV.find(x=>x.k===c).st(v)[0]!=='ok').map(c=>{if(v[c]===undefined)return `<span class="bmiss ${isCom&&PROD[c]?'sell':''}" data-tip="${isCom&&PROD[c]?'À proposer':'Pas de capteur'}|${esc(b.name)} · ${esc(DEV.find(d=>d.k===c).n)}">—</span>`;const d=DEV.find(x=>x.k===c),st=d.st(v);return `<span class="bdot ${c===k?'on':''}" data-gosen="${b.id}|${c}" role="button" tabindex="0" aria-label="Voir la courbe : ${esc(d.n)}" data-tip="${esc(d.main(v))} · ${esc(st[1])}|${esc(b.name)} · ${esc(d.n)}">${sDot(c,v,st[0],34)}</span>`}).join('');
     return `<article class="scard st-${w}">
       <div class="sc-h"><span class="sc-boat st-${w}">${ic('boat',20)}</span><b><a class="sc-name" href="#capteurs" data-capboat="${b.id}" title="Voir les capteurs de ce bateau">${esc(b.name)}</a></b>${deferred(b.id)?retChip():`<span class="sc-badge b-${bc?bc.s[0]:'ok'}">${ic(STI[bc?bc.s[0]:'ok'],16)} ${bc?esc((SHORT[bc.c]||[bc.d.n])[0]):STL.ok}</span>`}</div>
@@ -872,10 +872,10 @@ const XROW=[
   {k:'tc',n:'Température cabine',x:'temp',main:v=>v.tc+' °C',st:v=>v.tc<3?['warn','Risque de gel']:ST_OK('Normale')}
 ];
 const CFAM=[
-  {id:'systeme',l:'Système',sub:'Le boîtier Seanapps : réseau, alimentation, position',i:'wifi',rows:['gsm','hubB','sat']},
+  {id:'systeme',l:'Système',sub:'Le boîtier Seanapps : réseau, alimentation, position',i:'signal',rows:['gsm','hubB','sat']},
   {id:'energie',l:'Énergie',sub:'Batteries, courant du port, solaire',i:'zap',rows:['battS','battM','quai','sol']},
   {id:'securite',l:'Sécurité',sub:'Porte, présence, eau dans la cale, fumée',i:'shield',rows:['porte','mvt','cale','fumee']},
-  {id:'environnement',l:'Environnement',sub:'L’air dans la cabine et la météo',i:'droplet',rows:['hum','tc','pres']},
+  {id:'environnement',l:'Environnement',sub:'L’air dans la cabine et la météo',i:'droplets',rows:['hum','tc','pres']},
   {id:'usage',l:'Usage',sub:'Moteur et réservoirs : comment le bateau est utilisé',i:'gauge',rows:['eh','carb','eau','noires']}
 ];
 const XOF={battS:'batt',hum:'hum',pres:'pres',tc:'temp',gsm:'sig'};
@@ -1821,7 +1821,7 @@ function regRow(r){
     <input type="checkbox" class="scb" data-rsel="${r.id}" ${sel?'checked':''} aria-label="Sélectionner ${esc(r.name)}">
     <div class="sbody">
       <div class="shead"><b>${esc(r.name)}</b><span class="muted">HIN : ${r.hin}</span><span class="chip ${r.prio==='crit'?'c-red':'c-orange'}">${r.prio==='crit'?'Priorité forte':'À vérifier'}</span></div>
-      <div class="sreasons">${r.reasons.map(x=>`<span class="sreason">${ic(/Boîtier|App|moteur/.test(x)?'wifi':/livraison|commande/.test(x)?'alert':'clock',14)}${esc(x)}</span>`).join('')}</div>
+      <div class="sreasons">${r.reasons.map(x=>`<span class="sreason">${ic(/Boîtier|App|moteur/.test(x)?'signal':/livraison|commande/.test(x)?'alert':'clock',14)}${esc(x)}</span>`).join('')}</div>
       ${a&&!editing?`<div class="sdone">${ic('check',16,2.4)}<span><b>${ANS[a.a]}</b>${a.a==='livre'?` le ${frD(a.date)}${a.client?` · ${esc(a.client)}`:''}`:''}</span><button class="btn btn-ghost btn-xs" data-redit="${r.id}">Modifier</button></div>`
       : r.guess&&!editing?`<div class="sguess"><div><b>Mise en service probable le ${frD(r.guess.date)}</b>${r.guess.client?` · client ${esc(r.guess.client)}`:''}<div class="muted" style="font-size:12.5px">Déduit des données : ${esc(r.guess.why)}.</div></div>
           <div class="sgact"><button class="btn btn-out btn-xs" data-rconf="${r.id}">Confirmer</button><button class="btn btn-ghost btn-xs" data-redit="${r.id}">Choisir une autre réponse</button></div></div>`
@@ -2512,7 +2512,7 @@ function gps(id){const b=S.boats.find(x=>x.id===id)||{};
   return {k:'sea',lat:la-0.04-(s%9)*0.012,lon:lo-0.12-(s%7)*0.03,time,where:`Au large de ${B.port.split(' · ').pop()}`,B,since:`${h-1} h ${String(mn).padStart(2,'0')}`};}
 const fmtLL=(la,lo)=>`${Math.abs(la).toFixed(4).replace('.',',')}° ${la>=0?'N':'S'} · ${Math.abs(lo).toFixed(4).replace('.',',')}° ${lo>=0?'E':'O'}`;
 /* picto neutre : le client a choisi de ne pas partager sa position (ce n’est pas une alerte) */
-const gpsOffTag=(cls='')=>`<span class="gpsoff ${cls}">${ic('pinoff',16)}Position non partagée par le propriétaire</span>`;
+const gpsOffTag=(cls='')=>`<span class="gpsoff ${cls}">${ic('pinoff',16)}GPS non partagé par le propriétaire</span>`;
 const gpsTag=id=>gps(id).k==='off'?gpsOffTag('sm'):'';
 function posChip(id){const g=gps(id);
   return g.k==='port'?`<span class="chip c-grey">${ic('anchor',14)} Au port</span>`:g.k==='sea'?`<span class="chip c-blue">${ic('compass',14)} En mer</span>`:g.k==='off'?`<span class="chip c-grey">${ic('pinoff',14)} Position non partagée</span>`:'';}
@@ -2539,7 +2539,7 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-copy]');if
 I.wifioff='<path d="M12 20h.01"/><path d="M8.5 16.43a5 5 0 0 1 7 0"/><path d="M5 12.86a10 10 0 0 1 5.17-2.69"/><path d="M19 12.86a10 10 0 0 0-2.01-1.52"/><path d="M2 8.82a15 15 0 0 1 4.18-2.65"/><path d="M22 8.82a15 15 0 0 0-11.29-3.76"/><path d="m2 2 20 20"/>';
 I.plus='<path d="M12 5v14M5 12h14"/>';I.minus='<path d="M5 12h14"/>';
 S.pm={c:null,z:null,f:{crit:true,off:true,warn:true,nogps:true,ok:true},sel:null};
-const PMS={crit:['Alerte','alert'],off:['Hors ligne','wifioff'],warn:['À surveiller','eye'],nogps:['Position non partagée','pinoff'],ok:['OK','check']};
+const PMS={crit:['Alerte','alert'],off:['Hors ligne','sigoff'],warn:['À surveiller','eye'],nogps:['Position non partagée','pinoff'],ok:['OK','check']};
 const PMO={crit:0,off:1,warn:2,nogps:3,ok:4};
 const pmSw=(k,cls='')=>`<span class="pmsw pm-${k} ${cls}" aria-hidden="true">${ic(PMS[k][1],cls?18:14,2)}</span>`;
 /* état sur la carte : celui des capteurs du métier connecté, puis boîtier hors ligne, puis position non partagée */
@@ -2864,7 +2864,7 @@ function vGuides(){
       <div class="gnav"><button class="btn btn-out" data-gstep="${i-1}" ${i===0?'disabled':''}>${ic('back',16)} Précédent</button>${i<n-1?`<button class="btn btn-pri" data-gstep="${i+1}">Suivant ${ic('chev',16)}</button>`:`<button class="btn btn-pri" data-gopen="">${ic('check',16)} C’est réglé</button>`}</div>
       <div class="muted gfoot">Votre technicien : ${esc(c.tech)}, ${esc(CONC.n)} · ${telTxt(CONC.tel)} (numéro d’exemple)</div></div></section></div>`;}
   const L=Object.entries(GUIDES).map(([k,G])=>({k,G,w:G.why(c)})).sort((p,q)=>(q.w?1:0)-(p.w?1:0));
-  return head+`<div class="gtoday"><b>${esc(c.b.name)} aujourd’hui</b><span>${c.on?`${ic('check',16)} Boîtier en ligne (${c.gsm}/5)`:`${ic('wifi',16)} Boîtier hors ligne ${esc(c.since)}`}</span><span>${ic('pin',16)} ${esc(c.B.short)} · ${esc(c.port)}</span><span>${ic('batmed',16)} ${c.sens.length} capteur${c.sens.length>1?'s':''} sans fil${c.low.length?` · ${c.low.length} pile${c.low.length>1?'s':''} faible${c.low.length>1?'s':''}`:''}</span></div>
+  return head+`<div class="gtoday"><b>${esc(c.b.name)} aujourd’hui</b><span>${c.on?`${ic('check',16)} Boîtier en ligne (${c.gsm}/5)`:`${ic('sigoff',16)} Boîtier hors ligne ${esc(c.since)}`}</span><span>${ic('pin',16)} ${esc(c.B.short)} · ${esc(c.port)}</span><span>${ic('batmed',16)} ${c.sens.length} capteur${c.sens.length>1?'s':''} sans fil${c.low.length?` · ${c.low.length} pile${c.low.length>1?'s':''} faible${c.low.length>1?'s':''}`:''}</span></div>
     <div class="ggrid">${L.map(({k,G,w})=>`<button class="card gcard ${w?'is-reco':''}" data-gopen="${k}">${gIll(G.steps(c)[0][0])}${w?`<span class="gwhy">${ic('alert',14)} Conseillé pour ${esc(c.b.name)}</span>`:''}<b>${esc(G.t)}</b><span class="muted">${esc(G.intro(c))}</span><span class="gcta">${G.steps(c).length} étapes ${ic('chev',14)}</span></button>`).join('')}</div>
     <section class="card"><div class="card-b"><h3 style="margin:0 0 8px">Vos questions, nos réponses pour ${esc(c.b.name)}</h3><div class="faq">${faqFor(c).map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div></div></section></div>`;}
 document.addEventListener('click',e=>{
@@ -2884,7 +2884,7 @@ const PEOPLE_FN=()=>(PEOPLE[S.user]||PEOPLE[S.role]||{n:''}).n.split(' ')[0];
 const avatar=n=>{const p=capW(n||'').split(' ').filter(Boolean);return `<span class="dav" aria-hidden="true">${esc((p[0]||'?')[0]+(p[1]?p[1][0]:''))}</span>`;};
 const fleetB=()=>withData().filter(b=>!b.real);
 function stateCounts(){const B=fleetB(),off=B.filter(b=>!online(b.id)).length,st=B.map(b=>boatState(b.id));
-  return [['ok','OK',st.filter(s=>s==='ok').length,'check'],['warn','À surveiller',st.filter(s=>s==='warn').length,'eye'],['crit','En alerte',st.filter(s=>s==='crit').length,'alert'],['off','Boîtiers hors ligne',off,'wifi']];}
+  return [['ok','OK',st.filter(s=>s==='ok').length,'check'],['warn','À surveiller',st.filter(s=>s==='warn').length,'eye'],['crit','En alerte',st.filter(s=>s==='crit').length,'alert'],['off','Boîtiers hors ligne',off,'sigoff']];}
 /* série principale selon le métier */
 function mainSeries(){
   if(S.role==='commercial'){const M=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.'],V2=[380,0,950,1420,2100,1680,760,310,540,890,180];
@@ -3035,7 +3035,7 @@ document.addEventListener('mouseover',e=>{const h=e.target.closest&&e.target.clo
 
 /* Tableau de bord · version « Activité » refaite : peu de couleurs, zoom et listes au clic */
 S.act={day:null,fam:null,st:null};let ACT_LAST=null;
-const ACT_FAM=[['bat','Batteries','zap',14,['battS','battM','quai','sol']],['box','Boîtier et réseau','wifi',9,['gsm']],['mot','Moteur','gauge',6,['eh','carb']],['met','Météo et humidité','droplet',5,['hum','pres','tc']]];
+const ACT_FAM=[['bat','Batteries','zap',14,['battS','battM','quai','sol']],['box','Boîtier et réseau','signal',9,['gsm']],['mot','Moteur','gauge',6,['eh','carb']],['met','Météo et humidité','droplet',5,['hum','pres','tc']]];
 function vActivite(){const AK={d:String(S.act.day),f:S.act.fam,s:S.act.st},A0=ACT_LAST||{};ACT_LAST=AK;const anD=AK.d!==A0.d,anF=AK.f!==A0.f,anS=AK.s!==A0.s;const A=weekDays(11),avg=A.reduce((a,b)=>a+b,0)/7,mx=Math.max(...A,1),RM_=RMm();
   const SC=stateCounts(),tot=fleetB().length,okp=Math.round(SC[0][2]/tot*100);
   const doneT=S.tasks.filter(t=>t.done).length,openT=S.tasks.filter(t=>!t.done).length;
@@ -3275,10 +3275,10 @@ function boatRecos(id){const b=boat(id),v=V[id]||{},g=gps(id),out=[],isCom=S.rol
   const P=S.offer>=3&&typeof predOf==='function'?predOf(id)[0]:null;
   if(v.quai===false&&g.k!=='sea')out.push({sc:10,i:'plug',t:'Faire rebrancher la prise de quai',why:`Débranchée ${(v.since||{}).quai||'depuis hier'}${v.battS<12.2?`, batterie à ${nf(v.battS,1)} V : sans courant, la pompe de cale peut s’arrêter`:''}.`,a:`<button class="btn btn-out" data-call="${id}|quai">${ic('phone',16)} Appeler</button><button class="btn btn-ghost" data-cmsg="${id}|quai">${ic('msg',16)} Message</button>`});
   if(v.cale)out.push({sc:12,i:'droplet',t:g.k==='sea'?'Joindre le client en mer tout de suite':'Envoyer quelqu’un à bord',why:'De l’eau est détectée dans la cale : possible voie d’eau.',a:`<button class="btn btn-out" data-call="${id}|cale">${ic('phone',16)} Appeler</button>`});
-  if(!online(id))out.push({sc:7,i:'wifi',t:'Envoyer le guide « boîtier hors ligne »',why:`Plus de données ${(v.since||{}).gsm||'depuis ce matin'} (${v.gsm}/5 barres). Le client peut régler ça seul en 5 minutes.`,a:`<button class="btn btn-out" data-gsend="${id}|off">${ic('book',16)} Envoyer le guide</button>`});
+  if(!online(id))out.push({sc:7,i:'sigoff',t:'Envoyer le guide « boîtier hors ligne »',why:`Plus de données ${(v.since||{}).gsm||'depuis ce matin'} (${v.gsm}/5 barres). Le client peut régler ça seul en 5 minutes.`,a:`<button class="btn btn-out" data-gsend="${id}|off">${ic('book',16)} Envoyer le guide</button>`});
   if(P)out.push({sc:8,i:'sparkle',t:`Anticiper : ${P.short.toLowerCase()} ${pWhen(P)}`,why:`${P.obs} Confiance ${CONF[P.conf].toLowerCase()}.`,a:canPlan?`<button class="btn btn-out" data-pplan="${P.i}">${ic('clock',16)} Planifier</button>`:`<button class="btn btn-out" data-pmsg="${P.i}">${ic('msg',16)} Prévenir</button>`});
   if(v.next!=null&&v.eh!=null&&v.next-v.eh<=10)out.push({sc:6,i:'gauge',t:`Planifier la révision ${v.next} h`,why:`Plus que ${v.next-v.eh} h moteur avant l’échéance.`,a:canPlan?`<a class="btn btn-out" href="#capteurs" data-capboat="${id}">Voir le moteur</a>`:''});
-  if(v.hum>75)out.push({sc:5,i:'droplet',t:isCom?'Proposer un déshumidificateur':'Aérer le bateau au prochain passage',why:`Humidité cabine à ${nf(v.hum)} % : risque de moisissure.`,a:isCom?`<button class="btn btn-out" data-propose="${id}|opp|${encodeURIComponent('Déshumidificateur + hivernage surveillé')}">Proposer</button>`:''});
+  if(v.hum>75)out.push({sc:5,i:'droplets',t:isCom?'Proposer un déshumidificateur':'Aérer le bateau au prochain passage',why:`Humidité cabine à ${nf(v.hum)} % : risque de moisissure.`,a:isCom?`<button class="btn btn-out" data-propose="${id}|opp|${encodeURIComponent('Déshumidificateur + hivernage surveillé')}">Proposer</button>`:''});
   if(g.k==='sea'&&typeof laterOf==='function'&&laterOf(id).length)out.push({sc:4,i:'anchor',t:'À voir au retour au port',why:`${laterOf(id).map(d=>d.n.toLowerCase()).join(', ')} : non urgent, le bateau est en mer.`,a:''});
   if(!out.length&&typeof techRecos==='function'&&!isCom){const r=techRecos(b)[0];if(r)out.push({sc:2,i:'target',t:`Conseiller un ${devName(r.k).toLowerCase()}`,why:r.obs+'.',a:`<button class="btn btn-ghost" data-ksig="${id}|${r.k}">Signaler au commercial</button>`});}
   return out.sort((a,c)=>c.sc-a.sc).slice(0,3);}
@@ -3443,6 +3443,24 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!t.closest
   if(a=t.closest('[data-stest]')){const k=a.dataset.stest,d=DEV.find(z=>z.k===k);a.disabled=true;a.innerHTML=`${ic('clock',16)} Test en cours…`;setTimeout(()=>{toast(online(id)?`${d.n} a répondu : ${d.main(V[id])}`:'Pas de réponse : le boîtier est hors ligne');ppRe();},900);return;}
 },true);
 document.addEventListener('keydown',e=>{const t=e.target;if((e.key==='Enter'||e.key===' ')&&t.matches&&t.matches('#pmpanel [data-sson]')){e.preventDefault();t.click();}});
+
+/* icônes capteurs : réseau mobile en barres, humidité, météo, satellites, eaux noires, fumée */
+Object.assign(I,{
+  signal:'<path d="M2 20h.01M7 20v-4M12 20v-8M17 20V8M22 4v16"/>',
+  sig1:'<path d="M2 20h.01M7 20v-4"/><path d="M12 20v-8M17 20V8M22 4v16" opacity=".25"/>',
+  sig2:'<path d="M2 20h.01M7 20v-4M12 20v-8"/><path d="M17 20V8M22 4v16" opacity=".25"/>',
+  sig3:'<path d="M2 20h.01M7 20v-4M12 20v-8M17 20V8"/><path d="M22 4v16" opacity=".25"/>',
+  sig0:'<path d="M2 20h.01"/><path d="M7 20v-4M12 20v-8M17 20V8M22 4v16" opacity=".25"/>',
+  sigoff:'<path d="M2 20h.01M7 20v-4M12 20v-8"/><path d="M17 20V8M22 4v16" opacity=".25"/><path d="M3 3l18 18"/>',
+  droplets:'<path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/>',
+  cloudsun:'<path d="M12 2v2M4.93 4.93l1.41 1.41M20 12h2M19.07 4.93l-1.41 1.41M15.95 12.68a4 4 0 0 0-6.86-3.84"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z"/>',
+  satellite:'<path d="M13 7 9 3 5 7l4 4M17 11l4 4-4 4-4-4M8 12l4 4 6-6-4-4ZM16 8l3-3M9 21a6 6 0 0 0-6-6"/>',
+  toilet:'<path d="M7 12h13a1 1 0 0 1 1 1 5 5 0 0 1-5 5h-.6a.5.5 0 0 0-.42.77l1.54 2.46a.5.5 0 0 1-.42.77H5.4a.5.5 0 0 1-.42-.77L7 18"/><path d="M8 18a5 5 0 0 1-5-5V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8"/>',
+  smoke:'<path d="M11 21c0-2.5 2-2.5 2-5M16 21c0-2.5 2-2.5 2-5M6 21c0-2.5 2-2.5 2-5"/><path d="M19 8l-.8 3a1.25 1.25 0 0 1-1.2 1H7a1.25 1.25 0 0 1-1.2-1L5 8"/><path d="M21 3a1 1 0 0 1 1 1v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a1 1 0 0 1 1-1z"/>'
+});
+const sigIc=n=>n<=0?'sig0':n===1?'sig1':n===2?'sig2':n<=4?'sig3':'signal';
+/* un bateau absent de la carte n'ouvre pas une vue vide */
+{const ps6=pmSelect;pmSelect=function(id,fly){if(id&&!pmData().some(x=>x.b.id===id))id=null;ps6(id,fly);};}
 
 document.body.dataset.layout=S.layout;renderTop();render();fbBtn();tourBoot();
 
