@@ -1960,3 +1960,18 @@ button.pmkt[aria-pressed="true"]{border-color:var(--blue);box-shadow:0 0 0 1px v
 @media (max-width:700px){.sx-b{padding-left:4px}}
 /* la carte garde ses calques pour elle : le bouton « Donner un avis » reste au-dessus */
 .pm3,.pmwrap,.pmap{isolation:isolate}
+/* suivi des alertes : qui s'en occupe */
+.su{display:flex;align-items:center;gap:8px;width:100%;padding-top:8px;margin-top:2px;border-top:1px dashed var(--line);font-size:14px}
+.su-none{flex:1;display:inline-flex;gap:6px;align-items:center;color:var(--ink-3)}
+.su .btn{min-height:44px;font-size:14px;padding:0 12px}.su .btn-icon{width:44px;padding:0;flex:none}
+.su-av{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--blue-soft);color:var(--blue-ink);font-size:13px;font-weight:700;flex:none}
+.su-t{flex:1;display:flex;flex-direction:column;min-width:0}.su-t b{font-size:14px}.su-t span{font-size:13px;color:var(--ink-3)}
+.kcol-h .kfree{margin-left:auto;font-size:13px;color:var(--ink-2)}.kcol-h .kfree+.kn{margin-left:8px}
+.pp-su .su{border:1px solid var(--line);border-radius:10px;padding:6px 6px 6px 12px;background:var(--panel);max-width:520px}
+.sumenu{position:fixed;z-index:2000;width:290px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:8px;display:flex;flex-direction:column;gap:2px}
+.sumenu>b{font-size:13px;color:var(--ink-3);padding:6px 8px;font-weight:600}
+.sumenu>button{display:flex;gap:8px;align-items:center;min-height:44px;padding:0 10px;border-radius:8px;font-size:15px;text-align:left;color:var(--ink)}
+.sumenu>button:hover,.sumenu>button:focus-visible{background:var(--line-2)}.sumenu>button[aria-checked="true"]{color:var(--blue-ink);font-weight:600}
+.sumenu-d{display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2);margin:4px 0}
+.sumenu-d label{font-size:14px}.sumenu-d>div{display:flex;gap:6px}.sumenu-d input{flex:1;min-height:44px;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:var(--panel);color:var(--ink)}.sumenu-d .btn{min-height:44px}
+.sumenu-i{width:16px;flex:none}

@@ -782,7 +782,7 @@ function vCapteursGrid(){
     return `<article class="scard st-${w}">
       <div class="sc-h"><span class="sc-boat st-${w}">${ic('boat',20)}</span><b><a class="sc-name" href="#capteurs" data-capboat="${b.id}" title="Voir les capteurs de ce bateau">${esc(b.name)}</a></b>${deferred(b.id)?retChip():`<span class="sc-badge b-${bc?bc.s[0]:'ok'}">${ic(STI[bc?bc.s[0]:'ok'],16)} ${bc?esc((SHORT[bc.c]||[bc.d.n])[0]):STL.ok}</span>`}</div>
       ${top?`<div class="sc-v sc-vt">${esc(top.n)} : ${esc(top.main(v))}</div>
-      <p class="sc-d">${esc(top.s[1])+(bad.length>1?` · et ${bad.length-1} autre${bad.length>2?'s':''} point${bad.length>2?'s':''} à regarder`:'')}</p>`:''}${S.pmode==='fondu'?predInline(b.id):''}${top?locLine(b.id):''}${gpsTag(b.id)}
+      <p class="sc-d">${esc(top.s[1])+(bad.length>1?` · et ${bad.length-1} autre${bad.length>2?'s':''} point${bad.length>2?'s':''} à regarder`:'')}</p>`:''}${S.pmode==='fondu'?predInline(b.id):''}${top?locLine(b.id):''}${gpsTag(b.id)}${w!=='ok'?suiviHTML(b.id):''}
       ${dots?`<div class="bdots">${dots}</div>`:''}
       <div class="sc-b">${miss.length?`<button class="btn btn-ghost btn-sm" data-propose="${b.id}|${miss[0]}">Proposer un capteur</button>`:`<a class="btn btn-ghost btn-sm" href="#bateaux" data-go-boat="${b.id}">Voir la fiche</a>`}<a class="btn btn-out btn-sm" href="#capteurs" data-capboat="${b.id}">Voir les capteurs</a></div>
     </article>`};
@@ -819,7 +819,7 @@ function vCapteursGrid(){
     return `<article class="kcard" data-capboat="${b.id}">
       ${bc?`<span class="lpill p-${bc.s[0]}"><i></i>${esc((SHORT[bc.c]||[bc.d.n])[0])}</span>`:''}
       <b class="kname">${esc(b.name)}</b>
-      ${top?`<p class="kd">${esc(top.n)} : ${esc(top.main(v))} · ${esc(top.s[1])}</p>${locLine(b.id,'sm')}`:`<p class="kd">${esc(b.owner)}</p>`}
+      ${top?`<p class="kd">${esc(top.n)} : ${esc(top.main(v))} · ${esc(top.s[1])}</p>${locLine(b.id,'sm')}`:`<p class="kd">${esc(b.owner)}</p>`}${w!=='ok'?suiviHTML(b.id):''}
       <div class="kf">${dots?`<div class="bdots">${dots}</div>`:'<span></span>'}<span class="muted">${ic('clock',14)} ${esc(v.lastSeen)}</span></div>
     </article>`};
   const krcard=R=>{const rows=realRows(R.id);rows.forEach(r=>rRow(r,false));const bad=rows.filter(r=>r.st==='crit'||r.st==='warn').sort((p,q)=>RANK[p.st]-RANK[q.st]),top=bad[0];
@@ -830,7 +830,7 @@ function vCapteursGrid(){
     </article>`}};
   const reals=Object.values(REALS).map(krcard);
   const board=`<div class="kboard">${[['crit','Alerte'],['warn','À surveiller'],['ok','OK']].filter(([s])=>S.cf==='all'||S.cf==='pred'||S.cf===s).map(([s,l])=>{const R=reals.filter(x=>x.w===s),Bs=rows.filter(r=>r.w===s);
-    return `<section class="kcol k-${s}"><div class="kcol-h"><span class="kdot"></span><b>${l}</b><span class="kn">${R.length+Bs.length}</span></div>
+    return `<section class="kcol k-${s}"><div class="kcol-h"><span class="kdot"></span><b>${l}</b>${s!=='ok'?`<span class="kfree">${(n=>n?n+' sans suivi':'tous suivis')(Bs.filter(r=>!S.suivi[r.b.id]).length)}</span>`:''}<span class="kn">${R.length+Bs.length}</span></div>
       <div class="kcol-b">${R.map(x=>x.h).join('')}${Bs.map(kcard).join('')||(R.length?'':'<p class="muted kempty">Aucun bateau</p>')}</div></section>`}).join('')}</div>`;
   const mx=`${S.cview==='liste'?list:S.cview==='tableau'?board:`<div class="scgrid bgrid">${S.cf==='all'?Object.values(REALS).map(rcard).join(''):''}${shown.map(bcard).join('')}</div>`}
     ${S.cview!=='tableau'&&tot>shown.length?`<button class="btn btn-ghost more" data-cmore>Afficher 15 bateaux de plus · ${tot-shown.length} restants</button>`:''}`;
@@ -3461,6 +3461,40 @@ Object.assign(I,{
 const sigIc=n=>n<=0?'sig0':n===1?'sig1':n===2?'sig2':n<=4?'sig3':'signal';
 /* un bateau absent de la carte n'ouvre pas une vue vide */
 {const ps6=pmSelect;pmSelect=function(id,fly){if(id&&!pmData().some(x=>x.b.id===id))id=null;ps6(id,fly);};}
+
+/* ======================= Suivi des alertes : qui s'en occupe (l'état du bateau reste celui des capteurs) ======================= */
+const SU={pris:'Pris en charge',prevenu:'Client prévenu',prevu:'Intervention prévue'};
+try{S.suivi=JSON.parse(localStorage.getItem('sp-suivi')||'null')}catch(_){S.suivi=null}
+if(!S.suivi){const d=new Date(Date.now()+2*864e5);S.suivi={b2:{st:'prevenu',who:'Sami B.',at:Date.now()-20*6e4},b4:{st:'prevu',who:'Marc D.',at:Date.now()-3*36e5,date:d.toISOString().slice(0,10)}};}
+const suSave=()=>{try{localStorage.setItem('sp-suivi',JSON.stringify(S.suivi))}catch(_){}};
+const suMe=()=>(PEOPLE[S.role]||{n:'Moi'}).n;
+const suIni=n=>n.split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
+function suAgo(t){const m=Math.round((Date.now()-t)/6e4);return m<1?'à l’instant':m<60?`il y a ${m} min`:m<24*60?`il y a ${Math.round(m/60)} h`:`le ${new Date(t).toLocaleDateString('fr-FR')}`;}
+function suDate(s){const d=new Date(s+'T12:00');return `${DJ5[d.getDay()]} ${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`;}
+function suiviHTML(id){const s=S.suivi[id];
+  if(!s)return `<div class="su" data-suid="${id}"><span class="su-none">${ic('user',16)} Personne ne s’en occupe</span><button class="btn btn-ghost su-take" data-sutake="${id}">Je m’en occupe</button></div>`;
+  return `<div class="su is-on" data-suid="${id}"><span class="su-av" aria-hidden="true">${suIni(s.who)}</span><span class="su-t"><b>${SU[s.st]}${s.date?' '+suDate(s.date):''}</b><span>${esc(s.who)} · ${suAgo(s.at)}</span></span><button class="btn btn-ghost btn-icon" data-su="${id}" aria-label="Changer le suivi" title="Changer le suivi">${ic('edit',16)}</button></div>`;}
+function suRefresh(id){document.querySelectorAll(`.su[data-suid="${id}"]`).forEach(el=>{el.outerHTML=suiviHTML(id);});
+  document.querySelectorAll('.kcol').forEach(c=>{const f=c.querySelector('.kfree');if(f){const n=c.querySelectorAll('.su:not(.is-on)').length;f.textContent=n?`${n} sans suivi`:'tous suivis';}});}
+function suSet(id,o){if(o)S.suivi[id]=Object.assign({who:suMe(),at:Date.now()},o);else delete S.suivi[id];suSave();suClose();suRefresh(id);
+  toast(o?`Suivi : ${SU[o.st].toLowerCase()}${o.date?' '+suDate(o.date):''}`:'Suivi retiré');}
+function suClose(){const m=document.getElementById('sumenu');if(m)m.remove();}
+function suOpen(btn,id){suClose();const s=S.suivi[id]||{},r=btn.getBoundingClientRect(),t=new Date(Date.now()+864e5).toISOString().slice(0,10);
+  const m=document.createElement('div');m.id='sumenu';m.className='sumenu';m.setAttribute('role','menu');m.dataset.id=id;
+  m.innerHTML=`<b>Suivi de ${esc(boat(id).name)}</b>${['pris','prevenu'].map(k=>`<button role="menuitemradio" aria-checked="${s.st===k}" data-suset="${k}">${s.st===k?ic('check',16):'<i class="sumenu-i"></i>'} ${SU[k]}</button>`).join('')}
+    <div class="sumenu-d"><label for="sudate">${SU.prevu} le</label><div><input type="date" id="sudate" value="${s.date||t}"><button class="btn btn-out" data-suset="prevu">Valider</button></div></div>
+    ${S.suivi[id]?`<button role="menuitem" data-suset="">${ic('x',16)} Personne ne s’en occupe</button>`:''}`;
+  document.body.appendChild(m);const w=m.offsetWidth,h=m.offsetHeight;
+  m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';m.style.top=(r.bottom+6+h>innerHeight?Math.max(8,r.top-h-6):r.bottom+6)+'px';
+  (m.querySelector('[aria-checked="true"]')||m.querySelector('button')).focus();}
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let a;
+  if(a=t.closest('[data-sutake]')){e.preventDefault();e.stopPropagation();suSet(a.dataset.sutake,{st:'pris'});return;}
+  if(a=t.closest('[data-su]')){e.preventDefault();e.stopPropagation();const id=a.dataset.su;if(document.getElementById('sumenu')&&document.getElementById('sumenu').dataset.id===id)suClose();else suOpen(a,id);return;}
+  const m=t.closest('#sumenu');if(m){e.stopPropagation();if(a=t.closest('[data-suset]')){const k=a.dataset.suset;if(!k)suSet(m.dataset.id,null);else if(k==='prevu'){const d=m.querySelector('#sudate').value;if(d)suSet(m.dataset.id,{st:'prevu',date:d});}else suSet(m.dataset.id,{st:k});}return;}
+  if(t.closest('.su'))e.stopPropagation();
+  suClose();},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('sumenu')){e.stopPropagation();suClose();}},true);
+{const pp7=pmPanel;pmPanel=function(id){const h=pp7(id),x=pmData().find(y=>y.b.id===id);if(!h||!x||x.st==='ok'||x.st==='nogps')return h;return h.replace('<div class="seg pp-tabs"',`<div class="pp-su">${suiviHTML(id)}</div><div class="seg pp-tabs"`);};}
 
 document.body.dataset.layout=S.layout;renderTop();render();fbBtn();tourBoot();
 
