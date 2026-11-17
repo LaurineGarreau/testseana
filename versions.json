@@ -1,5 +1,10 @@
 [
   {
+    "v": "v42",
+    "date": "2026-11-17",
+    "t": "Capteurs : mode Suivi (À prendre → Réglé, glisser-déposer et menu clavier), le capteur confirme la réparation avec notification, alerte « Personne ne s’en occupe » en tête et chez le directeur, aperçu IA concret (délai masqué), tournée au port (ordre des pontons, plan à pied, vue téléphone, impression), arrivées du jour, alerte groupée par ponton, compte à rebours et tri « Le plus urgent d’abord »"
+  },
+  {
     "v": "v41",
     "date": "2026-11-17",
     "t": "Corrections : un seul calcul de l’état de chaque bateau, mêmes chiffres en Grille, Liste, Tableau et Carte ; GPS non partagé = bateau à sa place au port avec un picto à part ; « En mer · place au retour » partout pareil. Inclut aussi : carte plein écran et vue bateau en grand avec gestion des capteurs, courbes refaites, icônes justes, suivi des alertes, filtres sur une ligne, une seule offre Pro + IA"
