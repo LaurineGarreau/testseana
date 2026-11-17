@@ -3126,11 +3126,28 @@ function predCard(p,showBoat){const b=boat(p.id),canPlan=S.role!=='commercial';
     <div class="pc-a">${canPlan?(S.pplanned[p.i]?`<span class="chip c-green">${ic('check',13,2.4)} Ajouté au planning</span>`:`<button class="btn btn-out" data-pplan="${p.i}">${ic('clock',16)} Planifier une intervention</button>`):''}<button class="btn btn-out" data-pmsg="${p.i}">${ic('msg',16)} Prévenir le client</button>${showBoat?`<a class="btn btn-ghost" href="#capteurs" data-capboat="${p.id}">Voir le bateau</a>`:''}</div></article>`;}
 
 const pplus=()=>offBadge(3);
+/* affichage compact : l'échéance d'abord, une ligne par prévision, le détail en dépliant */
+const PMETA={'Batterie de service':['Batterie à plat',10,'10 jours'],'Pompe de cale':['Fuite qui s’aggrave',21,'3 semaines'],'Température moteur':['Surchauffe moteur',14,'≈ 15 h moteur'],'Santé de la batterie':['Batterie à remplacer',200,'avant l’été'],'Humidité cabine':['Moisissure',21,'3 semaines']};
+PRED.forEach(p=>{const m=PMETA[p.t]||[p.est,99,''];p.short=m[0];p.days=m[1];p.when=m[2];});
+S.pOpen=null;
+function spark(p){const W=120,H=36,n=p.pts.length,lo=Math.min(...p.pts,p.thr),hi=Math.max(...p.pts,p.thr),pad=(hi-lo)*0.1||1,X=i=>2+i/(n+2)*(W-4),Y=v=>3+(hi+pad-v)/(hi-lo+2*pad)*(H-6);
+  return `<svg class="psp" viewBox="0 0 ${W} ${H}" aria-hidden="true"><line x1="2" x2="${W-2}" y1="${Y(p.thr)}" y2="${Y(p.thr)}" class="pc-thr"/><path d="${p.pts.map((v,i)=>`${i?'L':'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join('')}" class="pc-line"/><path d="M${X(n-1)},${Y(p.pts[n-1])}L${X(n+2)},${Y(p.thr)}" class="pc-proj"/></svg>`;}
+const urg=p=>p.days<=10?'crit':p.days<=30?'warn':'ok';
+function predRow(p,parc){const b=boat(p.id),open=S.pOpen===p.i,canPlan=S.role!=='commercial';
+  return `<div class="prow ${open?'open':''}"><button class="prow-m" data-popen="${p.i}" aria-expanded="${open}">
+      <span class="pw is-${urg(p)}">${ic('clock',16)}<b>${esc(p.when)}</b></span>
+      <span class="pwhat"><b>${esc(p.short)}</b><span class="muted">${parc?`${esc(b.name)} · `:''}${esc(p.t)}</span></span>
+      ${spark(p)}
+      <span class="pcf" title="Confiance ${CONF[p.conf].toLowerCase()}"><span class="pdots" aria-hidden="true">${[1,2,3].map(j=>`<i class="${j<=p.conf?'on':''}"></i>`).join('')}</span>${CONF[p.conf]}</span>
+      <span class="xch ${open?'open':''}">${ic('chev',16)}</span></button>
+    <span class="prow-a"><button class="btn btn-out btn-icon" data-pmsg="${p.i}" title="Prévenir le client" aria-label="Prévenir ${esc(capW(b.owner))}">${ic('msg',18)}</button>${canPlan?(S.pplanned[p.i]?`<span class="pdone" title="Ajouté au planning">${ic('check',16,2.2)}</span>`:`<button class="btn btn-out btn-icon" data-pplan="${p.i}" title="Planifier une intervention" aria-label="Planifier : ${esc(p.plan)}">${ic('clock',18)}</button>`):''}</span>
+    ${open?`<div class="prow-d">${predChart(p)}<dl><dt>Ce que l’on observe</dt><dd>${esc(p.obs)}</dd><dt>Confiance ${CONF[p.conf].toLowerCase()}</dt><dd>${esc(p.confWhy)}</dd><dt>Données utilisées</dt><dd>${esc(p.data)}</dd>${canPlan?`<dt>Intervention proposée</dt><dd>${esc(p.plan)}</dd>`:''}</dl></div>`:''}</div>`;}
 function predSection(list,parc){if(!list.length)return'';
-  const shown=parc&&!S.pAll?list.slice(0,2):list,title=parc?'Pannes probables sur votre parc':'Pannes probables sur ce bateau';
-  const body=`<div class="plist">${shown.map(p=>predCard(p,parc)).join('')}</div>${parc&&list.length>2&&S.offer>=3?`<button class="btn btn-ghost more" data-pall>${S.pAll?'Afficher moins':`Afficher les ${list.length-2} autres prévisions`}</button>`:''}`;
-  return `<section class="card psec"><div class="card-b"><div class="ps-h">${offBadge(3)}<h3>${title}</h3><span class="muted">${list.length} prévision${list.length>1?'s':''} · d’après les courbes des capteurs</span></div>
-    ${S.offer>=3?body:`<div class="plock"><div class="plock-in" aria-hidden="true" inert>${body}</div><div class="plock-o"><b>${ic('sparkle',18)} Annoncez la panne avant votre client</b><span>L’IA prédictive lit les courbes des capteurs : ${list.length} panne${list.length>1?'s':''} probable${list.length>1?'s':''} ${parc?'sur votre parc':'sur ce bateau'} en ce moment.</span><button class="btn btn-pri" data-offers>Découvrir l’offre</button></div></div>`}</div></section>`;}
+  const L=list.slice().sort((a,c)=>a.days-c.days),shown=parc&&!S.pAll?L.slice(0,3):L;
+  const body=`<div class="plist2">${shown.map(p=>predRow(p,parc)).join('')}</div>${parc&&L.length>3&&S.offer>=3?`<button class="btn btn-ghost more" data-pall>${S.pAll?'Afficher moins':`Afficher les ${L.length-3} autres`}</button>`:''}`;
+  return `<section class="card psec"><div class="card-b"><div class="ps-h">${offBadge(3)}<h3>${parc?'Pannes probables':'Panne probable sur ce bateau'}</h3><span class="muted">${L.length} · les plus proches en premier · estimations, pas des certitudes</span></div>
+    ${S.offer>=3?body:`<div class="plock"><div class="plock-in" aria-hidden="true" inert>${body}</div><div class="plock-o"><b>${ic('sparkle',18)} Annoncez la panne avant votre client</b><span>L’IA prédictive lit les courbes des capteurs : ${L.length} panne${L.length>1?'s':''} probable${L.length>1?'s':''} ${parc?'sur votre parc':'sur ce bateau'} en ce moment.</span><button class="btn btn-pri" data-offers>Découvrir l’offre</button></div></div>`}</div></section>`;}
+document.addEventListener('click',e=>{const o=e.target.closest('[data-popen]');if(o){const i=+o.dataset.popen;S.pOpen=S.pOpen===i?null:i;render();}});
 /* ---- niveau 2 : l'assistant, analyse du jour ---- */
 function aiSuggest(){const F=fleetB(),out=[];
   if(S.role==='commercial'){
