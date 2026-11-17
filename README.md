@@ -14,6 +14,7 @@ Chaque version importante est conservée dans `versions/vN/` et listée dans `ve
 
 | Version | Date | Contenu |
 |---|---|---|
+| v35 | 17/11/2026 | Retour à la v33 (retire la vue d’ensemble de la v34) |
 | v34 | 17/11/2026 | Vue d’ensemble capteurs : parc → famille → capteur → bateau → courbe, chiffres animés, fil d’Ariane, recherche par nom, modèle, n° de coque, propriétaire |
 | v33 | 17/11/2026 | Retour sans Seanapps Pro+ (annule la v32), guides clients personnalisés gardés |
 | v32 | 17/11/2026 | Seanapps Pro+ : pannes probables (courbe, estimation, confiance, données), aperçu flouté sans l’offre ; guides clients personnalisés |

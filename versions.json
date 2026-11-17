@@ -1,5 +1,10 @@
 [
   {
+    "v": "v35",
+    "date": "2026-11-17",
+    "t": "Retour à la v33 : la vue d’ensemble capteurs de la v34 est retirée (pas de Pro+, guides clients personnalisés gardés)"
+  },
+  {
     "v": "v34",
     "date": "2026-11-17",
     "t": "Capteurs › Vue d’ensemble (poste de commande) : chiffres clés animés, familles avec barres d’état, départ par un capteur, descente parc → famille → capteur → bateau → courbe avec fil d’Ariane et transitions douces (respecte la réduction des animations) ; recherche universelle étendue au modèle et au numéro de coque"
