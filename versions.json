@@ -1,5 +1,10 @@
 [
   {
+    "v": "v32",
+    "date": "2026-11-17",
+    "t": "Seanapps Pro+ (nom provisoire) : pannes probables d’après les courbes (batterie, pompe de cale, température moteur, santé batterie, humidité) avec courbe et projection, estimation, confiance, données utilisées, Prévenir le client et Planifier une intervention ; aperçu flouté et « Découvrir l’offre » sans Pro+ ; guides clients préparés pour chaque bateau, rangés dans « Guide et nouveautés »"
+  },
+  {
     "v": "v31",
     "date": "2026-11-17",
     "t": "Guides clients : 4 guides pas à pas illustrés (boîtier hors ligne, capteur qui ne remonte plus, pile faible, appairage) et questions fréquentes ; « Envoyer le guide » depuis l’alerte ou la fiche, dans Messages ; suivi « Guide consulté hier à 18 h » côté pro"
