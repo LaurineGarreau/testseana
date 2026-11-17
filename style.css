@@ -1568,3 +1568,26 @@ table.ltab{width:100%;border-collapse:collapse;font-size:13.5px}
 .ptip.is-r{left:auto;right:0;transform:none}.ptip.is-l{left:0;transform:none}
 .dseg{display:flex;gap:6px}.dseg i{height:8px;border-radius:999px}
 .dsegl{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--ink-2)}.dsegl span{display:inline-flex;gap:4px;align-items:center}
+
+/* Synthèse simplifiée : couleurs du Design System, peu d'informations */
+.dsyn .dcard{border-radius:12px;box-shadow:none}
+.dsyn .dch h3{font-size:16px}
+.dsyn .dper{border:0;padding:0;color:var(--ink-3)}
+.dnum{margin-left:auto;font-size:15px;font-weight:600;color:var(--ink-2)}
+.dsyn .dbig b{font-size:32px}.dsyn .dbig span{color:var(--ink-3)}
+.dsyn .pch{height:220px;padding-top:28px;gap:12px}
+.dsyn .pbar{max-width:44px;border-radius:8px;background:var(--line);transition:background .15s}
+.dsyn .pcol:hover .pbar{background:color-mix(in srgb,var(--blue) 25%,var(--line))}
+.dsyn .pcol.on .pbar{background:var(--blue)}
+.pval{min-height:20px;font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap}
+.dsyn .dal{align-items:center;justify-content:space-between;border-radius:10px}
+.dsyn .dal>span:first-child{display:flex;flex-direction:column;gap:2px;min-width:0}
+.dal-r{font-size:14px;color:var(--ink-2);white-space:nowrap}
+.dmore{align-self:flex-start;min-height:44px}
+.dsts{display:flex;flex-direction:column}
+.dst2{display:flex;justify-content:space-between;align-items:center;min-height:44px;border-top:1px solid var(--line-2);font-size:14px}
+.dst2:first-child{border-top:0}.dst2 span{display:inline-flex;gap:8px;align-items:center;color:var(--ink-2)}.dst2 b{font-size:15px}
+.dsyn{align-items:start}.dsyn .dmain .pch{flex:none;height:240px;min-height:0}
+.dsyn .dal>.sc-badge{flex-direction:row;flex:none}
+.dsyn{grid-template-areas:"main side" "tab side"}.dsyn .dmain{grid-area:main}.dsyn .dtab{grid-area:tab;grid-column:auto}.dsyn .dside{grid-area:side}
+@media (max-width:1100px){.dsyn{grid-template-areas:"main" "side" "tab"}}

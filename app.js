@@ -2886,32 +2886,29 @@ function stateCounts(){const B=fleetB(),off=B.filter(b=>!online(b.id)).length,st
 /* série principale selon le métier */
 function mainSeries(){
   if(S.role==='commercial'){const M=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.'],V2=[380,0,950,1420,2100,1680,760,310,540,890,180];
-    return {t:'Ventes de capteurs et services',unit:'€',lab:M,val:V2,big:nf(V2.reduce((a,b)=>a+b,0))+' €',vs:`${V2[10]-V2[9]>=0?'+':''}${nf(V2[10]-V2[9])} € comparé au mois dernier`,up:V2[10]>=V2[9],tip:i=>`${nf(V2[i])} € vendus`,per:'Mois'};}
+    return {t:'Ventes de capteurs et services',unit:'€',lab:M,val:V2,big:nf(V2.reduce((a,b)=>a+b,0))+' €',vs:`${nf(V2[10])} € en novembre, ${nf(V2[9])} € en octobre`,up:V2[10]>=V2[9],tip:i=>`${nf(V2[i])} € vendus`,per:'Mois'};}
   const W=['S35','S36','S37','S38','S39','S40','S41','S42','S43','S44','S45','S46'],A=[3,2,4,1,2,5,3,6,4,3,5,7],now=alerts().length;
-  return {t:S.role==='atelier'?'Interventions créées par les capteurs':'Alertes capteurs',unit:'',lab:W,val:A,big:`${now} alertes ouvertes`,vs:`${A[11]-A[10]>=0?'+':''}${A[11]-A[10]} comparé à la semaine dernière`,up:A[11]<=A[10],tip:i=>`${A[i]} alerte${A[i]>1?'s':''}`,per:'Semaines'};}
-function pillChart(s){const mx=Math.max(...s.val,1),n=s.val.length,sel=S.dbar==null?n-1:Math.min(S.dbar,n-1);
-  return `<div class="pch" role="group" aria-label="${esc(s.t)} par ${s.per.toLowerCase()}">${s.val.map((v,i)=>{const p=i?v-s.val[i-1]:0,pc=i&&s.val[i-1]?Math.round(p/s.val[i-1]*100):null;
-    return `<button class="pcol ${i===sel?'on':''}" data-dbar="${i}" aria-pressed="${i===sel}" aria-label="${esc(s.lab[i])} : ${esc(s.tip(i))}">
-      ${i===sel?`<span class="ptip ${i>=n-2?'is-r':i<2?'is-l':''}"><b>${esc(s.lab[i])}</b>${esc(s.tip(i))}</span>`:''}
-      <span class="pbar" style="height:${Math.max(6,v/mx*100)}%">${pc!=null&&pc!==0?`<span class="pdelta ${(pc>0)===(S.role==='commercial')?'is-up':'is-down'}">${pc>0?'+':''}${pc} %</span>`:''}</span>
-      <span class="plab">${esc(s.lab[i])}</span></button>`;}).join('')}</div>`;}
+  return {t:S.role==='atelier'?'Interventions créées par les capteurs':'Alertes capteurs',unit:'',lab:W,val:A,big:`${now} alertes ouvertes`,vs:`${A[11]} cette semaine, ${A[10]} la semaine dernière`,up:A[11]<=A[10],tip:i=>`${A[i]} alerte${A[i]>1?'s':''}`,per:'Semaines'};}
+function pillChart(s){const off=Math.max(0,s.val.length-8),val=s.val.slice(off),lab=s.lab.slice(off),mx=Math.max(...val,1),n=val.length,sel=S.dbar==null||S.dbar>=n?n-1:S.dbar;
+  return `<div class="pch" role="group" aria-label="${esc(s.t)} par ${s.per.toLowerCase()}">${val.map((v,i)=>`<button class="pcol ${i===sel?'on':''}" data-dbar="${i}" aria-pressed="${i===sel}" aria-label="${esc(lab[i])} : ${esc(s.tip(i+off))}">
+      <span class="pval">${i===sel?esc(s.tip(i+off)):''}</span><span class="pbar" style="height:${Math.max(4,v/mx*100)}%"></span><span class="plab">${esc(lab[i])}</span></button>`).join('')}</div>`;}
 function sideList(){
-  if(S.role==='commercial'){const L=oppList().slice(0,5);return ['Ventes à proposer',L.map(o=>{const b=boat(o.b);return `<a class="dal" href="#capteurs" data-capboat="${b.id}">${ic('euro',18)}<span><b>${esc(b.name)} · ${esc(o.p)}</b><span>${esc(o.sig)} · ${esc(o.pr)}</span></span></a>`;}).join('')];}
-  const L=alerts().slice(0,5);return ['Alertes capteurs',L.map(a=>`<a class="dal is-${a.sev}" href="#capteurs" data-capboat="${a.b.id}">${ic('alert',18)}<span><b>${esc(a.b.name)} · ${esc(a.d.n)}</b><span>${esc(a.val)} · ${esc(a.txt)}</span></span></a>`).join('')];}
-function vSynthese(){const s=mainSeries(),[lt,lh]=sideList(),SC=stateCounts(),tot=fleetB().length;
-  const rows=fleetB().map(b=>({b,st:boatState(b.id)})).sort((a,c)=>RANK[a.st]-RANK[c.st]).slice(0,6);
+  if(S.role==='commercial'){const L=oppList();return ['Ventes à proposer',L.length,L.slice(0,3).map(o=>{const b=boat(o.b);return `<a class="dal" href="#capteurs" data-capboat="${b.id}"><span><b>${esc(b.name)}</b><span>${esc(o.p)}</span></span><span class="dal-r">${esc(o.pr)}</span></a>`;}).join(''),'#dashboard'];}
+  const L=alerts();return ['Alertes en cours',L.length,L.slice(0,3).map(a=>`<a class="dal" href="#capteurs" data-capboat="${a.b.id}"><span><b>${esc(a.b.name)}</b><span>${esc(a.d.n)} : ${esc(a.val)}</span></span>${stChip(a.sev)}</a>`).join(''),'#capteurs'];}
+function vSynthese(){const s=mainSeries(),[lt,ln,lh,lgo]=sideList(),SC=stateCounts();
+  const rows=fleetB().map(b=>({b,st:boatState(b.id)})).filter(r=>r.st!=='ok').sort((a,c)=>RANK[a.st]-RANK[c.st]).slice(0,5);
   return `<div class="dsyn">
-    <section class="dcard dmain"><div class="dch">${ic('pulse',20)}<h3>${esc(s.t)}</h3><span class="dper">${s.per}</span></div>
-      <div class="dbig"><b>${esc(s.big)}</b><span class="${s.up?'is-good':'is-bad'}">${ic(s.up?'check':'alert',14)} ${esc(s.vs)}</span></div>
-      ${pillChart(s)}
-      <label class="dask">${ic('sparkle',16)}<span>Que voulez-vous explorer ?</span><input type="search" placeholder="Ex. prise de quai, Princess 2, batterie…" data-dask aria-label="Rechercher dans Seanapps Pro"></label></section>
+    <section class="dcard dmain"><div class="dch"><h3>${esc(s.t)}</h3><span class="dper">${s.per==='Mois'?'8 derniers mois':'8 dernières semaines'}</span></div>
+      <div class="dbig"><b>${esc(s.big)}</b><span>${esc(s.vs)}</span></div>
+      ${pillChart(s)}</section>
     <div class="dside">
-      <section class="dcard"><div class="dch">${ic('alert',20)}<h3>${lt}</h3></div><div class="dals">${lh||'<div class="fempty">Rien en cours.</div>'}</div></section>
-      <section class="dcard"><div class="dch">${ic('boat',20)}<h3>Bateaux par état</h3></div>${SC.map(([k,l,n,i])=>`<div class="dst"><div class="dst-h"><span>${ic(i,15)} ${l}</span><b>${n}</b></div><div class="dsb"><i class="is-${k}" style="width:${n/tot*100}%"></i></div></div>`).join('')}</section>
+      <section class="dcard"><div class="dch"><h3>${lt}</h3><span class="dnum">${ln}</span></div><div class="dals">${lh||'<div class="fempty">Rien en cours.</div>'}</div>${ln>3?`<a class="btn btn-ghost dmore" href="${lgo}">Voir tout ${ic('chev',14)}</a>`:''}</section>
+      <section class="dcard"><div class="dch"><h3>Bateaux suivis</h3><span class="dnum">${fleetB().length}</span></div>
+        <div class="dsts">${SC.map(([k,l,n,i])=>`<div class="dst2"><span>${ic(i,16)} ${l}</span><b>${n}</b></div>`).join('')}</div></section>
     </div>
-    <section class="dcard dtab"><div class="dch">${ic('list',20)}<h3>Bateaux à suivre</h3><a class="btn btn-out" href="#capteurs" style="margin-left:auto">Voir tout le parc</a></div>
-      <div class="dtw"><table><thead><tr><th>N° de coque</th><th>Bateau</th><th>Dernier envoi</th><th>Propriétaire</th><th>État</th></tr></thead><tbody>
-      ${rows.map(({b,st})=>`<tr data-capboat="${b.id}" tabindex="0"><td class="mono">${esc(b.hin||'—')}</td><td><b>${esc(b.name)}</b> <span class="muted">${esc(b.model||'')}</span></td><td>${esc(V[b.id].lastSeen||'—')}</td><td><span class="downr">${avatar(b.owner)}${esc(capW(b.owner))}</span></td><td>${stChip(st)}</td></tr>`).join('')}</tbody></table></div></section>
+    <section class="dcard dtab"><div class="dch"><h3>Bateaux à regarder</h3><a class="btn btn-out" href="#capteurs" style="margin-left:auto">Voir tout le parc</a></div>
+      ${rows.length?`<div class="dtw"><table><thead><tr><th>Bateau</th><th>Propriétaire</th><th>État</th></tr></thead><tbody>
+      ${rows.map(({b,st})=>`<tr data-capboat="${b.id}" tabindex="0"><td><b>${esc(b.name)}</b> <span class="muted">${esc(b.model||'')}</span></td><td>${esc(capW(b.owner))}</td><td>${stChip(st)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="fempty">Tous les bateaux vont bien.</div>'}</section>
   </div>`;}
 /* version « Activité » */
 function vActivite(){const D=['lun.','mar.','mer.','jeu.','ven.','sam.','dim.'],A=[1,1,3,1,4,2,3],avg=A.reduce((a,b)=>a+b,0)/A.length,mx=Math.max(...A,1),sel=S.dday==null?4:S.dday;
