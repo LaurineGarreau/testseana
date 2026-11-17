@@ -14,6 +14,7 @@ Chaque version importante est conservée dans `versions/vN/` et listée dans `ve
 
 | Version | Date | Contenu |
 |---|---|---|
+| v27 | 17/11/2026 | Carte du parc (Capteurs › Carte) : grappes, pastilles et légende-filtre par état, aperçu puis fiche, liste synchronisée, plan de secours |
 | v26 | 17/11/2026 | Fiche bateau : identité copiable (nom, modèle, n° de coque), mini-carte de la dernière position, picto « Position non partagée » ; Capteurs en Cartes / Liste / Tableau |
 | v13 | 12/11/2026 | Page Bateaux allégée : la liste ou la fiche, une seule à la fois, avec « À faire » en tête |
 | v12 | 12/11/2026 | Profil fixé à la connexion (choix hors application), le directeur voit toutes les vues |

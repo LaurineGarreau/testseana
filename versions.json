@@ -1,5 +1,10 @@
 [
   {
+    "v": "v27",
+    "date": "2026-11-17",
+    "t": "Carte du parc dans Capteurs (vue « Carte ») : bateaux regroupés en grappes, pastille par état (alerte, hors ligne, à surveiller, position non partagée, OK) avec légende qui sert de filtre, zoom et recentrer, aperçu au clic puis fiche, liste et carte synchronisées au survol ; plan simplifié si la carte ne charge pas"
+  },
+  {
     "v": "v26",
     "date": "2026-11-17",
     "t": "Fiche bateau : nom, modèle et numéro de coque (HIN) copiables en tête, mini-carte avec la dernière position, l’heure et « Au port » ou « En mer », picto « Position non partagée par le propriétaire » sur la fiche et la liste du parc ; Capteurs : vues Cartes / Liste / Tableau, capteur en panne à la place d’« Alerte », place au port des bateaux en alerte"
