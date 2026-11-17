@@ -1,5 +1,10 @@
 [
   {
+    "v": "v34",
+    "date": "2026-11-17",
+    "t": "Capteurs › Vue d’ensemble (poste de commande) : chiffres clés animés, familles avec barres d’état, départ par un capteur, descente parc → famille → capteur → bateau → courbe avec fil d’Ariane et transitions douces (respecte la réduction des animations) ; recherche universelle étendue au modèle et au numéro de coque"
+  },
+  {
     "v": "v33",
     "date": "2026-11-17",
     "t": "Retour à l’état d’avant la v32 : l’offre Seanapps Pro+ (pannes probables) est retirée ; les guides clients personnalisés et leur place dans « Guide et nouveautés » sont gardés"
