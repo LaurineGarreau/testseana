@@ -2115,7 +2115,7 @@ function renderTop(){
   const el=document.getElementById('topbar');if(!el)return;const b=verBase();
   el.innerHTML=`<div class="tb-l"><b>Prototype</b><span class="muted">hors application · données d’exemple${typeof BUILD!=='undefined'?` · mis à jour le ${BUILD}`:''}</span></div>
     <label class="tb-user"><select id="tbuser" aria-label="Profil connecté">${ROLES.map(r=>`<option value="${r.id}" ${S.user===r.id?'selected':''}>${PEOPLE[r.id].n} · ${r.l}</option>`).join('')}</select></label>
-    <label class="tb-user"><select id="tboffer" aria-label="Offre de la concession (démo)">${[[1,'Offre : Pro'],[2,'Offre : Assistant IA'],[3,'Offre : IA prédictive']].map(([v,l])=>`<option value="${v}" ${S.offer===v?'selected':''}>${l}</option>`).join('')}</select></label>
+    <label class="tb-user"><select id="tboffer" aria-label="Offre de la concession (démo)">${[[1,'Offre : Pro'],[3,'Offre : Pro + IA']].map(([v,l])=>`<option value="${v}" ${S.offer===v?'selected':''}>${l}</option>`).join('')}</select></label>
     <div class="seg" role="group" aria-label="Affichage">${[['app','App'],['both','Les deux'],['tree','Arborescence']].map(([k,l])=>`<button data-lay="${k}" aria-pressed="${S.layout===k}">${l}</button>`).join('')}</div>
     <button class="btn btn-ghost btn-sm" data-fblist title="Avis laissés avec le bouton « Donner un avis »">${ic('msg',16)} Avis${typeof fbStore==='function'&&fbStore().length?` <span class="scount">${fbStore().length}</span>`:''}</button>
     <div class="vwrap"><button class="btn btn-out btn-sm" data-vers aria-expanded="${verOpen}">${ic('hist',16)} Versions · ${APP_VERSION}</button>
@@ -3082,9 +3082,9 @@ document.addEventListener('click',e=>{const t=e.target;
 
 /* ======================= v40 · Offres avec IA (simulées, aucune IA réelle appelée) =======================
    1 Seanapps Pro · 2 Pro + Assistant IA (analyse du jour) · 3 Pro + IA prédictive (pannes annoncées) */
-S.offer=(()=>{try{return +(localStorage.getItem('sp-offer')||3)}catch(e){return 3}})();S.offerOpen=false;S.pAll=false;S.pplanned={};S.aiSkip={};
-const OFFERS=[[1,'Seanapps Pro','Ce que vous avez aujourd’hui'],[2,'Pro + Assistant IA','Chaque matin, l’analyse du jour et quoi faire en premier'],[3,'Pro + IA prédictive','L’assistant, plus les pannes annoncées avant le client']];
-const offBadge=n=>n===3?`<span class="obadge o3">${ic('sparkle',14)} IA prédictive</span>`:`<span class="obadge o2">${ic('sparkle',14)} Assistant IA</span>`;
+S.offer=(()=>{try{const o=+(localStorage.getItem('sp-offer')||3);return o>1?3:1}catch(e){return 3}})();S.offerOpen=false;S.pAll=false;S.pplanned={};S.aiSkip={};
+const OFFERS=[[1,'Seanapps Pro','Ce que vous avez aujourd’hui'],[3,'Pro + IA','L’analyse du jour, quoi faire en premier et les pannes annoncées avant le client']];
+const offBadge=n=>`<span class="obadge o3">${ic('sparkle',14)} IA</span>`;
 /* ---- niveau 3 : prévisions (reprises de la v32) ---- */
 const PRED_HUM=(S.boats.find(b=>/^g/.test(b.id)&&V[b.id]&&V[b.id].hum!==undefined&&!(typeof SEA0!=='undefined'&&SEA0[b.id]))||{id:'b6'}).id;
 const PRED=[
@@ -3146,7 +3146,7 @@ function predSection(list,parc){if(!list.length)return'';
   const L=list.slice().sort((a,c)=>a.days-c.days),shown=parc&&!S.pAll?L.slice(0,3):L;
   const body=`<div class="plist2">${shown.map(p=>predRow(p,parc)).join('')}</div>${parc&&L.length>3&&S.offer>=3?`<button class="btn btn-ghost more" data-pall>${S.pAll?'Afficher moins':`Afficher les ${L.length-3} autres`}</button>`:''}`;
   return `<section class="card psec"><div class="card-b"><div class="ps-h">${offBadge(3)}<h3>${parc?'Pannes probables':'Panne probable sur ce bateau'}</h3><span class="muted">${L.length} · les plus proches en premier · estimations, pas des certitudes</span></div>
-    ${S.offer>=3?body:`<div class="plock"><div class="plock-in" aria-hidden="true" inert>${body}</div><div class="plock-o"><b>${ic('sparkle',18)} Annoncez la panne avant votre client</b><span>L’IA prédictive lit les courbes des capteurs : ${L.length} panne${L.length>1?'s':''} probable${L.length>1?'s':''} ${parc?'sur votre parc':'sur ce bateau'} en ce moment.</span><button class="btn btn-pri" data-offers>Découvrir l’offre</button></div></div>`}</div></section>`;}
+    ${S.offer>=3?body:`<div class="plock"><div class="plock-in" aria-hidden="true" inert>${body}</div><div class="plock-o"><b>${ic('sparkle',18)} Annoncez la panne avant votre client</b><span>L’IA lit les courbes des capteurs : ${L.length} panne${L.length>1?'s':''} probable${L.length>1?'s':''} ${parc?'sur votre parc':'sur ce bateau'} en ce moment.</span><button class="btn btn-pri" data-offers>Découvrir l’offre</button></div></div>`}</div></section>`;}
 document.addEventListener('click',e=>{const o=e.target.closest('[data-popen]');if(o){const i=+o.dataset.popen;S.pOpen=S.pOpen===i?null:i;render();}});
 /* ---- niveau 2 : l'assistant, analyse du jour ---- */
 function aiSuggest(){const F=fleetB(),out=[];
@@ -3172,22 +3172,22 @@ function aiCard(){const L=aiSuggest(),fn=PEOPLE_FN(),an=!AI_SHOWN;AI_SHOWN=true;
 function renderOffers(){let el=document.getElementById('omodal');if(!el){el=document.createElement('div');el.id='omodal';document.body.appendChild(el);}
   if(!S.offerOpen){el.hidden=true;el.innerHTML='';document.body.style.overflow='';return;}
   el.hidden=false;document.body.style.overflow='hidden';
-  const F=[['Capteurs, alertes, carte, guides clients',1],['Analyse du jour et actions conseillées',2],['Pannes probables annoncées, avec la courbe et la confiance',3]];
+  const F=[['Capteurs, alertes, carte, suivi, guides clients',1],['Analyse du jour et actions conseillées',3],['Recommandations pour chaque bateau',3],['Pannes probables annoncées, avec la courbe et la confiance',3]];
   el.innerHTML=`<div class="pm-scrim" data-oclose></div><div class="pm ofm" role="dialog" aria-modal="true" aria-labelledby="omt">
     <div class="pm-h"><div><h3 id="omt">Les offres Seanapps</h3><div class="muted">Noms et tarifs provisoires</div></div><button class="btn btn-ghost btn-icon" data-oclose aria-label="Fermer" title="Fermer">${ic('x',18)}</button></div>
     <div class="pm-b"><div class="ofg">${OFFERS.map(([n,l,d])=>`<div class="ofc ${S.offer===n?'on':''}"><div class="ofc-h">${n>1?offBadge(n):'<span class="obadge">Seanapps Pro</span>'}<b>${l}</b><span class="muted">${d}</span></div>
       <ul>${F.map(([f,k])=>`<li class="${k<=n?'':'no'}">${ic(k<=n?'check':'x',16,2)} ${f}</li>`).join('')}</ul>
-      ${S.offer===n?'<span class="chip c-grey">Votre offre</span>':n>S.offer?`<button class="btn ${n===S.offer+1?'btn-pri':'btn-out'}" data-ocall="${n}">Être recontacté</button>`:''}</div>`).join('')}</div>
+      ${S.offer===n?'<span class="chip c-grey">Votre offre</span>':n>S.offer?`<button class="btn btn-pri" data-ocall="${n}">Être recontacté</button>`:''}</div>`).join('')}</div>
       <p class="muted" style="margin:12px 0 0;font-size:14px">L’assistant et les prévisions sont des estimations à partir des données des capteurs, pas des certitudes.</p></div></div>`;}
 document.addEventListener('click',e=>{const t=e.target;
   if(t.closest('[data-offers]')){e.preventDefault();S.offerOpen=true;renderOffers();return;}
   if(t.closest('[data-oclose]')&&S.offerOpen){S.offerOpen=false;renderOffers();return;}
-  const oc=t.closest('[data-ocall]');if(oc){S.offerOpen=false;renderOffers();toast(`Demande envoyée : un conseiller vous présente « ${OFFERS[+oc.dataset.ocall-1][1]} »`);return;}
+  const oc=t.closest('[data-ocall]');if(oc){S.offerOpen=false;renderOffers();toast(`Demande envoyée : un conseiller vous présente « ${OFFERS.find(o=>o[0]===+oc.dataset.ocall)[1]} »`);return;}
   const sk=t.closest('[data-aiskip]');if(sk){S.aiSkip[sk.dataset.aiskip]=true;render();return;}
   if(t.closest('[data-pall]')){S.pAll=!S.pAll;render();return;}
-  const pl=t.closest('[data-pplan]');if(pl){const p=PRED[+pl.dataset.pplan];PLAN.push({d:'À fixer',b:p.id,t:p.plan,o:'IA prédictive',st:'warn'});S.pplanned[p.i]=true;render();toast(`Ajouté au planning de l’atelier : ${boat(p.id).name}`);return;}
+  const pl=t.closest('[data-pplan]');if(pl){const p=PRED[+pl.dataset.pplan];PLAN.push({d:'À fixer',b:p.id,t:p.plan,o:'IA',st:'warn'});S.pplanned[p.i]=true;render();toast(`Ajouté au planning de l’atelier : ${boat(p.id).name}`);return;}
   const pm=t.closest('[data-pmsg]');if(pm){e.preventDefault();e.stopPropagation();const p=PRED[+pm.dataset.pmsg],b=boat(p.id),fn=capW(b.owner||'').split(' ')[0];
-    goTo('messages',()=>{const c=convFor(b);S.conv=c.id;S.mdraft={c:c.id,t:`Bonjour${fn&&!/\.$/.test(fn)?' '+fn:''}, ${p.msg}`,from:'IA prédictive : '+p.t};},()=>{const r=document.getElementById('reply');if(r)r.focus({preventScroll:true});return r;});}},true);
+    goTo('messages',()=>{const c=convFor(b);S.conv=c.id;S.mdraft={c:c.id,t:`Bonjour${fn&&!/\.$/.test(fn)?' '+fn:''}, ${p.msg}`,from:'IA : '+p.t};},()=>{const r=document.getElementById('reply');if(r)r.focus({preventScroll:true});return r;});}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.offerOpen){S.offerOpen=false;renderOffers();}});
 document.addEventListener('change',e=>{if(e.target.id==='tboffer'){S.offer=+e.target.value;try{localStorage.setItem('sp-offer',S.offer)}catch(_){}render();}});
 
@@ -3196,7 +3196,7 @@ S.pmode=(()=>{try{return localStorage.getItem('sp-pmode')||'fondu'}catch(e){retu
 const pWhen=p=>p.when.startsWith('avant')?p.when:p.when.startsWith('≈')?'dans '+p.when:'d’ici '+p.when;
 const predOf=id=>PRED.filter(p=>p.id===id).sort((a,c)=>a.days-c.days);
 function predInline(id){const P=predOf(id)[0];if(!P)return'';
-  if(S.offer<3)return `<button class="pinl is-lock" data-offers>${ic('sparkle',14)}<span>Une panne probable · <u>IA prédictive</u></span></button>`;
+  if(S.offer<3)return `<button class="pinl is-lock" data-offers>${ic('sparkle',14)}<span>Une panne probable · <u>offre IA</u></span></button>`;
   return `<button class="pinl" data-pgo="${P.i}" title="Voir la prévision">${ic('sparkle',20)}<span><small>Prévu par l’IA</small><b class="is-${urg(P)}">${esc(P.short)} ${esc(pWhen(P))}</b></span>${ic('chev',16)}</button>`;}
 function predBoat(id){const L=predOf(id);if(!L.length)return'';
   if(S.offer<3)return `<section class="blk pinb"><div class="pinb-h">${ic('sparkle',16)}<b>Panne probable</b><button class="btn btn-ghost" data-offers>Découvrir l’IA prédictive</button></div></section>`;

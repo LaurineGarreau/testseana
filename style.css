@@ -1975,3 +1975,4 @@ button.pmkt[aria-pressed="true"]{border-color:var(--blue);box-shadow:0 0 0 1px v
 .sumenu-d{display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2);margin:4px 0}
 .sumenu-d label{font-size:14px}.sumenu-d>div{display:flex;gap:6px}.sumenu-d input{flex:1;min-height:44px;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:var(--panel);color:var(--ink)}.sumenu-d .btn{min-height:44px}
 .sumenu-i{width:16px;flex:none}
+.ofg{grid-template-columns:repeat(2,minmax(0,1fr))}@media (max-width:700px){.ofg{grid-template-columns:1fr}}
