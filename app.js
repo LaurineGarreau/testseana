@@ -339,7 +339,7 @@ function renderNav(){
     const c=n.cnt?n.cnt():0;
     const on=r===n.h||(r==='bilan'&&n.h==='dashboard');
     return `<a href="#${n.h}" class="${on?'on':''}">${ic(n.i,22,1.6)}${n.l}${c?`<span class="cnt">${c}</span>`:''}${n.nw&&!c?`<span class="nw">${NEW}</span>`:''}</a>`;
-  }).join('')+`<div class="nav-sec">Aide</div><a href="#" data-guide>${ic('book',22,1.6)}Guide et nouveautés${typeof tKey==='function'&&tKey('sp-news-seen')!==TOURS.nouveautes.ver?`<span class="nw">${NEW}</span>`:''}</a>`;
+  }).join('')+`<div class="nav-sec">Aide</div><a href="#" data-guide class="${r==='guides'?'on':''}">${ic('book',22,1.6)}Guide et nouveautés${typeof tKey==='function'&&tKey('sp-news-seen')!==TOURS.nouveautes.ver?`<span class="nw">${NEW}</span>`:''}</a>`;
   const ro=roleOf(S.role);
   const P=PEOPLE[S.user];
   document.getElementById('me').innerHTML=`${ic('user',20)}<span style="min-width:0">${P.n}<span class="muted" style="display:block;font-size:12.5px;font-weight:400">${P.t}${S.user==='directeur'&&S.role!=='directeur'?` · voit la vue ${ro.l.toLowerCase()}`:''}</span></span>`;
@@ -1949,7 +1949,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-nc]');if(!
 function showGuideCard(){const el=document.getElementById('newscard');if(!el)return;el.hidden=false;
   el.innerHTML=`<div class="nc-h">${ic('book',18)}<b>Guide et nouveautés</b><button class="btn btn-ghost btn-sm btn-icon" data-nc="close" aria-label="Fermer" title="Fermer">${ic('x',16)}</button></div>
   <button class="vitem gitem2" data-gstart="bienvenue"><span class="vv">${ic('sparkle',18)}</span><span class="vt"><b>Visite de l’app</b><span class="muted">Environ une minute</span></span></button>
-  <button class="vitem gitem2" data-gstart="nouveautes"><span class="vv">${ic('star',18)}</span><span class="vt"><b>Ce qui est nouveau</b><span class="muted">${esc(TOURS.nouveautes.intro)}</span></span></button>`;}
+  <button class="vitem gitem2" data-gstart="nouveautes"><span class="vv">${ic('star',18)}</span><span class="vt"><b>Ce qui est nouveau</b><span class="muted">${esc(TOURS.nouveautes.intro)}</span></span></button>
+  <button class="vitem gitem2" data-gopen=""><span class="vv">${ic('users',18)}</span><span class="vt"><b>Guides pour vos clients</b><span class="muted">Boîtier, capteurs, pile, appairage et questions fréquentes, à envoyer au client</span></span></button>`;}
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-guide]')){e.preventDefault();showGuideCard();document.getElementById('side').classList.remove('open');return;}
   const g=e.target.closest('[data-gstart]');if(g){startTour(g.dataset.gstart);return;}
@@ -1961,7 +1962,7 @@ function tourBoot(){
 
 
 /* ======================= Double vue : arborescence Seanapps Pro avant / après, reliée à l'app ======================= */
-const APP_VERSION='v25';
+const APP_VERSION='v31';
 const VERSIONS_FALLBACK=[
   {v:'v25',date:'2026-11-16',t:'Données réelles sur 4 bateaux : r2 mis à jour et 3 nouveaux boîtiers (3323302856, 3323303145, 3323305673), courbes tirées de 6 mois d’historique (un relevé par jour, puis par heure sur la dernière semaine), date des valeurs anciennes'},
   {v:'v24',date:'2026-11-16',t:'Bouton « Donner un avis » en bas à droite : capture de l’écran, zone à entourer, commentaire, page / profil / version joints ; liste « Avis » hors application avec export'},
@@ -2795,7 +2796,6 @@ const FAQ=[
   ['Qui voit mes données ?','Vous et votre concession. Vous pouvez arrêter de partager votre position à tout moment dans l’application.'],
   ['Comment ajouter un capteur ?','Achetez-le auprès de votre concession, puis suivez le guide « Appairer un nouveau capteur ».'],
   ['Le guide n’a pas suffi ?','Écrivez à votre concession depuis l’application : elle voit les données du boîtier et peut vous aider à distance.']];
-NAV.splice(NAV.findIndex(n=>n.h==='messages')+1,0,{h:'guides',l:'Guides clients',i:'book'});
 S.guide={g:null,step:0};
 S.gsent={b4:{g:'off',at:'hier à 17 h 40',seen:'hier à 18 h'}};
 /* côté pro : le guide a-t-il été envoyé, ouvert ? */
@@ -2816,7 +2816,7 @@ function guideCard(b){if(!contactsOf(b.id).length)return'';
     <div class="glist">${Object.entries(GUIDES).map(([k,G])=>`<div class="gli"><span>${ic('book',16)} ${esc(G.t)}</span><button class="btn btn-out btn-sm" data-gsend="${b.id}|${k}">Envoyer le guide</button></div>`).join('')}</div></section>`;}
 /* page client : guides pas à pas et questions fréquentes */
 function vGuides(){const g=S.guide.g&&GUIDES[S.guide.g];
-  const head=`<div class="top"><div class="h1">Guides clients</div><span class="chip c-grey" style="margin-left:auto">${ic('eye',14)} Aperçu de la page vue par le client</span></div>`;
+  const head=`<div class="top"><div class="h1">Guides pour vos clients</div><span class="chip c-grey" style="margin-left:auto">${ic('eye',14)} Aperçu de la page vue par le client</span></div>`;
   if(g){const n=g.steps.length,i=Math.min(S.guide.step,n-1),[ill,t,d]=g.steps[i];
     return head+`<div class="wrap"><section class="card gview" aria-labelledby="gvt"><div class="card-b">
       <button class="btn btn-ghost gback" data-gopen="">${ic('back',16)} Tous les guides</button>
@@ -2830,7 +2830,7 @@ function vGuides(){const g=S.guide.g&&GUIDES[S.guide.g];
     <section class="card"><div class="card-b"><h3 style="margin:0 0 8px">Questions fréquentes</h3><div class="faq">${FAQ.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div></div></section></div>`;}
 document.addEventListener('click',e=>{
   const s=e.target.closest('[data-gsend]');if(s){e.preventDefault();e.stopPropagation();const [id,g]=s.dataset.gsend.split('|');sendGuide(id,g);return;}
-  const o=e.target.closest('[data-gopen]');if(o){e.preventDefault();e.stopPropagation();S.guide={g:o.dataset.gopen||null,step:0};if(route()!=='guides')location.hash='#guides';else render();return;}
+  const o=e.target.closest('[data-gopen]');if(o){e.preventDefault();e.stopPropagation();if(typeof closeNewsCard==='function')closeNewsCard();S.guide={g:o.dataset.gopen||null,step:0};if(route()!=='guides')location.hash='#guides';else render();return;}
   const st=e.target.closest('[data-gstep]');if(st&&!st.disabled){e.stopPropagation();S.guide.step=+st.dataset.gstep;render();return;}
   const sn=e.target.closest('[data-gseen]');if(sn){e.stopPropagation();S.gsent[sn.dataset.gseen].seen='à l’instant';render();toast('Le client a ouvert le guide');}},true);
 
