@@ -1,5 +1,10 @@
 [
   {
+    "v": "v30",
+    "date": "2026-11-17",
+    "t": "Capteurs du bateau (page Capteurs du bateau et fiche) : de série sur le modèle, ajoutés, puis selon le profil des recommandations avec prix, raison et « Proposer au client » (commercial, directeur) ou des suggestions techniques d’après ce qui est observé, sans prix, à signaler au commercial (technicien, atelier)"
+  },
+  {
     "v": "v29",
     "date": "2026-11-17",
     "t": "Alertes en mer : badge « À voir au retour au port » pour les problèmes non urgents, liste « À voir au retour » dans Ma journée et chez le technicien, « Bateau revenu : à traiter » avec l’heure d’arrivée ; eau dans la cale, fumée et intrusion restent immédiates ; prise de quai ignorée en mer"

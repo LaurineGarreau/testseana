@@ -1419,3 +1419,21 @@ table.ltab{width:100%;border-collapse:collapse;font-size:13.5px}
 .bn-ret{margin:6px 0 2px}
 @media (max-width:640px){.ret{grid-template-columns:1fr}.ret-s{grid-column:1;grid-row:auto}}
 .scgrid .sc-badge.b-ret{white-space:normal;line-height:1.25;max-width:58%}
+
+/* v30 · capteurs installés et recommandés */
+.kit{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.fcard.kit{margin-top:0}
+.kit-h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.kit-h b{font-size:16px}.kit-h .muted{font-size:14px}
+.kit-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.kit-l{font-size:14px;color:var(--ink-3);margin-bottom:6px}
+.kchips{display:flex;flex-wrap:wrap;gap:6px}
+.kchip{display:inline-flex;align-items:center;gap:5px;font-size:14px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--ink-2);background:var(--panel)}
+.kchip.k-ok svg{color:var(--green)}
+.kchip.k-miss{border-style:dashed;color:var(--ink-3)}
+.kchip.k-add{background:var(--blue-softer);border-color:color-mix(in srgb,var(--blue) 30%,transparent);color:var(--blue-ink)}
+.kreco{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--line);border-radius:10px;font-size:14px}
+.kreco .btn{min-height:44px}
+.kr-t{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 260px}
+.kr-t b{font-size:15px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.kr-t .pr{font-weight:500;color:var(--ink-2)}
+.kr-o{display:flex;gap:6px;align-items:center;color:var(--ink)}
