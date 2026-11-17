@@ -14,6 +14,7 @@ Chaque version importante est conservée dans `versions/vN/` et listée dans `ve
 
 | Version | Date | Contenu |
 |---|---|---|
+| v29 | 17/11/2026 | Alertes en mer : « À voir au retour au port », liste « À voir au retour » puis « Bateau revenu : à traiter », urgences toujours immédiates |
 | v28 | 17/11/2026 | Contacter le client : Appeler et Envoyer un message prérempli depuis une alerte, bloc « À appeler en cas de problème » dans la fiche |
 | v27 | 17/11/2026 | Carte du parc (Capteurs › Carte) : grappes, pastilles et légende-filtre par état, aperçu puis fiche, liste synchronisée, plan de secours |
 | v26 | 17/11/2026 | Fiche bateau : identité copiable (nom, modèle, n° de coque), mini-carte de la dernière position, picto « Position non partagée » ; Capteurs en Cartes / Liste / Tableau |

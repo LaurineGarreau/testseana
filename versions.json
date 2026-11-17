@@ -1,5 +1,10 @@
 [
   {
+    "v": "v29",
+    "date": "2026-11-17",
+    "t": "Alertes en mer : badge « À voir au retour au port » pour les problèmes non urgents, liste « À voir au retour » dans Ma journée et chez le technicien, « Bateau revenu : à traiter » avec l’heure d’arrivée ; eau dans la cale, fumée et intrusion restent immédiates ; prise de quai ignorée en mer"
+  },
+  {
     "v": "v28",
     "date": "2026-11-17",
     "t": "Contacter le client depuis une alerte : Appeler (contacts par préférence, ce qu’il faut dire, noter l’appel) et Envoyer un message prérempli dans la messagerie existante ; bloc « À appeler en cas de problème » dans la fiche (propriétaire, gardien de port ou proche, numéro, préférence)"
