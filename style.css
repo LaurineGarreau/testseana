@@ -1709,3 +1709,8 @@ table.ltab{width:100%;border-collapse:collapse;font-size:13.5px}
 .dnow2{font-size:13px;font-weight:600;color:var(--blue)}
 @media (prefers-reduced-motion:reduce){.awb,.aexp{animation:none!important}.arow .xch{transition:none}}
 .aexp .zli{min-height:48px;padding:8px 10px}.aexp .zli .sc-badge{flex:none}
+/* les graphiques ne s'animent que quand leurs données changent */
+.awb,.zbb,.zli,.aexp{animation:none}
+.awk.anim .awb,.anim .zbb{animation:zGrow .5s cubic-bezier(.2,.7,.2,1) both}
+.anim .zli,.aexp.anim{animation:zFade .35s ease-out both}
+@media (prefers-reduced-motion:reduce){.anim .awb,.anim .zbb,.anim .zli,.aexp.anim{animation:none!important}}

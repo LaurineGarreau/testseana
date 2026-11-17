@@ -2959,12 +2959,13 @@ const PZM={
   sante:{t:'État du parc',lv:p=>{const F=fleetB(),K=['ok','warn','crit'];
     if(!p.length)return {crumb:`${F.length} bateaux`,sub:'Touchez un état pour voir les bateaux',body:zBars(K.map(k=>({l:stc[k],v:F.filter(b=>boatState(b.id)===k).length,st:k})),true)};
     const k=K[p[0]],B=F.filter(b=>boatState(b.id)===k);return {crumb:stc[k],sub:`${B.length} bateau${B.length>1?'x':''}`,body:zList(B.map(b=>{const d=devicesOf(b.id).filter(x=>x.s[0]!=='ok')[0];return {b,k:d&&d.k,t:d?`${d.n} : ${d.main(V[b.id])}`:`${b.model||''} · tout va bien`,st:k};}))};}}};
-function pzPanel(){const M=PZM[S.pz.m],levels=[];for(let i=0;i<=S.pz.path.length;i++)levels.push(M.lv(S.pz.path.slice(0,i)));const L=levels[levels.length-1];
+let PZ_LAST=null,LC_LAST=null;
+function pzPanel(){const pk=S.pz.m+'|'+S.pz.path.join(','),anP=pk!==PZ_LAST;PZ_LAST=pk;const M=PZM[S.pz.m],levels=[];for(let i=0;i<=S.pz.path.length;i++)levels.push(M.lv(S.pz.path.slice(0,i)));const L=levels[levels.length-1];
   return `<section class="dcard pzp" aria-label="${esc(M.t)}, vue zoomée"><div class="dch"><h3>${esc(M.t)}</h3>
       <nav class="pzbc" aria-label="Niveau de zoom">${levels.map((x,i)=>i<levels.length-1?`<button data-pzup="${i}">${esc(x.crumb)}</button>${ic('chev',14)}`:`<span aria-current="page">${esc(x.crumb)}</span>`).join('')}</nav>
       <span class="pzz">${S.pz.path.length?`<button class="btn btn-out btn-icon" data-pzup="${S.pz.path.length-1}" title="Dézoomer" aria-label="Dézoomer">${ic('minus',20)}</button>`:''}</span></div>
     <div class="muted pzs">${esc(L.sub)}</div>
-    <div class="pzc ${RMm()?'':S.pz.dir==='in'?'zin':'zout'}" style="--ox:${S.pz.o}%">${L.body}</div></section>`;}
+    <div class="pzc ${RMm()||!anP?'':(S.pz.dir==='in'?'zin':'zout')+' anim'}" style="--ox:${S.pz.o}%">${L.body}</div></section>`;}
 /* petites cartes chiffrées : chacune ouvre son graphique */
 function kpiCards(){const F=fleetB(),ok=F.filter(b=>boatState(b.id)==='ok').length,on=F.filter(b=>online(b.id)).length,bt=F.filter(b=>V[b.id].battS>=12.2).length,pct=Math.round(ok/F.length*100);
   const gauge=`<svg viewBox="0 0 120 64" class="kg" aria-hidden="true">${Array.from({length:21},(_,i)=>{const a=Math.PI*(1-i/20),r1=48,r2=i/20<=pct/100?58:54;return `<line x1="${60+r1*Math.cos(a)}" y1="${60-r1*Math.sin(a)}" x2="${60+r2*Math.cos(a)}" y2="${60-r2*Math.sin(a)}" class="${i/20<=pct/100?'on':''}"/>`;}).join('')}</svg>`;
@@ -2979,10 +2980,10 @@ function lineData(){const t=S.pline.tab;
   if(S.pline.day==null)return {lab:PJ,val:t==='batt'?[12.62,12.58,12.55,12.49,12.51,12.44,12.40]:[64,66,69,71,70,73,76],thr:t==='batt'?12.2:80,unit:t==='batt'?' V':' %',dec:t==='batt'?2:0,click:true};
   const d=S.pline.day,base=t==='batt'?[12.62,12.58,12.55,12.49,12.51,12.44,12.40][d]:[64,66,69,71,70,73,76][d];
   return {lab:Array.from({length:24},(_,h)=>`${h} h`),val:Array.from({length:24},(_,h)=>+(t==='batt'?base+0.18*Math.sin((h-14)/24*2*Math.PI)-(h<7?0.08:0):base+6*Math.sin((h-4)/24*2*Math.PI)).toFixed(t==='batt'?2:0)),thr:t==='batt'?12.2:80,unit:t==='batt'?' V':' %',dec:t==='batt'?2:0,click:false};}
-function lineChart(){const D=lineData(),W=360,H=200,L=34,R=10,T=26,B=24,n=D.val.length,lo=Math.min(...D.val,D.thr),hi=Math.max(...D.val,D.thr),pd=(hi-lo)*0.15||1;
+function lineChart(){const lk=S.pline.tab+'|'+S.pline.day,anL=lk!==LC_LAST;LC_LAST=lk;const D=lineData(),W=360,H=200,L=34,R=10,T=26,B=24,n=D.val.length,lo=Math.min(...D.val,D.thr),hi=Math.max(...D.val,D.thr),pd=(hi-lo)*0.15||1;
   const X=i=>L+i/(n-1)*(W-L-R),Y=v=>T+(hi+pd-v)/(hi-lo+2*pd)*(H-T-B),hv=S.pline.hov;
   const path=D.val.map((v,i)=>`${i?'L':'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(''),area=path+`L${X(n-1)},${H-B}L${X(0)},${H-B}Z`;
-  return `<svg class="lc ${RMm()?'':'zin'}" style="--ox:${S.pline.day==null?50:(S.pline.day+0.5)/7*100}%" viewBox="0 0 ${W} ${H}" role="img" aria-label="Moyenne du parc : ${D.val.map((v,i)=>`${D.lab[i]} ${nf(v,D.dec)}${D.unit}`).join(', ')}" data-lc="${n}">
+  return `<svg class="lc ${RMm()||!anL?'':'zin'}" style="--ox:${S.pline.day==null?50:(S.pline.day+0.5)/7*100}%" viewBox="0 0 ${W} ${H}" role="img" aria-label="Moyenne du parc : ${D.val.map((v,i)=>`${D.lab[i]} ${nf(v,D.dec)}${D.unit}`).join(', ')}" data-lc="${n}">
     <line x1="${L}" x2="${W-R}" y1="${Y(D.thr)}" y2="${Y(D.thr)}" class="lc-thr"/><text x="${W-R}" y="${Y(D.thr)-5}" text-anchor="end" class="lc-t lc-tr">Seuil ${nf(D.thr,D.dec)}${D.unit}</text>
     <path d="${area}" class="lc-a"/><path d="${path}" class="lc-l"/>
     ${D.val.map((v,i)=>(n<=7||i%6===0)?`<text x="${X(i)}" y="${H-6}" text-anchor="middle" class="lc-t">${esc(D.lab[i])}</text>`:'').join('')}
@@ -3031,9 +3032,9 @@ document.addEventListener('click',e=>{const t=e.target;
 document.addEventListener('mouseover',e=>{const h=e.target.closest&&e.target.closest('[data-lch]');if(!h)return;const i=+h.dataset.lch;if(S.pline.hov===i)return;S.pline.hov=i;const svg=document.querySelector('.lc');if(svg){const tmp=document.createElement('div');tmp.innerHTML=lineChart();const nw=tmp.firstElementChild;nw.classList.remove('zin');svg.replaceWith(nw);}});
 
 /* Tableau de bord · version « Activité » refaite : peu de couleurs, zoom et listes au clic */
-S.act={day:null,fam:null,st:null};
+S.act={day:null,fam:null,st:null};let ACT_LAST=null;
 const ACT_FAM=[['bat','Batteries','zap',14,['battS','battM','quai','sol']],['box','Boîtier et réseau','wifi',9,['gsm']],['mot','Moteur','gauge',6,['eh','carb']],['met','Météo et humidité','droplet',5,['hum','pres','tc']]];
-function vActivite(){const A=weekDays(11),avg=A.reduce((a,b)=>a+b,0)/7,mx=Math.max(...A,1),RM_=RMm();
+function vActivite(){const AK={d:String(S.act.day),f:S.act.fam,s:S.act.st},A0=ACT_LAST||{};ACT_LAST=AK;const anD=AK.d!==A0.d,anF=AK.f!==A0.f,anS=AK.s!==A0.s;const A=weekDays(11),avg=A.reduce((a,b)=>a+b,0)/7,mx=Math.max(...A,1),RM_=RMm();
   const SC=stateCounts(),tot=fleetB().length,okp=Math.round(SC[0][2]/tot*100);
   const doneT=S.tasks.filter(t=>t.done).length,openT=S.tasks.filter(t=>!t.done).length;
   const top=alerts()[0],fb=top?top.b:fleetB()[0],C=contactsOf(fb.id),v=V[fb.id];
@@ -3041,23 +3042,23 @@ function vActivite(){const A=weekDays(11),avg=A.reduce((a,b)=>a+b,0)/7,mx=Math.m
   /* semaine : clic sur un jour = zoom sur la journée */
   let week;
   if(S.act.day==null)week=`<div class="dbig"><b>${A.reduce((a,b)=>a+b,0)}</b><span>alertes cette semaine · moyenne ${nf(avg,1)} par jour</span></div>
-    <div class="awk ${RM_?'':'zout'}" role="group" aria-label="Alertes par jour, touchez un jour pour zoomer"><span class="aavg" style="bottom:calc(${avg/mx*100}% * .82 + 26px)"></span>
+    <div class="awk ${RM_||!anD?'':'zout anim'}" role="group" aria-label="Alertes par jour, touchez un jour pour zoomer"><span class="aavg" style="bottom:calc(${avg/mx*100}% * .82 + 26px)"></span>
       ${A.map((n,i)=>`<button class="awc" data-actday="${i}" aria-label="${PJL[i]} : ${n} alerte${n>1?'s':''}. Zoomer"><span class="awv">${n}</span><span class="awb" style="height:${Math.max(4,n/mx*100)*.82}%"></span><span class="plab">${PJ[i]}</span></button>`).join('')}</div>
     <div class="muted ahint">${ic('target',14)} Touchez un jour pour voir ses alertes heure par heure</div>`;
   else{const d=S.act.day,AL=dayAlerts(11,d);
     week=`<nav class="pzbc" aria-label="Niveau de zoom"><button data-actday="">7 jours</button>${ic('chev',14)}<span aria-current="page">${PJL[d]}</span></nav>
-    <div class="${RM_?'':'zin'}" style="--ox:${(d+0.5)/7*100}%"><div class="dbig"><b>${AL.length}</b><span>alerte${AL.length>1?'s':''} ${PJL[d].toLowerCase()}</span></div>
+    <div class="${RM_||!anD?'':'zin anim'}" style="--ox:${(d+0.5)/7*100}%"><div class="dbig"><b>${AL.length}</b><span>alerte${AL.length>1?'s':''} ${PJL[d].toLowerCase()}</span></div>
       <div class="zh" aria-hidden="true">${Array.from({length:24},(_,h)=>{const n=AL.filter(a=>a.h===h);return `<span class="${n.length?'is-on':''}">${h%6===0?`<em>${h} h</em>`:''}</span>`;}).join('')}</div>
       ${AL.length?zList(AL.map(a=>({b:a.b,k:a.k[0],h:`${a.h} h ${String(a.m).padStart(2,'0')}`,t:`${a.k[1]} · ${a.k[2]}`,st:a.st}))):'<div class="fempty">Aucune alerte ce jour-là.</div>'}</div>
     <button class="btn btn-ghost pback" data-actday="">${ic('back',16)} Revenir à la semaine</button>`;}
   /* sources : clic = la liste des alertes en cours de cette famille */
   const src=ACT_FAM.map(([k,l,i,n,keys])=>{const open=S.act.fam===k,L=open?alerts().filter(a=>keys.includes(a.d.k)):[];
     return `<button class="arow ${open?'on':''}" data-actfam="${k}" aria-expanded="${open}"><span class="arow-i">${ic(i,18)}</span><span><b>${l}</b><span class="muted">${n} alertes en 90 jours</span></span><span class="xch ${open?'open':''}">${ic('chev',16)}</span></button>
-      ${open?`<div class="aexp">${L.length?zList(L.map(a=>({b:a.b,k:a.d.k,t:`${a.d.n} : ${a.val}`,st:a.sev}))):'<div class="fempty">Aucune alerte en cours dans cette famille.</div>'}</div>`:''}`;}).join('');
+      ${open?`<div class="aexp ${anF?'anim':''}">${L.length?zList(L.map(a=>({b:a.b,k:a.d.k,t:`${a.d.n} : ${a.val}`,st:a.sev}))):'<div class="fempty">Aucune alerte en cours dans cette famille.</div>'}</div>`:''}`;}).join('');
   /* état du parc : clic = les bateaux de cet état */
   const sts=SC.slice(0,3).map(([k,l,n,i])=>{const open=S.act.st===k,B=open?fleetB().filter(b=>boatState(b.id)===k):[];
     return `<button class="arow ${open?'on':''}" data-actst="${k}" aria-expanded="${open}"><span class="arow-i">${ic(i,18)}</span><span><b>${l}</b><span class="muted">${Math.round(n/tot*100)} % du parc</span></span><b class="arow-n">${n}</b><span class="xch ${open?'open':''}">${ic('chev',16)}</span></button>
-      ${open?`<div class="aexp">${zList(B.slice(0,8).map(b=>{const d=devicesOf(b.id).filter(x=>x.s[0]!=='ok')[0];return {b,k:d&&d.k,t:d?`${d.n} : ${d.main(V[b.id])}`:`${b.model||''}`,st:null};}))}${B.length>8?`<a class="btn btn-ghost" href="#capteurs">Voir les ${B.length} bateaux</a>`:''}</div>`:''}`;}).join('');
+      ${open?`<div class="aexp ${anS?'anim':''}">${zList(B.slice(0,8).map(b=>{const d=devicesOf(b.id).filter(x=>x.s[0]!=='ok')[0];return {b,k:d&&d.k,t:d?`${d.n} : ${d.main(V[b.id])}`:`${b.model||''}`,st:null};}))}${B.length>8?`<a class="btn btn-ghost" href="#capteurs">Voir les ${B.length} bateaux</a>`:''}</div>`:''}`;}).join('');
   return `<div class="dact act2">
     <section class="dcard dweek"><div class="dch"><h3>Activité du parc</h3><span class="dper">7 derniers jours</span></div>${week}
       <div class="dsrc2"><h4>D’où viennent les alertes</h4>${src}</div></section>
