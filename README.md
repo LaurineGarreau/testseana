@@ -14,6 +14,7 @@ Chaque version importante est conservée dans `versions/vN/` et listée dans `ve
 
 | Version | Date | Contenu |
 |---|---|---|
+| v31 | 17/11/2026 | Guides clients pas à pas et questions fréquentes, « Envoyer le guide » depuis l’alerte ou la fiche, suivi de lecture côté pro |
 | v30 | 17/11/2026 | Capteurs du bateau : de série, ajoutés, recommandations commerciales (prix, raison, proposition) ou suggestions techniques sans prix selon le profil |
 | v29 | 17/11/2026 | Alertes en mer : « À voir au retour au port », liste « À voir au retour » puis « Bateau revenu : à traiter », urgences toujours immédiates |
 | v28 | 17/11/2026 | Contacter le client : Appeler et Envoyer un message prérempli depuis une alerte, bloc « À appeler en cas de problème » dans la fiche |

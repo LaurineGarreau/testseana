@@ -1437,3 +1437,37 @@ table.ltab{width:100%;border-collapse:collapse;font-size:13.5px}
 .kr-t b{font-size:15px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .kr-t .pr{font-weight:500;color:var(--ink-2)}
 .kr-o{display:flex;gap:6px;align-items:center;color:var(--ink)}
+
+/* v31 · guides clients */
+.gst{margin:6px 0}
+.gseen{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:var(--ink-2)}
+.gseen.is-seen{color:var(--green-ink)}
+.glist{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.gli{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.gli span{display:flex;gap:6px;align-items:center}
+.gli .btn{min-height:44px}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:16px}
+.gcard{display:flex;flex-direction:column;gap:6px;text-align:left;padding:16px;font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line)}
+.gcard:hover{border-color:var(--blue)}
+.gcard b{font-size:16px}.gcard .muted{font-size:14px}
+.gcta{display:flex;gap:4px;align-items:center;color:var(--blue);font-size:14px;font-weight:500;margin-top:auto}
+.gill{width:100%;max-width:240px;height:auto;color:var(--ink-2)}
+.gill .gi-a{color:var(--blue);stroke:var(--blue)}
+.gill circle.gi-a[fill]{fill:var(--blue)}
+.gi-led{stroke:none}.gi-ok{fill:var(--green)}.gi-off{fill:var(--line)}.gi-blue{fill:var(--blue)}
+.gi-t{font-size:14px;fill:var(--ink-2);font-family:inherit}
+.gview .card-b{display:flex;flex-direction:column;gap:14px;max-width:760px}
+.gview h2{margin:0;font-size:22px}
+.gback{align-self:flex-start;min-height:44px}
+.gsteps{display:flex;gap:8px;list-style:none;margin:0;padding:0}
+.gsteps button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel);font:inherit;font-weight:600;color:var(--ink-2);cursor:pointer;display:grid;place-items:center}
+.gsteps .on button{border-color:var(--blue);color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.gsteps .done button{background:var(--green-bg);border-color:transparent;color:var(--green-ink)}
+.gstep{display:flex;gap:20px;align-items:center;flex-wrap:wrap;padding:16px;border:1px solid var(--line);border-radius:12px}
+.gstep .gill{flex:0 0 220px}
+.gstep>div{flex:1 1 240px}.gstep h3{margin:4px 0 6px;font-size:18px}.gstep p{margin:0;font-size:15px;line-height:1.5}
+.gnav{display:flex;gap:8px;justify-content:space-between}.gnav .btn{min-height:44px}
+.gfoot{font-size:14px}
+.faq details{border-top:1px solid var(--line);padding:4px 0}
+.faq summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500;font-size:15px}
+.faq p{margin:0 0 10px;font-size:14px;color:var(--ink-2);line-height:1.5}

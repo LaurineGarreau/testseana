@@ -1,5 +1,10 @@
 [
   {
+    "v": "v31",
+    "date": "2026-11-17",
+    "t": "Guides clients : 4 guides pas à pas illustrés (boîtier hors ligne, capteur qui ne remonte plus, pile faible, appairage) et questions fréquentes ; « Envoyer le guide » depuis l’alerte ou la fiche, dans Messages ; suivi « Guide consulté hier à 18 h » côté pro"
+  },
+  {
     "v": "v30",
     "date": "2026-11-17",
     "t": "Capteurs du bateau (page Capteurs du bateau et fiche) : de série sur le modèle, ajoutés, puis selon le profil des recommandations avec prix, raison et « Proposer au client » (commercial, directeur) ou des suggestions techniques d’après ce qui est observé, sans prix, à signaler au commercial (technicien, atelier)"
