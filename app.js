@@ -849,7 +849,7 @@ function vCapteursGrid(){
   }
   return `<div class="top"><div class="h1">Capteurs</div>${infoBtn()}${roleTabs()}<div class="seg cvseg" role="group" aria-label="Affichage du parc">${[['cartes','grid','Grille'],['liste','list','Liste'],['tableau','board','Tableau'],['carte','pin','Carte']].map(([id,i,l])=>`<button data-cview2="${id}" aria-pressed="${(S.cview||'cartes')===id}">${ic(i,16)} ${l}</button>`).join('')}</div></div>
   <div class="wrap">
-    <p class="role-intro">${S.cview==='carte'?'<b>Le parc sur la carte.</b> Les bateaux se regroupent quand on dézoome. Survolez un bateau dans la liste pour le repérer sur la carte, touchez-le pour son aperçu.':S.cview==='tableau'?'<b>Le parc en tableau.</b> Une colonne par état : alerte, à surveiller, OK. Touchez une carte pour ouvrir les capteurs du bateau, une pastille pour voir sa courbe.':S.cview==='liste'?'<b>Le parc en liste.</b> Une ligne par bateau, les problèmes en premier. Les pastilles ne montrent que les capteurs à regarder pour votre métier : touchez-en une pour voir sa courbe. « Comparer » montre un capteur sur tout le parc.':'<b>Le parc en cartes.</b> Une carte par bateau, les problèmes en premier. En haut de chaque carte, le capteur qui ne va pas. Les pastilles en bas ne montrent que les capteurs à regarder pour votre métier : ceux qui vont bien sont masqués. « Comparer » montre un capteur sur tout le parc.'}</p>
+    <p class="role-intro">${S.cview==='carte'?'<b>Le parc sur la carte.</b> Touchez un bateau : ses données et quoi faire s’affichent à droite.':S.cview==='tableau'?'<b>Le parc en tableau.</b> Une colonne par état : alerte, à surveiller, OK. Touchez une carte pour ouvrir les capteurs du bateau, une pastille pour voir sa courbe.':S.cview==='liste'?'<b>Le parc en liste.</b> Une ligne par bateau, les problèmes en premier. Les pastilles ne montrent que les capteurs à regarder pour votre métier : touchez-en une pour voir sa courbe. « Comparer » montre un capteur sur tout le parc.':'<b>Le parc en cartes.</b> Une carte par bateau, les problèmes en premier. En haut de chaque carte, le capteur qui ne va pas. Les pastilles en bas ne montrent que les capteurs à regarder pour votre métier : ceux qui vont bien sont masqués. « Comparer » montre un capteur sur tout le parc.'}</p>
     ${S.pmode==='bloc'?predSection(PRED,true):''}
     ${zoom}
     ${S.cview==='carte'?parcMapHTML():`<section class="card"><div class="card-b" style="display:flex;flex-direction:column;gap:12px">
@@ -3267,6 +3267,48 @@ document.addEventListener('change',e=>{if(e.target.id==='pmsel')pmSelect(e.targe
 document.addEventListener('click',e=>{const t=e.target;
   const tb=t.closest('[data-pmtab]');if(tb){S.pm.tab=tb.dataset.pmtab;document.querySelectorAll('[data-pmtab]').forEach(b=>{b.setAttribute('aria-pressed',b===tb);b.setAttribute('aria-selected',b===tb);});const d=document.getElementById('pmdet');if(d)d.innerHTML=pmDetail(S.pm.sel);return;}
   const gs=t.closest('[data-gosen2]');if(gs){e.preventDefault();const [id,k]=gs.dataset.gosen2.split('|');goBoatSensor(id,k);}});
+
+/* ======================= Carte du parc v3 : la carte prend tout l'écran, un panneau compact sur le bateau touché ======================= */
+S.pm.sel=null;
+/* recommandations pour un bateau : on croise ses capteurs, sa position, les prévisions et le planning */
+function boatRecos(id){const b=boat(id),v=V[id]||{},g=gps(id),out=[],isCom=S.role==='commercial',canPlan=!isCom;
+  const P=S.offer>=3&&typeof predOf==='function'?predOf(id)[0]:null;
+  if(v.quai===false&&g.k!=='sea')out.push({sc:10,i:'plug',t:'Faire rebrancher la prise de quai',why:`Débranchée ${(v.since||{}).quai||'depuis hier'}${v.battS<12.2?`, batterie à ${nf(v.battS,1)} V : sans courant, la pompe de cale peut s’arrêter`:''}.`,a:`<button class="btn btn-out" data-call="${id}|quai">${ic('phone',16)} Appeler</button><button class="btn btn-ghost" data-cmsg="${id}|quai">${ic('msg',16)} Message</button>`});
+  if(v.cale)out.push({sc:12,i:'droplet',t:g.k==='sea'?'Joindre le client en mer tout de suite':'Envoyer quelqu’un à bord',why:'De l’eau est détectée dans la cale : possible voie d’eau.',a:`<button class="btn btn-out" data-call="${id}|cale">${ic('phone',16)} Appeler</button>`});
+  if(!online(id))out.push({sc:7,i:'wifi',t:'Envoyer le guide « boîtier hors ligne »',why:`Plus de données ${(v.since||{}).gsm||'depuis ce matin'} (${v.gsm}/5 barres). Le client peut régler ça seul en 5 minutes.`,a:`<button class="btn btn-out" data-gsend="${id}|off">${ic('book',16)} Envoyer le guide</button>`});
+  if(P)out.push({sc:8,i:'sparkle',t:`Anticiper : ${P.short.toLowerCase()} ${pWhen(P)}`,why:`${P.obs} Confiance ${CONF[P.conf].toLowerCase()}.`,a:canPlan?`<button class="btn btn-out" data-pplan="${P.i}">${ic('clock',16)} Planifier</button>`:`<button class="btn btn-out" data-pmsg="${P.i}">${ic('msg',16)} Prévenir</button>`});
+  if(v.next!=null&&v.eh!=null&&v.next-v.eh<=10)out.push({sc:6,i:'gauge',t:`Planifier la révision ${v.next} h`,why:`Plus que ${v.next-v.eh} h moteur avant l’échéance.`,a:canPlan?`<a class="btn btn-out" href="#capteurs" data-capboat="${id}">Voir le moteur</a>`:''});
+  if(v.hum>75)out.push({sc:5,i:'droplet',t:isCom?'Proposer un déshumidificateur':'Aérer le bateau au prochain passage',why:`Humidité cabine à ${nf(v.hum)} % : risque de moisissure.`,a:isCom?`<button class="btn btn-out" data-propose="${id}|opp|${encodeURIComponent('Déshumidificateur + hivernage surveillé')}">Proposer</button>`:''});
+  if(g.k==='sea'&&typeof laterOf==='function'&&laterOf(id).length)out.push({sc:4,i:'anchor',t:'À voir au retour au port',why:`${laterOf(id).map(d=>d.n.toLowerCase()).join(', ')} : non urgent, le bateau est en mer.`,a:''});
+  if(!out.length&&typeof techRecos==='function'&&!isCom){const r=techRecos(b)[0];if(r)out.push({sc:2,i:'target',t:`Conseiller un ${devName(r.k).toLowerCase()}`,why:r.obs+'.',a:`<button class="btn btn-ghost" data-ksig="${id}|${r.k}">Signaler au commercial</button>`});}
+  return out.sort((a,c)=>c.sc-a.sc).slice(0,3);}
+function pmPanel(id){const x=pmData().find(y=>y.b.id===id);if(!x)return'';const b=x.b,v=V[id],g=x.g,u=URGL[x.st]||URGL.ok,R=boatRecos(id);
+  const where=g.k==='sea'?`En mer · ${g.where}`:g.k==='off'?'Position non partagée':`${x.B.short} · ${x.B.port.split(' · ')[0]}`;
+  const keys=devicesOf(id).sort((p,q)=>RANK[p.s[0]]-RANK[q.s[0]]).slice(0,6),k0=x.bad&&['battS','hum'].includes(x.bad.k)?x.bad.k:'battS';
+  const recoBody=R.length?`<ol class="prc">${R.map(r=>`<li><span class="prc-i">${ic(r.i,16)}</span><div><b>${esc(r.t)}</b><span>${esc(r.why)}</span>${r.a?`<div class="prc-a">${r.a}</div>`:''}</div></li>`).join('')}</ol>`:'<div class="fempty">Rien à faire pour ce bateau.</div>';
+  return `<div class="pp-h"><div class="pp-t"><b>${esc(b.name)}</b>${stChip(boatState(id))}</div><button class="btn btn-ghost btn-icon" data-ppclose aria-label="Fermer" title="Fermer">${ic('x',18)}</button></div>
+    <div class="pp-s">${esc(b.model||'')} · ${esc(capW(b.owner))} · ${esc(where)} · mis à jour ${esc(v.lastSeen||'—')}</div>
+    ${x.bad?`<div class="pp-al is-${x.st==='off'?'warn':x.st}"><span class="pmbars" aria-hidden="true">${[1,2,3,4,5].map(i=>`<i class="${i<=u[0]?'on is-'+x.st:''}"></i>`).join('')}</span><span><b>${esc(x.bad.n)} : ${esc(x.bad.main(v))}</b> · ${esc(x.bad.s[1])}</span><span class="pp-u">${u[1]}</span></div>`:`<div class="pp-al is-ok">${ic('check',16)}<span><b>Tout va bien</b> · aucun capteur hors seuil</span></div>`}
+    <section class="pp-sec"><div class="pp-sh">${offBadge(2)}<b>Recommandations</b></div>${S.offer>=2?recoBody:`<div class="plock"><div class="plock-in" aria-hidden="true" inert>${recoBody}</div><div class="plock-o"><span>L’assistant vous dit quoi faire pour ce bateau.</span><button class="btn btn-pri" data-offers>Découvrir l’offre</button></div></div>`}</section>
+    <section class="pp-sec"><div class="pp-sh"><b>Mesures clés</b><a class="pp-lk" href="#capteurs" data-capboat="${id}">Tous les capteurs ${ic('chev',14)}</a></div>
+      <div class="pp-k">${keys.map(d=>`<a href="#capteurs" data-gosen2="${id}|${d.k}"><span>${esc(d.n)}</span><b class="is-${d.s[0]}">${esc(d.main(v))}</b></a>`).join('')}</div>
+      ${miniTrend(id,k0,k0==='battS'?'Batterie de service':'Humidité cabine',k0==='battS'?' V':' %',k0==='battS'?2:0,k0==='battS'?11.8:80)}</section>
+    <div class="pp-f">${contactsOf(id).length?`<button class="btn btn-out" data-call="${id}|${x.bad?x.bad.k:''}">${ic('phone',16)} Appeler</button><button class="btn btn-out" data-cmsg="${id}|${x.bad?x.bad.k:''}">${ic('msg',16)} Message</button>`:''}<a class="btn btn-ghost" href="#bateaux" data-go-boat="${id}">Fiche</a></div>`;}
+function parcMapHTML(){const D=pmData(),cnt=k=>D.filter(x=>x.st===k).length;if(S.pm.sel&&!D.some(x=>x.b.id===S.pm.sel))S.pm.sel=null;
+  return `<div class="pm3"><div id="pmap" class="pmap" role="region" aria-label="Carte du parc : touchez un bateau pour voir ses données"></div>
+    <div class="pm3-top"><label class="pmsel"><span class="sr">Aller à un bateau</span><select id="pmsel" class="bsel"><option value="">Aller à un bateau…</option>${D.slice().sort((a,c)=>PMO[a.st]-PMO[c.st]||a.b.name.localeCompare(c.b.name,'fr')).map(y=>`<option value="${y.b.id}" ${y.b.id===S.pm.sel?'selected':''}>${esc(y.b.name)} · ${PMS[y.st][0]}</option>`).join('')}</select></label>
+      <div class="pmleg" role="group" aria-label="Légende et filtres par état">${Object.keys(PMS).map(k=>`<button class="fchip pmchip" data-pmf="${k}" aria-pressed="${!!S.pm.f[k]}">${pmSw(k)} ${PMS[k][0]} <span>${cnt(k)}</span></button>`).join('')}</div></div>
+    <div class="pmctl pm3-ctl"><button class="btn btn-out btn-icon" data-pmz="1" aria-label="Zoomer" title="Zoomer">${ic('plus',20)}</button><button class="btn btn-out btn-icon" data-pmz="-1" aria-label="Dézoomer" title="Dézoomer">${ic('minus',20)}</button><button class="btn btn-out btn-icon" data-pmz="0" aria-label="Recentrer sur les bateaux" title="Recentrer">${ic('target',20)}</button></div>
+    <aside id="pmpanel" class="pp" ${S.pm.sel?'':'hidden'} aria-label="Bateau choisi">${S.pm.sel?pmPanel(S.pm.sel):''}</aside>
+    ${S.pm.sel?'':'<div class="pm3-hint">Touchez un bateau sur la carte pour voir ses données et quoi faire.</div>'}</div>`;}
+function pmSelect(id,fly){const p=document.getElementById('pmpanel'),h=document.querySelector('.pm3-hint');if(!id){S.pm.sel=null;if(p){p.hidden=true;p.innerHTML='';}if(PMHALO&&PM){try{PM.removeLayer(PMHALO)}catch(_){}PMHALO=null;}Object.values(PMK).forEach(m=>m._icon&&m._icon.classList.remove('sel'));return;}
+  S.pm.sel=id;if(h)h.remove();if(p){p.innerHTML=pmPanel(id);p.hidden=false;p.classList.remove('pmin');void p.offsetWidth;if(!RMm())p.classList.add('pmin');p.scrollTop=0;}
+  const sl=document.getElementById('pmsel');if(sl)sl.value=id;
+  Object.entries(PMK).forEach(([k,m])=>{if(m._icon)m._icon.classList.toggle('sel',k===id);});
+  if(PM&&PMK[id]){const go=()=>{const z=Math.max(PM.getZoom(),13);PM.setView(PMK[id].getLatLng(),z,{animate:!RMm()});if(window.innerWidth>900)PM.panBy([210,0],{animate:!RMm()});pmHalo(id);};if(fly)PMC.zoomToShowLayer(PMK[id],go);else go();}}
+document.addEventListener('change',e=>{if(e.target.id==='pmsel'&&!e.target.value)pmSelect(null);},true);
+document.addEventListener('click',e=>{if(e.target.closest('[data-ppclose]')){pmSelect(null);}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.pm.sel&&document.getElementById('pmpanel')&&!S.call&&!S.offerOpen)pmSelect(null);});
 
 document.body.dataset.layout=S.layout;renderTop();render();fbBtn();tourBoot();
 

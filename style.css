@@ -1847,3 +1847,39 @@ table.ltab{width:100%;border-collapse:collapse;font-size:13.5px}
 .pinl>svg:first-child{flex:none;color:var(--blue);width:20px;height:20px}
 .pinl>span{flex:1;display:flex;flex-direction:column;gap:1px;min-width:0}.pinl small{font-size:13px;color:var(--blue-ink);font-weight:600}
 .pinl b{font-size:15px}.pinl>svg:last-child{flex:none;color:var(--blue)}
+
+/* carte du parc v3 : plein écran + panneau compact */
+.pm3{position:relative;height:calc(100vh - 250px);min-height:540px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#dcebf7}
+.pm3 .pmap{position:absolute;inset:0}
+.pm3-top{position:absolute;top:12px;left:12px;right:12px;z-index:500;display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;pointer-events:none}
+.pm3-top>*{pointer-events:auto}
+.pm3-top .pmsel select{min-height:44px;min-width:230px;font-size:15px;font-weight:500;box-shadow:var(--shadow)}
+.pm3-top .pmleg{gap:6px}.pm3-top .pmchip{background:var(--panel);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.pm3-ctl{top:auto;bottom:24px;left:12px;right:auto}
+.pm3-hint{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);z-index:500;padding:10px 16px;border-radius:999px;background:var(--panel);box-shadow:var(--shadow);font-size:14px;color:var(--ink-2);white-space:nowrap}
+.pp{position:absolute;top:68px;right:12px;bottom:12px;z-index:600;width:min(420px,calc(100% - 24px));overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.pp[hidden]{display:none}.pp.pmin{animation:ppIn .28s cubic-bezier(.2,.7,.2,1) both}
+@keyframes ppIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+.pp-h{display:flex;gap:8px;align-items:center}.pp-t{flex:1;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pp-t b{font-size:19px}
+.pp-h .btn-icon{width:44px;min-width:44px;height:44px}
+.pp-s{font-size:14px;color:var(--ink-3);margin-top:-6px}
+.pp-al{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--line-2);font-size:14px}
+.pp-al>span:nth-child(2){flex:1;min-width:0}.pp-al.is-ok>svg{color:var(--green)}
+.pp-u{font-size:13px;font-weight:600;color:var(--ink-2);white-space:nowrap}
+.pp-sec{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.pp-sh{display:flex;gap:8px;align-items:center}.pp-sh b{font-size:15px}.pp-lk{margin-left:auto;display:inline-flex;gap:4px;align-items:center;font-size:14px;color:var(--blue);text-decoration:none;min-height:32px}
+.prc{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.prc li{display:flex;gap:10px;align-items:flex-start}.prc li>div{flex:1;display:flex;flex-direction:column;gap:2px;font-size:14px;min-width:0}.prc b{font-size:15px}.prc li>div>span{color:var(--ink-2);line-height:1.4}
+.prc-i{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--blue-soft);color:var(--blue);flex:none}
+.prc-a{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.prc-a .btn{min-height:40px;padding:0 12px;font-size:14px}
+.pp-k{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
+.pp-k a{display:flex;justify-content:space-between;gap:8px;align-items:baseline;padding:6px 0;border-bottom:1px dashed var(--line-2);text-decoration:none;color:inherit;font-size:14px;min-height:36px}
+.pp-k a:hover span{color:var(--blue)}.pp-k span{color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pp-k b{font-weight:600;white-space:nowrap}
+.pp-k b.is-crit{color:var(--red)}.pp-k b.is-warn{color:var(--orange-ink)}
+.pp .mt-c{max-height:110px}
+.pp-f{display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px;margin-top:auto}.pp-f .btn{min-height:44px}
+.pp .plock-o{padding:12px}.pp .plock-o span{font-size:14px}
+@media (max-width:900px){.pp{top:auto;left:12px;width:auto;max-height:65%}.pm3-hint{white-space:normal;text-align:center}}
+@media (prefers-reduced-motion:reduce){.pp.pmin{animation:none}}
+.prc li>div>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pp .mt-c{max-height:80px}.pp .mt-l{font-size:13px}.pp .mt-v{font-size:20px}.pp-al{padding:8px 10px}
