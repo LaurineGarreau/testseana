@@ -1958,3 +1958,5 @@ button.pmkt[aria-pressed="true"]{border-color:var(--blue);box-shadow:0 0 0 1px v
 .sx-a{display:flex;gap:8px;flex-wrap:wrap}.sx-a .btn{min-height:44px}
 .sxm li{display:flex;gap:12px;align-items:center;padding:10px 4px;border-top:1px solid var(--line-2)}.sxm li:first-child{border-top:0}.sxm .btn{min-height:44px;flex:none}
 @media (max-width:700px){.sx-b{padding-left:4px}}
+/* la carte garde ses calques pour elle : le bouton « Donner un avis » reste au-dessus */
+.pm3,.pmwrap,.pmap{isolation:isolate}
