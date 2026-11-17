@@ -3197,13 +3197,76 @@ const pWhen=p=>p.when.startsWith('avant')?p.when:p.when.startsWith('≈')?'dans 
 const predOf=id=>PRED.filter(p=>p.id===id).sort((a,c)=>a.days-c.days);
 function predInline(id){const P=predOf(id)[0];if(!P)return'';
   if(S.offer<3)return `<button class="pinl is-lock" data-offers>${ic('sparkle',14)}<span>Une panne probable · <u>IA prédictive</u></span></button>`;
-  return `<button class="pinl" data-pgo="${P.i}" title="Voir la prévision">${ic('sparkle',14)}<span><b class="is-${urg(P)}">${esc(P.short)} ${esc(pWhen(P))}</b> <span class="muted">· prévu par l’IA</span></span></button>`;}
+  return `<button class="pinl" data-pgo="${P.i}" title="Voir la prévision">${ic('sparkle',20)}<span><small>Prévu par l’IA</small><b class="is-${urg(P)}">${esc(P.short)} ${esc(pWhen(P))}</b></span>${ic('chev',16)}</button>`;}
 function predBoat(id){const L=predOf(id);if(!L.length)return'';
   if(S.offer<3)return `<section class="blk pinb"><div class="pinb-h">${ic('sparkle',16)}<b>Panne probable</b><button class="btn btn-ghost" data-offers>Découvrir l’IA prédictive</button></div></section>`;
   return `<section class="blk pinb"><div class="pinb-h">${ic('sparkle',16)}<b>Prévu par l’IA</b><span class="muted">estimation, pas une certitude</span></div><div class="plist2">${L.map(p=>predRow(p,false)).join('')}</div></section>`;}
 document.addEventListener('click',e=>{const t=e.target;
   const g=t.closest('[data-pgo]');if(g){e.preventDefault();e.stopPropagation();const p=PRED[+g.dataset.pgo];S.pOpen=p.i;goTo('capteurs',()=>{S.capBoat=p.id;},()=>document.querySelector('.pinb')||document.querySelector('.psec'));return;}
   const m=t.closest('[data-pmode]');if(m){S.pmode=m.dataset.pmode;try{localStorage.setItem('sp-pmode',S.pmode)}catch(_){}render();}},true);
+
+/* ======================= Carte du parc v2 : la carte à gauche, tout le bateau choisi à droite ======================= */
+S.pm.tab='vue';let PMHALO=null;
+const URGL={crit:[4,'Urgent'],off:[3,'Boîtier hors ligne'],warn:[2,'À surveiller'],nogps:[1,'Rien d’urgent'],ok:[1,'Rien d’urgent']};
+function pmSeries(id,k){const v=V[id]||{},s=SER[id]&&SER[id][k==='battS'?'batt':k];
+  if(s&&s.length){const step=Math.max(1,Math.floor(s.length/28));return s.filter((_,i)=>i%step===0).slice(-28);}
+  const base=k==='battS'?(v.battS||12.6):(v.hum||65),amp=k==='battS'?0.12:4,sd=seedOf(id+k);
+  return Array.from({length:28},(_,i)=>+(base+amp*Math.sin((i+sd%7)/4*Math.PI/2)+((sd*(i+3))%7-3)*amp/12).toFixed(2));}
+function miniTrend(id,k,lab,unit,dec,thr){const P=pmSeries(id,k),W=300,H=120,L=42,R=8,T=12,B=20,n=P.length,lo=Math.min(...P,thr??Infinity),hi=Math.max(...P),pd=(hi-lo)*0.15||1;
+  const X=i=>L+i/(n-1)*(W-L-R),Y=v=>T+(hi+pd-v)/(hi-lo+2*pd)*(H-T-B),avg=P.reduce((a,b)=>a+b,0)/n,mx=P.indexOf(Math.max(...P)),mn=P.indexOf(Math.min(...P)),f=v=>nf(v,dec);
+  const path=P.map((v,i)=>`${i?'L':'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join('');
+  return `<div class="mt"><div class="mt-h"><b>${lab}</b><span class="mt-v">${f(P[n-1])}<small>${unit}</small></span></div>
+    <div class="mt-l"><span><i class="mt-avg"></i>moyenne ${f(avg)}</span><span>max ${f(P[mx])}</span><span>min ${f(P[mn])}</span></div>
+    <svg viewBox="0 0 ${W} ${H}" class="mt-c" role="img" aria-label="${lab} sur 7 jours : moyenne ${f(avg)}${unit}, maximum ${f(P[mx])}${unit}, minimum ${f(P[mn])}${unit}">
+      ${thr!=null?`<line x1="${L}" x2="${W-R}" y1="${Y(thr)}" y2="${Y(thr)}" class="lc-thr"/>`:''}
+      <line x1="${L}" x2="${W-R}" y1="${Y(avg)}" y2="${Y(avg)}" class="mt-a"/>
+      <path d="${path}L${X(n-1)},${H-B}L${X(0)},${H-B}Z" class="lc-a"/><path d="${path}" class="lc-l"/>
+      <circle cx="${X(mx)}" cy="${Y(P[mx])}" r="4" class="mt-mx"/><circle cx="${X(mn)}" cy="${Y(P[mn])}" r="4" class="mt-mn"/>
+      <text x="${L-6}" y="${Y(hi)+4}" text-anchor="end" class="lc-t">${f(hi)}</text><text x="${L-6}" y="${Y(lo)+4}" text-anchor="end" class="lc-t">${f(lo)}</text>
+      ${['il y a 7 j','il y a 4 j','aujourd’hui'].map((t,i)=>`<text x="${[L,(L+W-R)/2,W-R][i]}" y="${H-4}" text-anchor="${['start','middle','end'][i]}" class="lc-t">${t}</text>`).join('')}</svg></div>`;}
+function pmDetail(id){const x=pmData().find(y=>y.b.id===id);if(!x)return '<div class="fempty">Choisissez un bateau sur la carte.</div>';
+  const b=x.b,v=V[id],g=x.g,u=URGL[x.st]||URGL.ok,P=S.offer>=3&&typeof predOf==='function'?predOf(id)[0]:null;
+  if(S.pm.tab==='journal'){const J=typeof journal==='function'?journal(b):[];
+    return `<div class="pmj">${J.length?`<ol class="jrnl">${J.map(e=>`<li class="is-${e[2]}"><span class="jd">${esc(e[0])}</span><span>${esc(e[1])}</span></li>`).join('')}</ol>`:'<div class="fempty">Rien dans le journal.</div>'}</div>`;}
+  const fact=(l,val,st)=>val==null?'':`<li><span>${l}</span><b class="${st?'is-'+st:''}">${esc(String(val))}</b></li>`;
+  const ds=k=>{const d=DEV.find(z=>z.k===k);return v[k]!==undefined&&d?[d.main(v),d.st(v)[0]]:[null];};
+  const facts=[['Batterie de service',...ds('battS')],['Prise de quai',...ds('quai')],['Eau dans la cale',...ds('cale')],['Boîtier',`${v.gsm}/5 barres · ${v.lastSeen||'—'}`,online(id)?'':'warn'],
+    ['Position',g.k==='sea'?`En mer · ${g.where}`:g.k==='off'?'Non partagée par le propriétaire':`${x.B.short} · ${x.B.port.split(' · ')[0]}`,''],P?['Prévu par l’IA',`${P.short} ${pWhen(P)}`,urg(P)]:null].filter(Boolean);
+  const ev=x.bad?`<section class="pmc pmev"><div class="pmc-h">${ic('alert',18)}<span>Ce qui se passe</span><span class="muted">${esc((v.since||{})[x.bad.k]||'récemment')}</span></div>
+      <div class="pmev-t"><b>${esc(x.bad.n)} : ${esc(x.bad.main(v))}</b>${stChip(x.st==='off'?'warn':x.st)}</div>
+      <div class="pmlvl" aria-label="Niveau d’urgence : ${u[1]}"><span class="pmbars" aria-hidden="true">${[1,2,3,4,5].map(i=>`<i class="${i<=u[0]?'on is-'+x.st:''}"></i>`).join('')}</span><span>${u[1]}</span></div>
+      <div class="pmev-b"><p>${esc(x.bad.s[1])}.${g.k==='sea'?' Le bateau est en mer.':''}</p><ul class="pmf">${facts.map(f=>fact(...f)).join('')}</ul></div>
+      ${contactActs(id,x.bad.k)}</section>`
+    :`<section class="pmc pmev"><div class="pmc-h">${ic('check',18)}<span>Ce qui se passe</span></div><div class="pmev-t"><b>Tout va bien</b>${stChip('ok')}</div><ul class="pmf">${facts.map(f=>fact(...f)).join('')}</ul></section>`;
+  const keys=devicesOf(id).sort((p,q)=>RANK[p.s[0]]-RANK[q.s[0]]).slice(0,8);
+  return `${ev}
+    <section class="pmc"><div class="pmc-h">${ic('pulse',18)}<span>Tendances sur 7 jours</span></div><div class="mts">${miniTrend(id,'battS','Batterie de service',' V',2,11.8)}${v.hum!=null?miniTrend(id,'hum','Humidité cabine',' %',0,80):''}</div></section>
+    <section class="pmc"><div class="pmc-h">${ic('grid',18)}<span>Mesures clés</span></div><div class="pmk">${keys.map(d=>`<a class="pmkt" href="#capteurs" data-gosen2="${id}|${d.k}">${sDot(d.k,v,d.s[0],34)}<span><span class="muted">${esc(d.n)}</span><b>${esc(d.main(v))}</b></span></a>`).join('')}</div>
+      <div class="pmacts"><a class="btn btn-out" href="#capteurs" data-capboat="${id}">Tous ses capteurs</a><a class="btn btn-ghost" href="#bateaux" data-go-boat="${id}">Ouvrir la fiche</a></div></section>`;}
+function pmHeadHTML(id){const x=pmData().find(y=>y.b.id===id);if(!x)return'';const v=V[id];
+  return `<div class="pmh2"><label class="pmsel"><span class="sr">Bateau</span><select id="pmsel" class="bsel">${pmData().sort((a,c)=>PMO[a.st]-PMO[c.st]||a.b.name.localeCompare(c.b.name,'fr')).map(y=>`<option value="${y.b.id}" ${y.b.id===id?'selected':''}>${esc(y.b.name)} · ${PMS[y.st][0]}</option>`).join('')}</select></label>
+    <span class="pmh-s">${stChip(boatState(id))}<span class="muted">Mis à jour ${esc(v.lastSeen||'—')}</span></span></div>
+    <div class="pmloc"><div><small>Port</small><b>${esc(x.g.k==='sea'?'En mer':x.B.port.split(' · ')[0])}</b></div><div><small>Place</small><b>${esc(x.g.k==='off'?'Position non partagée':x.B.short)}</b></div><div><small>Modèle</small><b>${esc(x.b.model||'—')}</b></div></div>`;}
+function parcMapHTML(){const D=pmData(),cnt=k=>D.filter(x=>x.st===k).length;
+  if(!S.pm.sel||!D.some(x=>x.b.id===S.pm.sel))S.pm.sel=(D.slice().sort((a,c)=>PMO[a.st]-PMO[c.st])[0]||{b:{}}).b.id;const id=S.pm.sel;
+  return `<section class="card pm2"><div class="card-b">
+    <div class="pmleg" role="group" aria-label="Légende et filtres par état">${Object.keys(PMS).map(k=>`<button class="fchip pmchip" data-pmf="${k}" aria-pressed="${!!S.pm.f[k]}">${pmSw(k)} ${PMS[k][0]} <span>${cnt(k)}</span>${S.pm.f[k]?'':'<span class="pmhid">masqué</span>'}</button>`).join('')}</div>
+    <div class="pm2g"><div class="pm2l"><div id="pmhead">${pmHeadHTML(id)}</div>
+        <div class="pmwrap pm2map"><div id="pmap" class="pmap" role="region" aria-label="Carte du parc : touchez un bateau"></div>
+          <div class="pmctl"><button class="btn btn-out btn-icon" data-pmz="1" aria-label="Zoomer" title="Zoomer">${ic('plus',20)}</button><button class="btn btn-out btn-icon" data-pmz="-1" aria-label="Dézoomer" title="Dézoomer">${ic('minus',20)}</button><button class="btn btn-out btn-icon" data-pmz="0" aria-label="Recentrer sur les bateaux" title="Recentrer">${ic('target',20)}</button></div></div></div>
+      <div class="pm2r"><div class="seg pmtabs" role="tablist">${[['vue','Vue d’ensemble'],['journal','Journal']].map(([k,l])=>`<button role="tab" aria-selected="${S.pm.tab===k}" aria-pressed="${S.pm.tab===k}" data-pmtab="${k}">${l}</button>`).join('')}</div>
+        <div id="pmdet" class="pmdet">${pmDetail(id)}</div></div></div>
+    <div class="muted" style="font-size:14px">${S.boats.length-D.length} bateaux ne sont pas sur la carte (sans boîtier ou sans position). Positions d’exemple.</div></div></section>`;}
+function pmHalo(id){if(!PM||!window.L)return;if(PMHALO){try{PM.removeLayer(PMHALO)}catch(_){}PMHALO=null;}const m=PMK[id];if(!m)return;
+  PMHALO=L.circleMarker(m.getLatLng(),{radius:30,stroke:false,fillColor:'#2a64e8',fillOpacity:.18,interactive:false}).addTo(PM);}
+function pmSelect(id,fly){S.pm.sel=id;const d=document.getElementById('pmdet'),h=document.getElementById('pmhead');if(d){d.innerHTML=pmDetail(id);d.classList.remove('pmin');void d.offsetWidth;if(!RMm())d.classList.add('pmin');}if(h)h.innerHTML=pmHeadHTML(id);
+  Object.entries(PMK).forEach(([k,m])=>{if(m._icon)m._icon.classList.toggle('sel',k===id);});
+  if(PM&&PMK[id]){const go=()=>{PM.panTo(PMK[id].getLatLng());pmHalo(id);};if(fly)PMC.zoomToShowLayer(PMK[id],go);else pmHalo(id);}}
+{const bp0=buildParcMap;buildParcMap=function(el){const first=!S.pm.c;bp0(el);if(S.pm.sel)setTimeout(()=>{if(first&&PMK[S.pm.sel]&&PMC){PMC.zoomToShowLayer(PMK[S.pm.sel],()=>{PM.setView(PMK[S.pm.sel].getLatLng(),Math.max(PM.getZoom(),14));pmHalo(S.pm.sel);});}Object.entries(PMK).forEach(([k,m])=>{if(m._icon)m._icon.classList.toggle('sel',k===S.pm.sel);});pmHalo(S.pm.sel);},50);};}
+document.addEventListener('change',e=>{if(e.target.id==='pmsel')pmSelect(e.target.value,true);});
+document.addEventListener('click',e=>{const t=e.target;
+  const tb=t.closest('[data-pmtab]');if(tb){S.pm.tab=tb.dataset.pmtab;document.querySelectorAll('[data-pmtab]').forEach(b=>{b.setAttribute('aria-pressed',b===tb);b.setAttribute('aria-selected',b===tb);});const d=document.getElementById('pmdet');if(d)d.innerHTML=pmDetail(S.pm.sel);return;}
+  const gs=t.closest('[data-gosen2]');if(gs){e.preventDefault();const [id,k]=gs.dataset.gosen2.split('|');goBoatSensor(id,k);}});
 
 document.body.dataset.layout=S.layout;renderTop();render();fbBtn();tourBoot();
 

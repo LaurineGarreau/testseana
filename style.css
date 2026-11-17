@@ -1799,3 +1799,51 @@ table.ltab{width:100%;border-collapse:collapse;font-size:13.5px}
 .pinb-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pinb-h>svg{color:var(--blue)}.pinb-h b{font-size:15px}.pinb-h .muted{font-size:14px}.pinb-h .btn{margin-left:auto;min-height:44px}
 .proto-note .linkbtn{border:0;background:none;padding:0 2px;font:inherit;color:var(--blue);cursor:pointer;text-decoration:underline}
 .proto-note .linkbtn[aria-pressed=true]{font-weight:600;text-decoration:none;color:var(--ink)}
+
+/* carte du parc v2 : carte + panneau du bateau choisi */
+.pm2 .card-b{display:flex;flex-direction:column;gap:12px}
+.pm2g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start}
+.pm2l{display:flex;flex-direction:column;gap:10px;position:sticky;top:12px}
+.pmh2{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.pmsel select{min-height:44px;font-size:16px;font-weight:600;min-width:220px}
+.pmh-s{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}
+.sr{position:absolute;left:-9999px}
+.pmloc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pmloc>div{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:14px;min-width:0}
+.pmloc small{font-size:13px;color:var(--ink-3)}.pmloc b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pm2map{height:clamp(420px,calc(100vh - 380px),640px)}
+.pm2r{display:flex;flex-direction:column;gap:10px;min-width:0}
+.pmtabs{align-self:flex-start}.pmtabs button{min-height:40px}
+.pmdet{display:flex;flex-direction:column;gap:12px}
+.pmdet.pmin{animation:zFade .3s ease-out both}
+.pmc{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--panel);display:flex;flex-direction:column;gap:10px}
+.pmc-h{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:600;color:var(--ink-2)}.pmc-h .muted{margin-left:auto;font-weight:400}
+.pmev-t{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.pmev-t b{font-size:18px}
+.pmlvl{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--ink-2)}
+.pmbars{display:inline-flex;gap:3px}.pmbars i{width:16px;height:12px;border-radius:3px;background:var(--line)}
+.pmbars i.on.is-crit{background:var(--red)}.pmbars i.on.is-warn,.pmbars i.on.is-off{background:var(--orange)}.pmbars i.on.is-ok,.pmbars i.on.is-nogps{background:var(--green)}
+.pmev-b{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px}.pmev-b p{margin:0;font-size:14px;color:var(--ink-2);line-height:1.5}
+.pmf{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:14px}
+.pmf li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line-2);padding-bottom:4px}.pmf li span{color:var(--ink-3)}.pmf b{font-weight:600;text-align:right}
+.pmf b.is-crit{color:var(--red)}.pmf b.is-warn{color:var(--orange-ink)}.pmf b.is-ok{color:var(--green-ink)}
+.mts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.mt{display:flex;flex-direction:column;gap:4px}
+.mt-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.mt-h b{font-size:15px}
+.mt-v{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums}.mt-v small{font-size:14px;color:var(--ink-3);margin-left:2px}
+.mt-l{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--ink-3)}.mt-l span{display:inline-flex;gap:4px;align-items:center}
+.mt-avg{display:inline-block;width:14px;border-top:2px dashed var(--ink-3)}
+.mt-c{width:100%;height:auto}.mt-a{stroke:var(--ink-3);stroke-width:1.2;stroke-dasharray:4 4}
+.mt-mx,.mt-mn{fill:var(--panel);stroke:var(--ink-2);stroke-width:2}
+.pmk{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.pmkt{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:inherit;font-size:14px;min-height:52px}
+.pmkt:hover{border-color:var(--blue)}.pmkt>span{display:flex;flex-direction:column;min-width:0}.pmkt .muted{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pmkt b{font-size:15px}
+.pmacts{display:flex;gap:8px;flex-wrap:wrap}.pmacts .btn{min-height:44px}
+.pmj .jrnl{margin:0}
+@media (max-width:1100px){.pm2g{grid-template-columns:1fr}.pm2l{position:static}.pmev-b{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.pmdet.pmin{animation:none}}
+/* prévision de l'IA plus visible dans les bateaux */
+.pinl{display:flex;gap:10px;align-items:center;width:100%;text-align:left;margin:8px 0 4px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--blue) 30%,var(--line));border-radius:10px;background:var(--blue-softer);font:inherit;font-size:14px;color:var(--ink);cursor:pointer;min-height:52px}
+.pinl:hover{border-color:var(--blue);background:var(--blue-soft)}
+.pinl>svg:first-child{flex:none;color:var(--blue);width:20px;height:20px}
+.pinl>span{flex:1;display:flex;flex-direction:column;gap:1px;min-width:0}.pinl small{font-size:13px;color:var(--blue-ink);font-weight:600}
+.pinl b{font-size:15px}.pinl>svg:last-child{flex:none;color:var(--blue)}
