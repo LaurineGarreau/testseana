@@ -1,5 +1,10 @@
 [
   {
+    "v": "v38",
+    "date": "2026-11-17",
+    "t": "Tableau de bord : bouton « Version » en haut à droite pour essayer d’autres mises en page adaptées à Seanapps, selon le métier : Classique (les cases), Synthèse (grand chiffre et barres, alertes ou ventes à proposer, bateaux par état, tableau des bateaux), Activité (semaine et moyenne, état du parc, bateau à la une, planning)"
+  },
+  {
     "v": "v37",
     "date": "2026-11-17",
     "t": "Retour à la v35 (même contenu que la v33), sans vue d’ensemble capteurs"

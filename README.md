@@ -14,6 +14,7 @@ Chaque version importante est conservée dans `versions/vN/` et listée dans `ve
 
 | Version | Date | Contenu |
 |---|---|---|
+| v38 | 17/11/2026 | Tableau de bord : bouton « Version » pour essayer Classique, Synthèse ou Activité |
 | v37 | 17/11/2026 | Retour à la v35 (contenu de la v33), sans vue d’ensemble capteurs |
 | v35 | 17/11/2026 | Retour à la v33 (retire la vue d’ensemble de la v34) |
 | v34 | 17/11/2026 | Vue d’ensemble capteurs : parc → famille → capteur → bateau → courbe, chiffres animés, fil d’Ariane, recherche par nom, modèle, n° de coque, propriétaire |
