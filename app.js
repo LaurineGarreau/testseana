@@ -3310,6 +3310,32 @@ document.addEventListener('change',e=>{if(e.target.id==='pmsel'&&!e.target.value
 document.addEventListener('click',e=>{if(e.target.closest('[data-ppclose]')){pmSelect(null);}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.pm.sel&&document.getElementById('pmpanel')&&!S.call&&!S.offerOpen)pmSelect(null);});
 
+/* ======================= Carte du parc v4 : au clic, la fiche du bateau s'ouvre en grand à droite, la carte se range à gauche ======================= */
+function pmPanel(id){const x=pmData().find(y=>y.b.id===id);if(!x)return'';const b=x.b,v=V[id],g=x.g,R=boatRecos(id),keep=S.pm.tab;S.pm.tab='vue';
+  const where=g.k==='sea'?`En mer · ${g.where}`:g.k==='off'?'Position non partagée':`${x.B.short} · ${x.B.port.split(' · ')[0]}`;
+  const recoBody=R.length?`<ol class="prc">${R.map(r=>`<li><span class="prc-i">${ic(r.i,16)}</span><div><b>${esc(r.t)}</b><span>${esc(r.why)}</span>${r.a?`<div class="prc-a">${r.a}</div>`:''}</div></li>`).join('')}</ol>`:'<div class="fempty">Rien à faire pour ce bateau.</div>';
+  const reco=`<section class="pmc pp-reco"><div class="pmc-h">${ic('sparkle',18)}<span>Recommandations</span>${offBadge(2)}</div>${S.offer>=2?recoBody:`<div class="plock"><div class="plock-in" aria-hidden="true" inert>${recoBody}</div><div class="plock-o"><span>L’assistant vous dit quoi faire pour ce bateau.</span><button class="btn btn-pri" data-offers>Découvrir l’offre</button></div></div>`}</section>`;
+  const det=pmDetail(id);S.pm.tab=keep;const cut=det.indexOf('</section>')+10;
+  return `<div class="pp-h"><div class="pp-t"><b>${esc(b.name)}</b>${stChip(boatState(id))}</div><a class="btn btn-ghost" href="#bateaux" data-go-boat="${id}">Ouvrir la fiche</a><button class="btn btn-ghost btn-icon" data-ppclose aria-label="Fermer et revenir à la carte" title="Fermer">${ic('x',18)}</button></div>
+    <div class="pp-s">${esc(b.model||'')} · ${esc(capW(b.owner))} · ${esc(where)} · mis à jour ${esc(v.lastSeen||'—')}</div>
+    <div class="pp-g">${det.slice(0,cut)}${reco}${det.slice(cut)}</div>`;}
+function parcMapHTML(){const D=pmData(),cnt=k=>D.filter(x=>x.st===k).length;if(S.pm.sel&&!D.some(x=>x.b.id===S.pm.sel))S.pm.sel=null;
+  return `<div class="pm3 pm4 ${S.pm.sel?'is-open':''}"><div class="pm4-m"><div id="pmap" class="pmap" role="region" aria-label="Carte du parc : touchez un bateau pour voir ses données"></div>
+    <div class="pm3-top"><label class="pmsel"><span class="sr">Aller à un bateau</span><select id="pmsel" class="bsel"><option value="">Aller à un bateau…</option>${D.slice().sort((a,c)=>PMO[a.st]-PMO[c.st]||a.b.name.localeCompare(c.b.name,'fr')).map(y=>`<option value="${y.b.id}" ${y.b.id===S.pm.sel?'selected':''}>${esc(y.b.name)} · ${PMS[y.st][0]}</option>`).join('')}</select></label>
+      <div class="pmleg" role="group" aria-label="Légende et filtres par état">${Object.keys(PMS).map(k=>`<button class="fchip pmchip" data-pmf="${k}" aria-pressed="${!!S.pm.f[k]}">${pmSw(k)} ${PMS[k][0]} <span>${cnt(k)}</span></button>`).join('')}</div></div>
+    <div class="pmctl pm3-ctl"><button class="btn btn-out btn-icon" data-pmz="1" aria-label="Zoomer" title="Zoomer">${ic('plus',20)}</button><button class="btn btn-out btn-icon" data-pmz="-1" aria-label="Dézoomer" title="Dézoomer">${ic('minus',20)}</button><button class="btn btn-out btn-icon" data-pmz="0" aria-label="Recentrer sur les bateaux" title="Recentrer">${ic('target',20)}</button></div>
+    <div class="pm3-hint">Touchez un bateau sur la carte pour voir ses données et quoi faire.</div></div>
+    <aside id="pmpanel" class="pp pp4" ${S.pm.sel?'':'hidden'} aria-label="Bateau choisi">${S.pm.sel?pmPanel(S.pm.sel):''}</aside></div>`;}
+function pmFit(){if(PM)try{PM.invalidateSize({animate:false})}catch(_){}}
+function pmSelect(id,fly){const p=document.getElementById('pmpanel'),w=document.querySelector('.pm4');
+  if(!id){S.pm.sel=null;if(p){p.hidden=true;p.innerHTML='';}if(w)w.classList.remove('is-open');pmFit();if(PMHALO&&PM){try{PM.removeLayer(PMHALO)}catch(_){}PMHALO=null;}Object.values(PMK).forEach(m=>m._icon&&m._icon.classList.remove('sel'));return;}
+  S.pm.sel=id;if(w)w.classList.add('is-open');pmFit();
+  if(p){p.innerHTML=pmPanel(id);p.hidden=false;p.classList.remove('pmin');void p.offsetWidth;if(!RMm())p.classList.add('pmin');p.scrollTop=0;}
+  const sl=document.getElementById('pmsel');if(sl)sl.value=id;
+  Object.entries(PMK).forEach(([k,m])=>{if(m._icon)m._icon.classList.toggle('sel',k===id);});
+  if(PM&&PMK[id]){const go=()=>{PM.setView(PMK[id].getLatLng(),Math.max(PM.getZoom(),14),{animate:!RMm()});pmHalo(id);};if(fly)PMC.zoomToShowLayer(PMK[id],go);else go();}}
+{const bp4=buildParcMap;buildParcMap=function(el){bp4(el);setTimeout(pmFit,30);};}
+
 document.body.dataset.layout=S.layout;renderTop();render();fbBtn();tourBoot();
 
 

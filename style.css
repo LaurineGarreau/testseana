@@ -1883,3 +1883,28 @@ table.ltab{width:100%;border-collapse:collapse;font-size:13.5px}
 @media (prefers-reduced-motion:reduce){.pp.pmin{animation:none}}
 .prc li>div>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pp .mt-c{max-height:80px}.pp .mt-l{font-size:13px}.pp .mt-v{font-size:20px}.pp-al{padding:8px 10px}
+
+/* carte du parc v4 : la fiche du bateau s'ouvre en grand */
+.pm4{display:grid;grid-template-columns:1fr;background:var(--panel)}
+.pm4-m{position:relative;min-height:0;background:#dcebf7}
+.pm4.is-open{grid-template-columns:minmax(300px,32%) minmax(0,1fr)}
+.pm4.is-open .pm3-hint{display:none}
+.pm4.is-open .pm3-top .pmleg{display:none}
+.pm4.is-open .pm3-top .pmsel select{min-width:0;width:100%}.pm4.is-open .pm3-top .pmsel{flex:1}
+.pp4{position:static;width:auto;border:0;border-left:1px solid var(--line);border-radius:0;box-shadow:none;padding:18px 20px;gap:12px;overflow:auto;background:var(--bg,#f6f7f9)}
+.pp4 .pp-h .btn:not(.btn-icon){min-height:44px}
+.pp4 .pp-t b{font-size:22px}
+.pp4 .pp-s{margin-top:-4px}
+.pp-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.pp-g .pmc{height:100%}
+.pp-g .pmev-b{grid-template-columns:1fr}
+.pp-g .mts{grid-template-columns:1fr}
+.pp-g .pmk{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pp-g .pp-reco .pmc-h .muted,.pp-g .pp-reco .pmc-h>span:last-child{margin-left:auto}
+.pp4 .prc li>div>span{-webkit-line-clamp:unset;display:block}
+@media (max-width:1200px){.pp-g{grid-template-columns:1fr}}
+@media (max-width:900px){.pm4.is-open{grid-template-columns:1fr;grid-template-rows:38% 1fr}.pp4{border-left:0;border-top:1px solid var(--line);max-height:none;padding:14px}}
+/* v4 : ouverte, la vue bateau prend tout l'écran */
+.pm4.is-open{position:fixed;inset:12px;z-index:1200;height:auto;min-height:0;box-shadow:0 0 0 100vmax rgba(15,23,42,.45),var(--shadow)}
+@media (max-width:900px){.pm4.is-open{inset:0;border-radius:0}}
+.pp4 .mt-c{max-height:150px}
