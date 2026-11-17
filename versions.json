@@ -1,5 +1,10 @@
 [
   {
+    "v": "v36",
+    "date": "2026-11-17",
+    "t": "Capteurs › Vue d’ensemble, nouvelle version du lot 8 : le parc en carte proportionnelle qu’on explore en zoomant (familles → capteurs → bateaux → capteurs du bateau → courbe), chiffres clés animés, fil d’Ariane et Dézoomer, départ direct par un capteur, recherche universelle par nom, modèle, n° de coque et propriétaire ; respecte la réduction des animations"
+  },
+  {
     "v": "v35",
     "date": "2026-11-17",
     "t": "Retour à la v33 : la vue d’ensemble capteurs de la v34 est retirée (pas de Pro+, guides clients personnalisés gardés)"
