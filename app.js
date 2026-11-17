@@ -2996,7 +2996,8 @@ function vPilotage(){const F=fleetB(),ev=alerts().slice(0,4),gs=Object.entries(S
   return `<div class="dpil">
     <div class="dpil-l">
       <section class="dcard phero"><span class="muted">Bonjour ${esc(PEOPLE_FN())}</span><h2>Que voulez-vous <span>surveiller</span> aujourd’hui ?</h2>
-        <label class="phin">${ic('search',18)}<input type="search" data-dask placeholder="Ex. prise de quai débranchée, Princess 2, batterie…" aria-label="Rechercher dans Seanapps Pro"><span class="phgo">${ic('chev',16)}</span></label></section>
+        <div class="phs">${['Prise de quai','Batterie de service','Boîtier Seanapps','Eau dans la cale'].map(q=>`<button class="fchip phc" data-phs="${esc(q)}">${ic('search',14)} ${esc(q)}</button>`).join('')}</div>
+        <span class="muted phk">Ou tapez dans la recherche en haut de la page (touche <kbd>/</kbd>).</span></section>
       <div class="pq">${[['capteurs','pulse','Capteurs','Tout le parc, capteur par capteur'],['capteurs','pin','Carte du parc','Où sont les bateaux'],['guides','book','Guides clients','À envoyer avant d’appeler']].map(([h,i,t,s],j)=>`<a class="pqc" href="#${h}" ${j===1?'data-cview2="carte"':''}><span class="pqi">${ic(i,18)}</span><span><b>${t}</b><span>${s}</span></span>${ic('chev',16)}</a>`).join('')}</div>
       <div class="dch"><h3>En un coup d’œil</h3><span class="muted" style="font-size:14px">Touchez une carte pour ouvrir son graphique</span></div>
       ${kpiCards()}
@@ -3022,6 +3023,7 @@ function pilAnimate(){if(S.pilAnim||RMm())return;const els=[...document.querySel
   return `<div class="top"><div class="h1">Tableau de bord</div>${dvBtn()}</div><div class="wrap">${vPilotage()}<div class="proto-note">Prototype · données d’exemple · vue ${ro.l.toLowerCase()}</div></div>`;};}
 {const r2=render;render=function(){r2.apply(this,arguments);if(document.querySelector('.dpil'))pilAnimate();};}
 document.addEventListener('click',e=>{const t=e.target;
+  const hs=t.closest('[data-phs]');if(hs){const q=document.getElementById('gq');if(q){q.value=hs.dataset.phs;GS.q=q.value;GS.sel=0;GS.global=true;GS.open=true;renderResults();q.focus();window.scrollTo({top:0});document.getElementById('main').scrollTop=0;}return;}
   const m=t.closest('[data-pzm]');if(m){S.pz={m:m.dataset.pzm,path:[],o:50,dir:'in'};render();const p=document.querySelector('.pzp');if(p)p.scrollIntoView({block:'nearest',behavior:RMm()?'auto':'smooth'});return;}
   const z=t.closest('[data-pzz]');if(z){const i=+z.dataset.pzz,n=+z.dataset.pzn;S.pz.path=S.pz.path.concat(i);S.pz.o=(i+0.5)/n*100;S.pz.dir='in';render();return;}
   const u=t.closest('[data-pzup]');if(u){S.pz.path=S.pz.path.slice(0,+u.dataset.pzup);S.pz.dir='out';render();return;}

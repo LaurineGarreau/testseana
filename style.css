@@ -1714,3 +1714,5 @@ table.ltab{width:100%;border-collapse:collapse;font-size:13.5px}
 .awk.anim .awb,.anim .zbb{animation:zGrow .5s cubic-bezier(.2,.7,.2,1) both}
 .anim .zli,.aexp.anim{animation:zFade .35s ease-out both}
 @media (prefers-reduced-motion:reduce){.anim .awb,.anim .zbb,.anim .zli,.aexp.anim{animation:none!important}}
+.phs{display:flex;flex-wrap:wrap;gap:8px}.phc{min-height:44px;display:inline-flex;gap:6px;align-items:center;font-size:14px}
+.phk{font-size:14px}.phk kbd{font-size:13px;border:1px solid var(--line);border-radius:6px;padding:0 6px;background:var(--panel)}
