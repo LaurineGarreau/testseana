@@ -1471,3 +1471,19 @@ table.ltab{width:100%;border-collapse:collapse;font-size:13.5px}
 .faq details{border-top:1px solid var(--line);padding:4px 0}
 .faq summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500;font-size:15px}
 .faq p{margin:0 0 10px;font-size:14px;color:var(--ink-2);line-height:1.5}
+/* guides préparés pour chaque client */
+.gpick{display:flex;gap:8px;align-items:center;margin-left:auto;font-size:14px;color:var(--ink-3)}
+.gpick select{min-height:44px;font-size:14px}
+.gpro{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 14px;margin-bottom:12px;border:1px solid var(--line);border-radius:10px;background:var(--blue-softer);font-size:14px;color:var(--ink-2)}
+.gpro>svg{flex:none;color:var(--blue)}
+.gpro-s{margin-left:auto}
+.gtoday{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:12px 14px;margin-bottom:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:14px}
+.gtoday b{font-size:15px}.gtoday span{display:inline-flex;gap:6px;align-items:center;color:var(--ink-2)}
+.gwhy{display:inline-flex;gap:6px;align-items:center;font-size:14px;font-weight:500;color:var(--orange-ink)}
+.gcard.is-reco{border-color:color-mix(in srgb,var(--orange) 45%,transparent)}
+.gfor{font-size:15px;line-height:1.5;padding:10px 14px;border-radius:10px;background:var(--line-2)}
+.gv-top{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}.gv-top .btn{min-height:44px}
+.gli-t{display:flex;flex-direction:column;gap:3px;min-width:0}
+.gli-a{display:flex;gap:6px;align-items:center}
+.gli-a .btn-icon{width:44px;min-width:44px;min-height:44px}
+.gpick select{min-width:280px}

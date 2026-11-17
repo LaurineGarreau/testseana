@@ -2750,8 +2750,9 @@ function kitCard(b,cls){if(!V[b.id])return'';const id=b.id,ser=serieOf(b),inst=d
     <div class="kit-l">${isCom?'Capteurs à proposer':'Capteurs conseillés d’après ce que je vois'}</div>${reco}</section>`;}
 document.addEventListener('click',e=>{const k=e.target.closest('[data-ksig]');if(!k)return;const [id,c]=k.dataset.ksig.split('|');S.sent['sig|'+id+'|'+c]=true;k.outerHTML=`<span class="chip c-green">${ic('check',13,2.4)} Signalé au commercial</span>`;toast(`Suggestion transmise au commercial : ${devName(c)} sur ${boat(id).name}`);});
 
-/* ======================= v31 · Aider le client à régler le boîtier lui-même ======================= */
+/* ======================= v31 · Aider le client à régler le boîtier lui-même · guides préparés pour chaque client ======================= */
 const AIDE_BASE='https://www.seanapps.app/aide/';
+const CONC={n:'RC Marine Saint-Gilles-Croix-de-Vie',tel:'0261912345'};
 /* illustrations simples, au trait (style des icônes) */
 function gIll(k){const S0='stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"',A='class="gi-a"';
   const box=(led)=>`<rect x="70" y="30" width="100" height="62" rx="10" ${S0}/><circle cx="92" cy="61" r="7" class="gi-led gi-${led}"/><path d="M110 52h42M110 70h30" ${S0}/>`;
@@ -2761,78 +2762,115 @@ function gIll(k){const S0='stroke="currentColor" stroke-width="2" fill="none" st
     plug:box('off')+`<path d="M170 61h20m0-10v20m0-10h18m-8-8v16" ${S0} ${A}/><path d="M50 61h20" ${S0}/>`,
     wait:`<rect x="88" y="14" width="64" height="96" rx="10" ${S0}/><path d="M106 62l9 9 18-20" ${S0} ${A}/><path d="M112 24h16" ${S0}/>`,
     phone:`<rect x="88" y="14" width="64" height="96" rx="10" ${S0}/><path d="M98 40h44M98 56h44M98 72h28" ${S0}/><circle cx="135" cy="72" r="5" ${A} fill="currentColor"/>`,
-    dist:box('ok')+`<rect x="20" y="48" width="26" height="26" rx="6" ${S0}/><path d="M50 61h16" ${S0} ${A} stroke-dasharray="4 4"/><text x="14" y="112" class="gi-t">moins de 10 m</text>`,
+    dist:box('ok')+`<rect x="20" y="48" width="26" height="26" rx="6" ${S0}/><path d="M50 61h16" ${S0} ${A} stroke-dasharray="4 4"/>`,
     open:`<circle cx="120" cy="60" r="38" ${S0}/><path d="M120 22a38 38 0 0 1 38 38" ${S0} ${A}/><path d="M158 60l-8-8m8 8l8-8" ${S0} ${A}/>`,
     pile:`<circle cx="120" cy="56" r="30" ${S0}/><circle cx="120" cy="56" r="20" ${S0} ${A}/><text x="113" y="62" class="gi-t">+</text><text x="88" y="114" class="gi-t">CR2032</text>`,
     blink:`<circle cx="120" cy="60" r="30" ${S0}/><circle cx="120" cy="60" r="7" class="gi-led gi-ok"/><path d="M84 30l-8-8M156 30l8-8M84 90l-8 8M156 90l8 8" ${S0} ${A}/>`,
     pair:`<rect x="40" y="30" width="46" height="60" rx="10" ${S0}/><circle cx="63" cy="60" r="6" class="gi-led gi-blue"/><path d="M100 60h40" ${S0} ${A} stroke-dasharray="5 5"/><rect x="150" y="14" width="56" height="92" rx="10" ${S0}/><path d="M164 44h28M164 60h28" ${S0}/>`,
-    place:`<path d="M30 70c30-30 150-30 180 0" ${S0}/><path d="M30 70h180" ${S0}/><rect x="104" y="46" width="20" height="16" rx="4" ${S0} ${A}/><text x="102" y="100" class="gi-t">cale</text>`};
+    place:`<path d="M30 70c30-30 150-30 180 0" ${S0}/><path d="M30 70h180" ${S0}/><rect x="104" y="46" width="20" height="16" rx="4" ${S0} ${A}/>`,
+    call:`<rect x="88" y="14" width="64" height="96" rx="10" ${S0}/><path d="M108 50c4 10 10 16 20 20l5-5 8 4v8c-20 0-37-17-37-37h8l4 8z" ${S0} ${A}/>`};
   return `<svg class="gill" viewBox="0 0 240 120" aria-hidden="true">${D[k]||''}</svg>`;}
+/* où sont les choses, selon le modèle */
+const BOXLOC=[[/Lagoon/,'dans le local technique de la coque bâbord','dans le local technique bâbord, au-dessus des batteries'],
+  [/Oceanis|Sun Odyssey|First/,'sous la table à cartes, derrière le tableau électrique','au pied de la descente, à droite'],
+  [/Flyer|Cap Camarat/,'dans la console de pilotage, derrière la trappe','dans le coffre arrière, à côté des batteries'],
+  [/./,'sous le poste de pilotage, dans le coffre électrique','dans la cale moteur, côté tribord']];
+const SENSLOC={cale:['au fond de la cale, sous le plancher du carré',3],porte:['sur le cadre de la porte de descente',2],mvt:['au plafond du carré',4],hum:['dans le carré, près de la table',3],fumee:['au plafond de la cabine avant',6],quai:['sur le câble de quai, côté prise du bord',5],trappe:['sous le couvercle du coffre de cockpit',4],antiA:['dans l’annexe, sous le banc',8],antiM:['sur le support du moteur hors-bord',6]};
+const WIRELESS=['cale','porte','mvt','hum','fumee'];
+const SNAME={cale:'capteur d’eau dans la cale',porte:'capteur de porte',mvt:'détecteur de mouvement',hum:'capteur d’humidité',fumee:'détecteur de fumée'};
+/* tout ce qu'il faut savoir du client et de son bateau pour lui écrire un guide */
+function gCtx(id){const b=boat(id),v=V[id]||{},L=BOXLOC.find(([re])=>re.test(b.model||'')),B=berth(id),g=gps(id),fn=capW(b.owner||'').split(' ')[0];
+  const sens=WIRELESS.filter(k=>v[k]!==undefined).map(k=>{const p=id==='b4'&&k==='porte'?8:15+(seedOf(id+k)*7)%86;return {k,n:cap1(SNAME[k]),loc:SENSLOC[k][0],m:SENSLOC[k][1],pile:p,silent:p<10};});
+  return {id,b,v,fn:fn&&!/\.$/.test(fn)&&b.owner!=='Propriétaire non fourni'?fn:'',owner:capW(b.owner),model:b.model||'votre bateau',boxLoc:L[1],cbLoc:L[2],B,port:B.port.split(' · ')[0],shared:g.k!=='off',
+    on:online(id),gsm:v.gsm,last:v.lastSeen||'',since:(v.since||{}).gsm||'',battS:v.battS,sens,low:sens.filter(s=>s.pile<20),silent:sens.find(s=>s.silent),
+    tech:PEOPLE.technicien.n,reco:(typeof salesRecos==='function'?salesRecos(b)[0]:null)};}
+const telTxt=n=>telFmt(n);
 const GUIDES={
-  off:{t:'Le boîtier ne répond plus',d:'Les données n’arrivent plus dans l’application.',slug:'boitier-hors-ligne',steps:[
-    ['switch','Vérifier le courant à bord','Le boîtier est relié à la batterie de service. Mettez le coupe-batterie sur ON.'],
-    ['led','Regarder le voyant du boîtier','Vert fixe : tout va bien. Orange qui clignote : il cherche le réseau. Éteint : pas de courant.'],
-    ['plug','Redémarrer le boîtier','Débranchez le câble d’alimentation 10 secondes, puis rebranchez-le.'],
-    ['wait','Patienter 15 minutes','Les données reviennent dans l’application. Sinon, prévenez votre concession.']]},
-  sensor:{t:'Un capteur ne remonte plus',d:'Un capteur affiche « Pas de valeur » ou une valeur ancienne.',slug:'capteur-silencieux',steps:[
-    ['phone','Repérer le capteur','Dans l’application, ouvrez Mon bateau : le capteur concerné est marqué en gris.'],
-    ['dist','Vérifier la distance','Le capteur doit être à moins de 10 m du boîtier, sans cloison métallique entre les deux.'],
-    ['pile','Changer la pile','Une pile faible coupe le capteur. Suivez le guide « Changer la pile d’un capteur ».'],
-    ['pair','Appairer à nouveau','Si rien ne change, appairez le capteur comme au premier jour.']]},
-  pile:{t:'Changer la pile d’un capteur',d:'L’application indique « Pile faible ».',slug:'changer-pile',steps:[
-    ['open','Ouvrir le capteur','Tournez le couvercle d’un quart de tour vers la gauche.'],
-    ['pile','Remplacer la pile','Mettez une pile CR2032 neuve, la face + vers le haut.'],
-    ['blink','Refermer et vérifier','Le voyant clignote deux fois : le capteur est reparti.']]},
-  pair:{t:'Appairer un nouveau capteur',d:'Relier un capteur au boîtier du bateau.',slug:'appairer-capteur',steps:[
-    ['phone','Ouvrir l’application','Mon bateau › Ajouter un capteur, à bord, près du boîtier.'],
-    ['pair','Appuyer 3 secondes','Appuyez sur le bouton du capteur jusqu’à ce que le voyant clignote en bleu.'],
-    ['place','Choisir l’emplacement','Indiquez où est le capteur (cale, cabine, porte…), puis validez.']]}};
-const FAQ=[
-  ['Le boîtier consomme-t-il ma batterie ?','Très peu : moins qu’un feu de mouillage. Il se met en veille quand la batterie descend sous 11,8 V.'],
-  ['Pourquoi mes données arrivent-elles en retard ?','Au port, le réseau mobile est parfois faible. Les données sont gardées dans le boîtier et envoyées dès que le réseau revient.'],
-  ['Dois-je couper le boîtier l’hiver ?','Non. Laissez le coupe-batterie sur ON et le bateau branché au quai : vous serez prévenu en cas de problème.'],
-  ['Quelle pile pour mes capteurs ?','Une pile bouton CR2032. Elle dure environ 2 ans.'],
-  ['Mon bateau est en mer : vais-je recevoir les alertes ?','Oui pour les alertes urgentes (eau dans la cale, fumée, intrusion). Les autres attendent votre retour au port.'],
-  ['Qui voit mes données ?','Vous et votre concession. Vous pouvez arrêter de partager votre position à tout moment dans l’application.'],
-  ['Comment ajouter un capteur ?','Achetez-le auprès de votre concession, puis suivez le guide « Appairer un nouveau capteur ».'],
-  ['Le guide n’a pas suffi ?','Écrivez à votre concession depuis l’application : elle voit les données du boîtier et peut vous aider à distance.']];
-S.guide={g:null,step:0};
+  off:{t:'Le boîtier ne répond plus',slug:'boitier-hors-ligne',
+    why:c=>!c.on?`Boîtier hors ligne ${c.since||''} (réseau ${c.gsm}/5)`.replace('  ',' '):null,
+    intro:c=>!c.on?`Votre boîtier n’envoie plus ses données ${c.since||'depuis quelques heures'}. Dernier signal ${c.last} : ${c.gsm} barre${c.gsm>1?'s':''} de réseau sur 5.`:`Votre boîtier fonctionne bien en ce moment (${c.gsm}/5 barres). Gardez ce guide pour plus tard.`,
+    steps:c=>[
+      ['switch','Vérifier le courant à bord',`Sur votre ${c.model}, le coupe-batterie est ${c.cbLoc}. Mettez-le sur ON.${c.battS!=null?` Votre batterie de service est à ${nf(c.battS,1)} V : ${c.battS>=12.2?'c’est bon.':`elle est basse. Rebranchez la prise de quai au ${c.B.short}.`}`:''}`],
+      ['led','Regarder le voyant du boîtier',`Le boîtier est ${c.boxLoc}. Vert fixe : tout va bien. Orange qui clignote : il cherche le réseau. Éteint : pas de courant, revenez à l’étape 1.`],
+      ['plug','Redémarrer le boîtier','Débranchez le câble gris marqué « Seanapps » 10 secondes, puis rebranchez-le. Le voyant passe à l’orange, puis au vert.'],
+      ['wait','Patienter 15 minutes',c.gsm<=2?`Au ${c.B.short} (${c.port}), le réseau est faible : ${c.gsm}/5 barres. Si le voyant reste orange, ${c.tech} peut poser une petite antenne extérieure.`:'Les données reviennent dans l’application. Vous recevez une notification quand c’est fait.'],
+      ['call','Toujours rien ?',`Appelez ${c.tech}, votre technicien chez ${CONC.n}, au ${telTxt(CONC.tel)}. Il voit les données du boîtier et peut vous guider.`]]},
+  sensor:{t:'Un capteur ne remonte plus',slug:'capteur-silencieux',
+    why:c=>c.silent?`${c.silent.n} : plus de nouvelles (pile ${c.silent.pile} %)`:null,
+    intro:c=>c.silent?`Votre ${c.silent.n.toLowerCase()} n’envoie plus rien depuis 3 jours. Sa pile est à ${c.silent.pile} % : c’est sûrement la cause.`:c.sens.length?`Vos ${c.sens.length} capteurs sans fil répondent bien en ce moment. Gardez ce guide pour plus tard.`:'Votre bateau n’a pas encore de capteur sans fil.',
+    steps:c=>{const s=c.silent||c.sens[0];if(!s)return [['phone','Pas de capteur sans fil',`${c.b.name} n’a pas encore de capteur sans fil. Votre concession peut vous en proposer.`]];
+      return [['phone','Repérer le capteur',`Dans l’application, ouvrez « ${c.b.name} » : ${s.silent?`le ${s.n.toLowerCase()} est en gris.`:'un capteur en gris est un capteur silencieux.'}`],
+      ['dist','Vérifier sa place',`Votre ${s.n.toLowerCase()} est ${s.loc}, à ${s.m} m du boîtier (${c.boxLoc}). Vérifiez que rien de métallique n’a été posé entre les deux.`],
+      ['pile','Regarder la pile',s.pile<20?`Sa pile est à ${s.pile} % : changez-la. Suivez le guide « Changer la pile d’un capteur », préparé pour votre bateau.`:`Sa pile est à ${s.pile} % : elle est bonne, passez à l’étape suivante.`],
+      ['pair','Appairer à nouveau',`Si le capteur reste en gris, appairez-le comme au premier jour : Mon bateau › ${s.n} › Appairer.`]];}},
+  pile:{t:'Changer la pile d’un capteur',slug:'changer-pile',
+    why:c=>c.low.length?`${c.low.length} pile${c.low.length>1?'s':''} faible${c.low.length>1?'s':''} : ${c.low.map(s=>`${s.n.toLowerCase()} ${s.pile} %`).join(', ')}`:null,
+    intro:c=>c.low.length?`Sur ${c.b.name}, ${c.low.length} capteur${c.low.length>1?'s ont':' a'} une pile faible : ${c.low.map(s=>`${s.n.toLowerCase()} (${s.pile} %)`).join(', ')}.`:`Toutes les piles de ${c.b.name} sont bonnes${c.sens.length?` : ${c.sens.map(s=>`${s.n.toLowerCase()} ${s.pile} %`).join(', ')}`:''}.`,
+    steps:c=>{const s=c.low[0]||c.sens[0]||{n:'Capteur',loc:'à son emplacement'};const nb=Math.max(1,c.low.length);
+      return [['open','Ouvrir le capteur',`Le ${s.n.toLowerCase()} est ${s.loc}. Tournez le couvercle d’un quart de tour vers la gauche.`],
+      ['pile','Remplacer la pile',`Il vous faut ${nb} pile${nb>1?'s':''} CR2032. Mettez la face + vers le haut. ${CONC.n} peut vous les remettre au prochain passage.`],
+      ['blink','Refermer et vérifier','Le voyant clignote deux fois : le capteur est reparti. Il redevient vert dans l’application en moins de 5 minutes.']];}},
+  pair:{t:'Appairer un nouveau capteur',slug:'appairer-capteur',
+    why:c=>c.reco&&S.sent[sentKey(c.id,c.reco.k)]?`${cap1(PROD[c.reco.k].n)} proposé au client`:null,
+    intro:c=>{const r=c.reco&&PROD[c.reco.k];return r?`Pour installer votre ${r.n} sur ${c.b.name}.`:`Pour ajouter un capteur sur ${c.b.name}.`;},
+    steps:c=>{const r=c.reco&&PROD[c.reco.k],nm=r?r.n:'nouveau capteur',loc=c.reco&&SENSLOC[c.reco.k]?SENSLOC[c.reco.k][0]:'là où il doit surveiller';
+      return [['phone','Ouvrir l’application',`À bord de ${c.b.name}, près du boîtier (${c.boxLoc}) : Mon bateau › Ajouter un capteur.`],
+      ['pair','Appuyer 3 secondes',`Appuyez sur le bouton du ${nm} jusqu’à ce que le voyant clignote en bleu.`],
+      ['place','Le poser au bon endroit',`Placez-le ${loc}, puis choisissez cet emplacement dans la liste et validez.`]];}}};
+function faqFor(c){const has=k=>c.v[k]!==undefined;return [
+  ['Le boîtier consomme-t-il ma batterie ?',`Très peu : moins qu’un feu de mouillage.${c.battS!=null?` Votre batterie de service est à ${nf(c.battS,1)} V aujourd’hui.`:''} Le boîtier se met en veille sous 11,8 V.`],
+  ['Pourquoi mes données arrivent-elles en retard ?',`Au ${c.B.short} (${c.port}), votre boîtier capte ${c.gsm}/5 barres. Les données sont gardées à bord et envoyées dès que le réseau revient.`],
+  ['Dois-je couper le boîtier l’hiver ?',`Non. Laissez le coupe-batterie (${c.cbLoc}) sur ON et la prise de quai branchée : vous serez prévenu en cas de problème.`],
+  ['Quelle pile pour mes capteurs ?',c.sens.length?`Une pile CR2032 pour chacun de vos ${c.sens.length} capteurs sans fil : ${c.sens.map(s=>`${s.n.toLowerCase()} (${s.pile} %)`).join(', ')}.`:'Votre bateau n’a pas encore de capteur sans fil.'],
+  ['En mer, vais-je recevoir les alertes ?',has('cale')?'Oui pour les urgences : eau dans la cale'+(has('fumee')?', fumée':'')+(has('mvt')?', intrusion':'')+'. Les autres alertes attendent votre retour au port.':`Les alertes non urgentes attendent votre retour. ${c.b.name} n’a pas encore de capteur d’eau dans la cale : demandez-le à ${CONC.n}.`],
+  ['Qui voit mes données ?',`Vous et ${CONC.n}. Votre position est ${c.shared?'partagée':'non partagée'} : vous pouvez changer cela à tout moment dans l’application.`],
+  ['Le guide n’a pas suffi ?',`Appelez ${c.tech} au ${telTxt(CONC.tel)}, ou écrivez depuis l’application : il voit les données de ${c.b.name}.`]];}
+S.guide={g:null,step:0,id:null};
 S.gsent={b4:{g:'off',at:'hier à 17 h 40',seen:'hier à 18 h'}};
 /* côté pro : le guide a-t-il été envoyé, ouvert ? */
 function gStatus(id){const x=S.gsent[id];if(!x)return'';const t=GUIDES[x.g].t;
   return x.seen?`<span class="gseen is-seen">${ic('eye',16)} Guide « ${esc(t)} » consulté ${esc(x.seen)}</span>`
     :`<span class="gseen">${ic('send',16)} Guide « ${esc(t)} » envoyé ${esc(x.at)} · pas encore ouvert <button class="btn btn-ghost btn-sm" data-gseen="${id}">Simuler l’ouverture (démo)</button></span>`;}
 const guideFor=k=>k==='gsm'?'off':k==='hubB'?'pile':null;
-function sendGuide(id,g){const b=boat(id),G=GUIDES[g],c=convFor(b),fn=capW(b.owner||'').split(' ')[0];
-  c.msgs.push({me:true,t:`Bonjour${fn&&!/\.$/.test(fn)?' '+fn:''}, voici un guide pas à pas : « ${G.t} ». ${AIDE_BASE}${G.slug}\nIl prend 5 minutes. Si ça ne suffit pas, nous vous appelons.`,h:'À l’instant'});
-  c.last='Vous : guide « '+G.t+' »';c.ago='à l’instant';c.date='à l’instant';
+const gLink=(c,G)=>`${AIDE_BASE}${G.slug}?bateau=${encodeURIComponent(c.b.hin||c.id)}`;
+function sendGuide(id,g){const c=gCtx(id),G=GUIDES[g],cv=convFor(c.b),w=G.why(c);
+  cv.msgs.push({me:true,t:`Bonjour${c.fn?' '+c.fn:''}, ${w?G.intro(c).replace(/^Votre/,'votre').replace(/^Sur/,'sur').replace(/^Pour/,'pour')+' ':''}Voici un guide préparé pour ${c.b.name} (${c.model}) : « ${G.t} », ${G.steps(c).length} étapes, environ 5 minutes.\n${gLink(c,G)}\nSi ça ne suffit pas, ${c.tech} vous appelle.`,h:'À l’instant'});
+  cv.last='Vous : guide « '+G.t+' »';cv.ago='à l’instant';cv.date='à l’instant';
   const d=new Date();S.gsent[id]={g,at:`aujourd’hui à ${d.getHours()} h ${String(d.getMinutes()).padStart(2,'0')}`,seen:null};
-  render();toast(`Guide envoyé à ${capW(b.owner)} dans Messages`);}
-/* fiche : aider le client */
-function guideCard(b){if(!contactsOf(b.id).length)return'';
-  return `<section class="fcard"><div class="fcard-hd"><b>Aider le client</b><a class="btn btn-ghost btn-sm" href="#guides" data-gopen="">Voir les guides</a></div>
+  render();toast(`Guide préparé pour ${c.b.name} envoyé à ${c.owner} dans Messages`);}
+/* fiche : aider le client, guides classés selon son bateau */
+function guideCard(b){if(!contactsOf(b.id).length||!V[b.id])return'';const c=gCtx(b.id),L=Object.entries(GUIDES).map(([k,G])=>({k,G,w:G.why(c)})).sort((p,q)=>(q.w?1:0)-(p.w?1:0));
+  return `<section class="fcard"><div class="fcard-hd"><b>Aider le client</b></div>
     ${gStatus(b.id)?`<div class="gst">${gStatus(b.id)}</div>`:''}
-    <div class="muted" style="font-size:14px">Avant d’appeler : envoyez un guide que le client suit seul.</div>
-    <div class="glist">${Object.entries(GUIDES).map(([k,G])=>`<div class="gli"><span>${ic('book',16)} ${esc(G.t)}</span><button class="btn btn-out btn-sm" data-gsend="${b.id}|${k}">Envoyer le guide</button></div>`).join('')}</div></section>`;}
-/* page client : guides pas à pas et questions fréquentes */
-function vGuides(){const g=S.guide.g&&GUIDES[S.guide.g];
-  const head=`<div class="top"><div class="h1">Guides pour vos clients</div><span class="chip c-grey" style="margin-left:auto">${ic('eye',14)} Aperçu de la page vue par le client</span></div>`;
-  if(g){const n=g.steps.length,i=Math.min(S.guide.step,n-1),[ill,t,d]=g.steps[i];
-    return head+`<div class="wrap"><section class="card gview" aria-labelledby="gvt"><div class="card-b">
-      <button class="btn btn-ghost gback" data-gopen="">${ic('back',16)} Tous les guides</button>
-      <h2 id="gvt">${esc(g.t)}</h2>
-      <ol class="gsteps" aria-label="Étapes">${g.steps.map((s,j)=>`<li class="${j===i?'on':j<i?'done':''}"><button data-gstep="${j}" aria-current="${j===i?'step':'false'}" aria-label="Étape ${j+1} : ${esc(s[1])}">${j<i?ic('check',14,2.4):j+1}</button></li>`).join('')}</ol>
+    <div class="muted" style="font-size:14px">Avant d’appeler : envoyez à ${esc(c.owner)} un guide préparé pour ${esc(b.name)}.</div>
+    <div class="glist">${L.map(({k,G,w})=>`<div class="gli"><span class="gli-t"><span>${ic('book',16)} ${esc(G.t)}</span>${w?`<span class="gwhy">${ic('alert',14)} Conseillé : ${esc(w)}</span>`:''}</span>
+      <span class="gli-a"><button class="btn btn-ghost btn-sm btn-icon" data-gopen="${k}" data-gfor="${b.id}" title="Voir le guide de ${esc(c.owner)}" aria-label="Voir le guide « ${esc(G.t)} » préparé pour ${esc(b.name)}">${ic('eye',18)}</button><button class="btn btn-out btn-sm" data-gsend="${b.id}|${k}">Envoyer</button></span></div>`).join('')}</div></section>`;}
+/* page : aperçu exact de ce que verra le client */
+function vGuides(){
+  const cands=S.boats.filter(x=>V[x.id]&&contactsOf(x.id).length);
+  if(!S.guide.id||!cands.some(x=>x.id===S.guide.id))S.guide.id=(cands.find(x=>!online(x.id))||cands[0]).id;
+  const c=gCtx(S.guide.id),g=S.guide.g&&GUIDES[S.guide.g];
+  const pick=`<label class="gpick"><span>Client</span><select id="gboat" class="bsel">${cands.map(x=>`<option value="${x.id}" ${x.id===c.id?'selected':''}>${esc(capW(x.owner))} · ${esc(x.name)}</option>`).join('')}</select></label>`;
+  const head=`<div class="top"><div class="h1">Guides pour vos clients</div>${pick}</div>
+    <div class="wrap"><div class="gpro">${ic('eye',16)}<span>Aperçu de ce que verra <b>${esc(c.owner)}</b> : chaque guide est préparé pour ${esc(c.b.name)} (${esc(c.model)}), avec ses données du jour.</span>${gStatus(c.id)?`<span class="gpro-s">${gStatus(c.id)}</span>`:''}</div>`;
+  if(g){const steps=g.steps(c),n=steps.length,i=Math.min(S.guide.step,n-1),[ill,t,d]=steps[i];
+    return head+`<section class="card gview" aria-labelledby="gvt"><div class="card-b">
+      <div class="gv-top"><button class="btn btn-ghost gback" data-gopen="">${ic('back',16)} Tous les guides</button><button class="btn btn-out" data-gsend="${c.id}|${S.guide.g}">${ic('send',16)} Envoyer à ${esc(c.fn||c.owner)}</button></div>
+      <h2 id="gvt">${esc(g.t)}</h2><div class="gfor">${c.fn?`Bonjour ${esc(c.fn)}, ${esc(g.intro(c).replace(/^./,x=>x.toLowerCase()))}`:esc(g.intro(c))}</div>
+      <ol class="gsteps" aria-label="Étapes">${steps.map((s,j)=>`<li class="${j===i?'on':j<i?'done':''}"><button data-gstep="${j}" aria-current="${j===i?'step':'false'}" aria-label="Étape ${j+1} : ${esc(s[1])}">${j<i?ic('check',14,2.4):j+1}</button></li>`).join('')}</ol>
       <div class="gstep" aria-live="polite">${gIll(ill)}<div><div class="muted">Étape ${i+1} sur ${n}</div><h3>${esc(t)}</h3><p>${esc(d)}</p></div></div>
       <div class="gnav"><button class="btn btn-out" data-gstep="${i-1}" ${i===0?'disabled':''}>${ic('back',16)} Précédent</button>${i<n-1?`<button class="btn btn-pri" data-gstep="${i+1}">Suivant ${ic('chev',16)}</button>`:`<button class="btn btn-pri" data-gopen="">${ic('check',16)} C’est réglé</button>`}</div>
-      <div class="muted gfoot">Toujours un souci ? Écrivez à votre concession depuis l’application.</div></div></section></div>`;}
-  return head+`<div class="wrap"><p class="role-intro"><b>Le client règle le boîtier lui-même.</b> Des guides pas à pas et les questions fréquentes, à consulter sans appeler la concession. Depuis une alerte ou la fiche, « Envoyer le guide » lui envoie le lien.</p>
-    <div class="ggrid">${Object.entries(GUIDES).map(([k,G])=>`<button class="card gcard" data-gopen="${k}">${gIll(G.steps[0][0])}<b>${esc(G.t)}</b><span class="muted">${esc(G.d)}</span><span class="gcta">${G.steps.length} étapes ${ic('chev',14)}</span></button>`).join('')}</div>
-    <section class="card"><div class="card-b"><h3 style="margin:0 0 8px">Questions fréquentes</h3><div class="faq">${FAQ.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div></div></section></div>`;}
+      <div class="muted gfoot">Votre technicien : ${esc(c.tech)}, ${esc(CONC.n)} · ${telTxt(CONC.tel)} (numéro d’exemple)</div></div></section></div>`;}
+  const L=Object.entries(GUIDES).map(([k,G])=>({k,G,w:G.why(c)})).sort((p,q)=>(q.w?1:0)-(p.w?1:0));
+  return head+`<div class="gtoday"><b>${esc(c.b.name)} aujourd’hui</b><span>${c.on?`${ic('check',16)} Boîtier en ligne (${c.gsm}/5)`:`${ic('wifi',16)} Boîtier hors ligne ${esc(c.since)}`}</span><span>${ic('pin',16)} ${esc(c.B.short)} · ${esc(c.port)}</span><span>${ic('batmed',16)} ${c.sens.length} capteur${c.sens.length>1?'s':''} sans fil${c.low.length?` · ${c.low.length} pile${c.low.length>1?'s':''} faible${c.low.length>1?'s':''}`:''}</span></div>
+    <div class="ggrid">${L.map(({k,G,w})=>`<button class="card gcard ${w?'is-reco':''}" data-gopen="${k}">${gIll(G.steps(c)[0][0])}${w?`<span class="gwhy">${ic('alert',14)} Conseillé pour ${esc(c.b.name)}</span>`:''}<b>${esc(G.t)}</b><span class="muted">${esc(G.intro(c))}</span><span class="gcta">${G.steps(c).length} étapes ${ic('chev',14)}</span></button>`).join('')}</div>
+    <section class="card"><div class="card-b"><h3 style="margin:0 0 8px">Vos questions, nos réponses pour ${esc(c.b.name)}</h3><div class="faq">${faqFor(c).map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div></div></section></div>`;}
 document.addEventListener('click',e=>{
   const s=e.target.closest('[data-gsend]');if(s){e.preventDefault();e.stopPropagation();const [id,g]=s.dataset.gsend.split('|');sendGuide(id,g);return;}
-  const o=e.target.closest('[data-gopen]');if(o){e.preventDefault();e.stopPropagation();if(typeof closeNewsCard==='function')closeNewsCard();S.guide={g:o.dataset.gopen||null,step:0};if(route()!=='guides')location.hash='#guides';else render();return;}
+  const o=e.target.closest('[data-gopen]');if(o){e.preventDefault();e.stopPropagation();if(typeof closeNewsCard==='function')closeNewsCard();S.guide.g=o.dataset.gopen||null;S.guide.step=0;if(o.dataset.gfor)S.guide.id=o.dataset.gfor;if(route()!=='guides')location.hash='#guides';else{render();document.getElementById('main').scrollTop=0;}return;}
   const st=e.target.closest('[data-gstep]');if(st&&!st.disabled){e.stopPropagation();S.guide.step=+st.dataset.gstep;render();return;}
   const sn=e.target.closest('[data-gseen]');if(sn){e.stopPropagation();S.gsent[sn.dataset.gseen].seen='à l’instant';render();toast('Le client a ouvert le guide');}},true);
+document.addEventListener('change',e=>{if(e.target.id==='gboat'){S.guide.id=e.target.value;render();}});
 
 document.body.dataset.layout=S.layout;renderTop();render();fbBtn();tourBoot();
 
