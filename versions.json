@@ -1,5 +1,10 @@
 [
   {
+    "v": "v33",
+    "date": "2026-11-17",
+    "t": "Retour à l’état d’avant la v32 : l’offre Seanapps Pro+ (pannes probables) est retirée ; les guides clients personnalisés et leur place dans « Guide et nouveautés » sont gardés"
+  },
+  {
     "v": "v32",
     "date": "2026-11-17",
     "t": "Seanapps Pro+ (nom provisoire) : pannes probables d’après les courbes (batterie, pompe de cale, température moteur, santé batterie, humidité) avec courbe et projection, estimation, confiance, données utilisées, Prévenir le client et Planifier une intervention ; aperçu flouté et « Découvrir l’offre » sans Pro+ ; guides clients préparés pour chaque bateau, rangés dans « Guide et nouveautés »"
