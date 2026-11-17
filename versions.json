@@ -1,5 +1,10 @@
 [
   {
+    "v": "v26",
+    "date": "2026-11-17",
+    "t": "Fiche bateau : nom, modèle et numéro de coque (HIN) copiables en tête, mini-carte avec la dernière position, l’heure et « Au port » ou « En mer », picto « Position non partagée par le propriétaire » sur la fiche et la liste du parc ; Capteurs : vues Cartes / Liste / Tableau, capteur en panne à la place d’« Alerte », place au port des bateaux en alerte"
+  },
+  {
     "v": "v25",
     "date": "2026-11-16",
     "t": "Données réelles sur 4 bateaux : r2 mis à jour et 3 nouveaux boîtiers (3323302856, 3323303145, 3323305673), courbes tirées de 6 mois d’historique (un relevé par jour, puis par heure sur la dernière semaine), date des valeurs anciennes"
