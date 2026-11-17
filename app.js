@@ -2910,31 +2910,6 @@ function vSynthese(){const s=mainSeries(),[lt,ln,lh,lgo]=sideList(),SC=stateCoun
       ${rows.length?`<div class="dtw"><table><thead><tr><th>Bateau</th><th>Propriétaire</th><th>État</th></tr></thead><tbody>
       ${rows.map(({b,st})=>`<tr data-capboat="${b.id}" tabindex="0"><td><b>${esc(b.name)}</b> <span class="muted">${esc(b.model||'')}</span></td><td>${esc(capW(b.owner))}</td><td>${stChip(st)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="fempty">Tous les bateaux vont bien.</div>'}</section>
   </div>`;}
-/* version « Activité » */
-function vActivite(){const D=['lun.','mar.','mer.','jeu.','ven.','sam.','dim.'],A=[1,1,3,1,4,2,3],avg=A.reduce((a,b)=>a+b,0)/A.length,mx=Math.max(...A,1),sel=S.dday==null?4:S.dday;
-  const SC=stateCounts(),tot=fleetB().length,okp=Math.round(SC[0][2]/tot*100);
-  const doneT=S.tasks.filter(t=>t.done).length,openT=S.tasks.filter(t=>!t.done).length;
-  const top=alerts()[0],fb=top?top.b:fleetB()[0],C=contactsOf(fb.id),v=V[fb.id];
-  const P=PLAN.map(p=>({...p,b:boat(p.b)})),pi=Math.max(0,Math.min(S.dplan,P.length-3)),PP=P.slice(pi,pi+3);
-  const fam=[['Batteries','zap',14],['Boîtier et réseau','wifi',9],['Moteur','gauge',6],['Météo et humidité','droplet',5]];
-  return `<div class="dact">
-    <section class="dcard dweek"><div class="dch"><h3>Activité du parc</h3><span class="dper">${ic('clock',14)} 7 derniers jours</span></div>
-      <div class="dbig"><b>${A.reduce((a,b)=>a+b,0)}</b><span>alertes cette semaine</span></div>
-      <div class="dwk" role="group" aria-label="Alertes par jour, moyenne ${nf(avg,1)}"><span class="davg" style="bottom:${avg/mx*100}%"><b>moy. ${nf(avg,1)}</b></span>
-        ${A.map((n,i)=>`<button class="dwc ${i===sel?'on':''}" data-dday="${i}" aria-pressed="${i===sel}" aria-label="${D[i]} : ${n} alerte${n>1?'s':''}"><span class="dwb" style="height:${n/mx*100}%">${i===sel?`<span class="dwn">${n}</span>`:''}</span><span class="plab">${D[i]}</span></button>`).join('')}</div>
-      <div class="dsrc"><h4>D’où viennent les alertes</h4>${fam.map(([l,i,n])=>`<div class="dsr"><span class="dsr-i">${ic(i,18)}</span><span><b>${l}</b><span class="muted">90 derniers jours</span></span><b>${n}</b></div>`).join('')}</div></section>
-    <section class="dcard dprog"><div class="dch"><h3>État du parc</h3></div>
-      <div class="dbig"><b>${okp} %</b><span>des bateaux sans problème</span></div>
-      <div class="dseg" aria-hidden="true">${SC.slice(0,3).map(([k,l,n])=>`<i class="is-${k}" style="flex:${Math.max(n,0.5)}"></i>`).join('')}</div><div class="dsegl">${SC.slice(0,3).map(([k,l,n,i])=>`<span>${ic(i,14)} ${Math.round(n/tot*100)} % ${l.toLowerCase()}</span>`).join('')}</div>
-      <div class="dcnt">${[['clock','blue',openT,'À faire aujourd’hui'],['check','green',doneT,'Traitées'],['hist','orange',PLAN.length,'Interventions prévues']].map(([i,c,n,l])=>`<div><span class="dci c-${c}">${ic(i,20)}</span><b>${n}</b><span>${l}</span></div>`).join('')}</div></section>
-    <section class="dcard dfeat"><div class="dtags">${stChip(boatState(fb.id))}<span class="chip c-grey">${esc(fb.model||'')}</span></div>
-      <h3>${esc(fb.name)}</h3><p class="muted">${top?`${esc(top.d.n)} : ${esc(top.val)}. ${esc(top.txt)}.`:'Aucune alerte en cours.'}</p>
-      <div class="dfg"><div class="dfb"><small>À prévenir</small><div class="davs">${C.map(c=>avatar(c.n)).join('')}<span class="muted">${C.length?esc(C[0].n.split(' ')[0])+(C.length>1?` +${C.length-1}`:''):'—'}</span></div></div>
-        <div class="dfb"><small>Charge batterie</small><div class="dpb"><i style="width:${v.soc||0}%"></i><b>${v.soc||0} %</b></div></div></div>
-      <a class="btn btn-pri dfgo" href="#capteurs" data-capboat="${fb.id}">Voir les capteurs</a></section>
-    <section class="dcard dplan"><div class="dch"><h3>Mon planning</h3><span class="dpn"><button class="btn btn-out btn-icon" data-dplan="-1" ${pi===0?'disabled':''} aria-label="Interventions précédentes">${ic('back',18)}</button><span>Cette semaine</span><button class="btn btn-out btn-icon" data-dplan="1" ${pi>=P.length-3?'disabled':''} aria-label="Interventions suivantes">${ic('chev',18)}</button></span></div>
-      <div class="dpls">${PP.map((p,i)=>`<a class="dpl ${pi+i===0?'on':''}" href="#capteurs" data-capboat="${p.b.id}"><span class="dpl-d">${esc(p.d)}${pi+i===0?'<span class="dnow">Aujourd’hui</span>':''}</span><b>${esc(p.t)}</b><span class="dpl-b">${esc(p.b.name)}</span><span class="chip ${p.st==='crit'?'c-red':'c-orange'}">${esc(p.o)}</span></a>`).join('')}</div></section>
-  </div>`;}
 {const vD0=vDashboard;vDashboard=function(){
   if(S.dstyle==='classique'||!['synthese','activite'].includes(S.dstyle))return vD0().replace('<div class="h1">Tableau de bord</div>',`<div class="h1">Tableau de bord</div>${dvBtn()}`);
   const ro=roleOf(S.role);
@@ -2957,7 +2932,7 @@ S.pz={m:'alertes',path:[],o:50,dir:'in'};S.pline={tab:'batt',day:null,hov:null};
 const RMm=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
 const PW=['S35','S36','S37','S38','S39','S40','S41','S42','S43','S44','S45','S46'],PA=[3,2,4,1,2,5,3,6,4,3,5,7],PJ=['lun.','mar.','mer.','jeu.','ven.','sam.','dim.'],PJL=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
 const ALK=[['battS','Batterie de service','Tension basse'],['quai','Prise de quai','Débranchée'],['hum','Humidité cabine','Trop humide'],['gsm','Boîtier Seanapps','Réseau faible'],['cale','Eau dans la cale','Eau détectée'],['eh','Moteur','Révision proche']];
-function weekDays(w){const d=[0,0,0,0,0,0,0];for(let i=0;i<PA[w];i++)d[(w*5+i*3)%7]++;return d;}
+function weekDays(w){const d=[0,0,0,0,0,0,0];for(let i=0;i<PA[w];i++)d[(w*5+i*i*3)%7]++;return d;}
 function dayAlerts(w,d){const F=fleetB(),n=weekDays(w)[d],out=[];for(let i=0;i<n;i++){const b=F[(w*7+d*3+i*11)%F.length],k=ALK[(w+d+i*2)%ALK.length],h=6+((w*3+d*5+i*7)%15);
   out.push({b,k,h,m:(w*13+i*17)%60,st:k[0]==='cale'||(i===0&&w===11)?'crit':'warn'});}return out.sort((a,c)=>a.h-c.h);}
 const stc={ok:'OK',warn:'À surveiller',crit:'Alerte',off:'Hors ligne'};
@@ -2965,7 +2940,7 @@ const stc={ok:'OK',warn:'À surveiller',crit:'Alerte',off:'Hors ligne'};
 function zBars(items,act,unit){const mx=Math.max(...items.map(i=>i.v),1);
   return `<div class="zb" role="group">${items.map((it,i)=>`<button class="zbc ${it.st?'is-'+it.st:''}" ${act?`data-pzz="${i}" data-pzn="${items.length}"`:''} aria-label="${esc(it.l)} : ${it.v}${unit||''}${act?'. Zoomer':''}" ${act?'':'disabled'}>
     <span class="zbw"><span class="zbv">${it.v}${unit||''}</span><span class="zbb" style="height:${Math.max(3,it.v/mx*100)}%"></span></span><span class="zbl">${esc(it.l)}</span></button>`).join('')}</div>`;}
-function zList(rows){return `<div class="zl">${rows.map(r=>`<a class="zli" href="#capteurs" data-pzgo="${r.b.id}|${r.k||''}"><span class="zlh">${r.h||''}</span><span class="zlt"><b>${esc(r.b.name)}</b><span>${esc(r.t)}</span></span>${stChip(r.st)}</a>`).join('')}</div>`;}
+function zList(rows){return `<div class="zl">${rows.map(r=>`<a class="zli" href="#capteurs" data-pzgo="${r.b.id}|${r.k||''}">${r.h?`<span class="zlh">${r.h}</span>`:''}<span class="zlt"><b>${esc(r.b.name)}</b><span>${esc(r.t)}</span></span>${r.st?stChip(r.st):''}</a>`).join('')}</div>`;}
 /* chaque mesure : ses niveaux de zoom */
 const PZM={
   alertes:{t:'Alertes',lv:p=>{
@@ -3054,6 +3029,53 @@ document.addEventListener('click',e=>{const t=e.target;
   const g=t.closest('[data-pzgo]');if(g){e.preventDefault();const [id,k]=g.dataset.pzgo.split('|');if(k)goBoatSensor(id,k);else goBoatSensors(id);return;}
   const d=t.closest('[data-lcd]');if(d){S.pline.day=+d.dataset.lcd;S.pline.hov=null;render();return;}});
 document.addEventListener('mouseover',e=>{const h=e.target.closest&&e.target.closest('[data-lch]');if(!h)return;const i=+h.dataset.lch;if(S.pline.hov===i)return;S.pline.hov=i;const svg=document.querySelector('.lc');if(svg){const tmp=document.createElement('div');tmp.innerHTML=lineChart();const nw=tmp.firstElementChild;nw.classList.remove('zin');svg.replaceWith(nw);}});
+
+/* Tableau de bord · version « Activité » refaite : peu de couleurs, zoom et listes au clic */
+S.act={day:null,fam:null,st:null};
+const ACT_FAM=[['bat','Batteries','zap',14,['battS','battM','quai','sol']],['box','Boîtier et réseau','wifi',9,['gsm']],['mot','Moteur','gauge',6,['eh','carb']],['met','Météo et humidité','droplet',5,['hum','pres','tc']]];
+function vActivite(){const A=weekDays(11),avg=A.reduce((a,b)=>a+b,0)/7,mx=Math.max(...A,1),RM_=RMm();
+  const SC=stateCounts(),tot=fleetB().length,okp=Math.round(SC[0][2]/tot*100);
+  const doneT=S.tasks.filter(t=>t.done).length,openT=S.tasks.filter(t=>!t.done).length;
+  const top=alerts()[0],fb=top?top.b:fleetB()[0],C=contactsOf(fb.id),v=V[fb.id];
+  const P=PLAN.map(p=>({...p,b:boat(p.b)})),pi=Math.max(0,Math.min(S.dplan,P.length-3)),PP=P.slice(pi,pi+3);
+  /* semaine : clic sur un jour = zoom sur la journée */
+  let week;
+  if(S.act.day==null)week=`<div class="dbig"><b>${A.reduce((a,b)=>a+b,0)}</b><span>alertes cette semaine · moyenne ${nf(avg,1)} par jour</span></div>
+    <div class="awk ${RM_?'':'zout'}" role="group" aria-label="Alertes par jour, touchez un jour pour zoomer"><span class="aavg" style="bottom:calc(${avg/mx*100}% * .82 + 26px)"></span>
+      ${A.map((n,i)=>`<button class="awc" data-actday="${i}" aria-label="${PJL[i]} : ${n} alerte${n>1?'s':''}. Zoomer"><span class="awv">${n}</span><span class="awb" style="height:${Math.max(4,n/mx*100)*.82}%"></span><span class="plab">${PJ[i]}</span></button>`).join('')}</div>
+    <div class="muted ahint">${ic('target',14)} Touchez un jour pour voir ses alertes heure par heure</div>`;
+  else{const d=S.act.day,AL=dayAlerts(11,d);
+    week=`<nav class="pzbc" aria-label="Niveau de zoom"><button data-actday="">7 jours</button>${ic('chev',14)}<span aria-current="page">${PJL[d]}</span></nav>
+    <div class="${RM_?'':'zin'}" style="--ox:${(d+0.5)/7*100}%"><div class="dbig"><b>${AL.length}</b><span>alerte${AL.length>1?'s':''} ${PJL[d].toLowerCase()}</span></div>
+      <div class="zh" aria-hidden="true">${Array.from({length:24},(_,h)=>{const n=AL.filter(a=>a.h===h);return `<span class="${n.length?'is-on':''}">${h%6===0?`<em>${h} h</em>`:''}</span>`;}).join('')}</div>
+      ${AL.length?zList(AL.map(a=>({b:a.b,k:a.k[0],h:`${a.h} h ${String(a.m).padStart(2,'0')}`,t:`${a.k[1]} · ${a.k[2]}`,st:a.st}))):'<div class="fempty">Aucune alerte ce jour-là.</div>'}</div>
+    <button class="btn btn-ghost pback" data-actday="">${ic('back',16)} Revenir à la semaine</button>`;}
+  /* sources : clic = la liste des alertes en cours de cette famille */
+  const src=ACT_FAM.map(([k,l,i,n,keys])=>{const open=S.act.fam===k,L=open?alerts().filter(a=>keys.includes(a.d.k)):[];
+    return `<button class="arow ${open?'on':''}" data-actfam="${k}" aria-expanded="${open}"><span class="arow-i">${ic(i,18)}</span><span><b>${l}</b><span class="muted">${n} alertes en 90 jours</span></span><span class="xch ${open?'open':''}">${ic('chev',16)}</span></button>
+      ${open?`<div class="aexp">${L.length?zList(L.map(a=>({b:a.b,k:a.d.k,t:`${a.d.n} : ${a.val}`,st:a.sev}))):'<div class="fempty">Aucune alerte en cours dans cette famille.</div>'}</div>`:''}`;}).join('');
+  /* état du parc : clic = les bateaux de cet état */
+  const sts=SC.slice(0,3).map(([k,l,n,i])=>{const open=S.act.st===k,B=open?fleetB().filter(b=>boatState(b.id)===k):[];
+    return `<button class="arow ${open?'on':''}" data-actst="${k}" aria-expanded="${open}"><span class="arow-i">${ic(i,18)}</span><span><b>${l}</b><span class="muted">${Math.round(n/tot*100)} % du parc</span></span><b class="arow-n">${n}</b><span class="xch ${open?'open':''}">${ic('chev',16)}</span></button>
+      ${open?`<div class="aexp">${zList(B.slice(0,8).map(b=>{const d=devicesOf(b.id).filter(x=>x.s[0]!=='ok')[0];return {b,k:d&&d.k,t:d?`${d.n} : ${d.main(V[b.id])}`:`${b.model||''}`,st:null};}))}${B.length>8?`<a class="btn btn-ghost" href="#capteurs">Voir les ${B.length} bateaux</a>`:''}</div>`:''}`;}).join('');
+  return `<div class="dact act2">
+    <section class="dcard dweek"><div class="dch"><h3>Activité du parc</h3><span class="dper">7 derniers jours</span></div>${week}
+      <div class="dsrc2"><h4>D’où viennent les alertes</h4>${src}</div></section>
+    <section class="dcard dprog"><div class="dch"><h3>État du parc</h3></div>
+      <div class="dbig"><b>${okp} %</b><span>des bateaux sans problème</span></div>
+      <div class="arows">${sts}</div>
+      <div class="dcnt2">${[['clock',openT,'À faire aujourd’hui'],['check',doneT,'Traitées'],['hist',PLAN.length,'Interventions prévues']].map(([i,n,l])=>`<div>${ic(i,18)}<b>${n}</b><span>${l}</span></div>`).join('')}</div></section>
+    <section class="dcard dfeat"><div class="dtags">${stChip(boatState(fb.id))}<span class="muted">${esc(fb.model||'')}</span></div>
+      <h3>${esc(fb.name)}</h3><p class="muted">${top?`${esc(top.d.n)} : ${esc(top.val)}. ${esc(top.txt)}.`:'Aucune alerte en cours.'}</p>
+      <div class="dfl"><div><span class="muted">À prévenir</span><b>${C.length?esc(C[0].n)+(C.length>1?` +${C.length-1}`:''):'—'}</b></div><div><span class="muted">Charge batterie</span><b>${v.soc!=null?v.soc+' %':'—'}</b></div></div>
+      <a class="btn btn-pri dfgo" href="#capteurs" data-capboat="${fb.id}">Voir les capteurs</a></section>
+    <section class="dcard dplan"><div class="dch"><h3>Mon planning</h3><span class="dpn"><button class="btn btn-out btn-icon" data-dplan="-1" ${pi===0?'disabled':''} aria-label="Interventions précédentes">${ic('back',18)}</button><span>Cette semaine</span><button class="btn btn-out btn-icon" data-dplan="1" ${pi>=P.length-3?'disabled':''} aria-label="Interventions suivantes">${ic('chev',18)}</button></span></div>
+      <div class="dpls">${PP.map((p,i)=>`<a class="dpl2 ${pi+i===0?'on':''}" href="#capteurs" data-capboat="${p.b.id}"><span class="dpl-d">${esc(p.d)}${pi+i===0?'<span class="dnow2">Aujourd’hui</span>':''}</span><b>${esc(p.t)}</b><span class="muted">${esc(p.b.name)} · ${esc(p.o)}</span>${p.st==='crit'?stChip('crit'):''}</a>`).join('')}</div></section>
+  </div>`;}
+document.addEventListener('click',e=>{const t=e.target;
+  const d=t.closest('[data-actday]');if(d){S.act.day=d.dataset.actday===''?null:+d.dataset.actday;render();return;}
+  const f=t.closest('[data-actfam]');if(f){S.act.fam=S.act.fam===f.dataset.actfam?null:f.dataset.actfam;render();return;}
+  const s=t.closest('[data-actst]');if(s){S.act.st=S.act.st===s.dataset.actst?null:s.dataset.actst;render();return;}});
 
 document.body.dataset.layout=S.layout;renderTop();render();fbBtn();tourBoot();
 
