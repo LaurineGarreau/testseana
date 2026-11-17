@@ -1,5 +1,10 @@
 [
   {
+    "v": "v39",
+    "date": "2026-11-17",
+    "t": "Tableau de bord : version « Pilotage » (cartes chiffrées qui ouvrent leur graphique, zoom dans les données au clic : alertes semaines → jours → heures, batteries par tension → bateaux, réseau, état du parc ; courbe de tendance avec survol et zoom heure par heure ; journal d’activité ; interventions) ; version « Synthèse » simplifiée selon le Design System"
+  },
+  {
     "v": "v38",
     "date": "2026-11-17",
     "t": "Tableau de bord : bouton « Version » en haut à droite pour essayer d’autres mises en page adaptées à Seanapps, selon le métier : Classique (les cases), Synthèse (grand chiffre et barres, alertes ou ventes à proposer, bateaux par état, tableau des bateaux), Activité (semaine et moyenne, état du parc, bateau à la une, planning)"

@@ -14,6 +14,7 @@ Chaque version importante est conservée dans `versions/vN/` et listée dans `ve
 
 | Version | Date | Contenu |
 |---|---|---|
+| v39 | 17/11/2026 | Tableau de bord : version « Pilotage » avec zoom dans les données au clic ; « Synthèse » simplifiée |
 | v38 | 17/11/2026 | Tableau de bord : bouton « Version » pour essayer Classique, Synthèse ou Activité |
 | v37 | 17/11/2026 | Retour à la v35 (contenu de la v33), sans vue d’ensemble capteurs |
 | v35 | 17/11/2026 | Retour à la v33 (retire la vue d’ensemble de la v34) |
