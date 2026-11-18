@@ -1,5 +1,10 @@
 [
   {
+    "v": "v47",
+    "date": "2026-11-18",
+    "t": "Tableau de bord sur un écran : À traiter en premier, 4 indicateurs par profil, un graphique, le reste en dessous (inclut le carnet de santé dans la fiche bateau et la maintenance en « Je valide avant envoi » par défaut)"
+  },
+  {
     "v": "v46",
     "date": "2026-11-18",
     "t": "Fonctions à l’essai, activables une par une (bouton « Essais ») : parler au bateau (écrire ou parler, réponses à partir des capteurs), carnet de santé certifié pour la revente (vue vendeur ou acheteur, impression), maintenance qui s’organise seule (pièce réservée, créneau accepté par le client, intervention au planning) ; inclut le responsive de la page Capteurs"
