@@ -4162,6 +4162,11 @@ function habitsNote(){if(!LAB('habits'))return'';const L=fleetB().map(b=>({b,H:h
   else{const n=habitsNote();if(n&&!document.querySelector('.hab-n')){const box=document.querySelector('#view .wrap > .cnotes');if(box)box.insertAdjacentHTML('beforeend',n);else{const i=document.querySelector('#view .wrap > .role-intro');if(i){i.insertAdjacentHTML('afterend',n);capFit();}}}}};}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-virton]');if(!a)return;S.virtOn.add(a.dataset.virton);lsSet('sp-virton',[...S.virtOn]);render();toast('Option capteurs virtuels activée sur ce bateau');},true);
 
+/* Essais : « Où trouver le bateau » (plan du port) devient une fonction à l'essai */
+LABS.push(['plan','Plan du port','« Où trouver le bateau » : sa place sur le plan des pontons, dans le détail du bateau.']);
+if(S.labs.plan===undefined)S.labs.plan=true;
+{const bb51=berthBanner;berthBanner=function(id){return LAB('plan')?bb51(id):'';};}
+
 document.body.dataset.layout=S.layout;renderTop();render();fbBtn();tourBoot();
 
 
