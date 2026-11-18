@@ -14,6 +14,7 @@ Chaque version importante est conservée dans `versions/vN/` et listée dans `ve
 
 | Version | Date | Contenu |
 |---|---|---|
+| v49 | 18/11/2026 | Tableau de bord « Aperçu » en une page : question au parc, raccourcis, 4 chiffres avec visuel, à traiter, tendance et journal |
 | v48 | 18/11/2026 | Tableau de bord en un seul écran, sans défilement (le détail s’ouvre dans un panneau latéral) |
 | v47 | 18/11/2026 | Tableau de bord sur un écran : À traiter en premier, 4 indicateurs par profil, un graphique, le reste en dessous |
 | v46 | 18/11/2026 | Fonctions à l’essai (bouton « Essais ») : parler au bateau, carnet de santé certifié, maintenance automatique ; Capteurs responsive |

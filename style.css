@@ -2330,3 +2330,57 @@ body.is-db #main{overflow:hidden}
 .dbki{gap:0;padding:var(--sp-2) var(--sp-4);justify-content:center}.dbki b{font-size:24px;line-height:1.15}.dbki-l{line-height:1.35}.dbki-t{line-height:1.35}
 .dbc-f{justify-content:flex-start;gap:var(--sp-3)}.dbc-f>span:empty{display:none}
 .dbside .pch{padding-right:28px}
+
+/* ===== v49 : tableau de bord « Aperçu » en une page ===== */
+.dbw1.ap{display:grid;grid-template-rows:none;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:var(--sp-4)}
+.ap-l{display:grid;grid-template-rows:auto auto auto minmax(0,1fr);gap:var(--sp-3);min-height:0}
+.ap-r{display:grid;grid-template-rows:auto minmax(0,1fr);gap:var(--sp-3);min-height:0}
+/* question au parc */
+.ap-ask{display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4);background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:56px}
+.ap-ask:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+.ap-ask-i{color:var(--blue);display:flex}.ap-ask input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;font-size:15px;color:var(--ink);min-height:40px}
+.ap-ask .btn-icon{width:40px;height:40px;min-height:40px;border-radius:50%}
+/* raccourcis */
+.apqs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-3)}
+.apq{display:flex;align-items:center;gap:var(--sp-3);min-height:60px;padding:var(--sp-2) var(--sp-3);background:var(--panel);border:1px solid var(--line);border-radius:12px;font:inherit;text-align:left;cursor:pointer;color:var(--ink);min-width:0}
+.apq:hover{border-color:var(--ink-3)}.apq>svg:last-child{margin-left:auto;color:var(--ink-3);flex:none}
+.apq-i{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--line-2);color:var(--ink-2);flex:none}
+.apq>span:nth-child(2){display:flex;flex-direction:column;min-width:0}.apq b{font-size:14px}.apq span span{font-size:13px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 4 chiffres avec visuel */
+.apks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-3)}
+.apk{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:var(--sp-3);background:var(--panel);border:1px solid var(--line);border-radius:12px;font:inherit;text-align:left;cursor:pointer;color:var(--ink);min-width:0;overflow:hidden}
+.apk:hover{border-color:var(--ink-3)}
+.apk-h{display:flex;flex-direction:column;min-width:0;max-width:100%}.apk-h b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.apk-h span{font-size:13px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.apk-v{display:flex;align-items:baseline;gap:2px;flex-wrap:wrap;margin-top:var(--sp-1)}.apk-v b{font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}.apk-v small{font-size:15px;color:var(--ink-2)}
+.apk-t{margin-left:var(--sp-2);font-size:13px;color:var(--ink-2)}
+.apv{width:100%;height:46px;margin-top:auto}
+.apg-on{stroke:var(--blue);stroke-width:2.5;stroke-linecap:round}.apg-off{stroke:var(--line);stroke-width:2.5;stroke-linecap:round}
+.apb-on{fill:var(--blue)}.apb-off{fill:var(--line)}
+/* à traiter en tableau */
+.ap-tab{min-height:0;overflow:hidden;gap:var(--sp-2)}
+.apth,.apt-l li{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.8fr) minmax(0,1fr) minmax(0,1.2fr) auto;gap:var(--sp-3);align-items:center}
+.apth{font-size:13px;color:var(--ink-2);padding:0 var(--sp-1) var(--sp-1);border-bottom:1px solid var(--line-2)}
+.apt-l{list-style:none;margin:0;padding:0;flex:1;min-height:0;overflow:hidden}
+.apt-l li{height:52px;padding:0 var(--sp-1);border-bottom:1px solid var(--line-2);font-size:14px}.apt-l li[hidden]{display:none}
+.apt-b{display:flex;gap:var(--sp-2);align-items:center;min-width:0}.apt-b a{font-weight:600;color:var(--ink);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.apt-b a:hover{text-decoration:underline}
+.apt-p,.apt-w,.apt-s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.apt-w{color:var(--ink-2)}.apt-s{font-size:13px}
+.apt-a .btn{min-height:40px;font-size:14px;padding:0 var(--sp-3);white-space:nowrap}
+/* tendance */
+.ap-ch{gap:var(--sp-2)}.apt{align-self:flex-start}.apt button{min-height:36px;font-size:14px}
+.apch{width:100%;height:auto;max-height:200px}
+.apg{stroke:var(--line-2);stroke-width:1}.apa{fill:var(--blue);opacity:.08}.apl{fill:none;stroke:var(--blue);stroke-width:2.5;stroke-linejoin:round}
+.apd{stroke:var(--ink-3);stroke-dasharray:3 3}.apc{fill:var(--panel);stroke:var(--blue);stroke-width:3}
+.aptip{fill:var(--ink)}.aptipt{fill:#fff;font-size:12px;font-weight:600}
+.apx{font-size:12px;fill:var(--ink-2)}.apx.on{fill:var(--ink);font-weight:700}
+/* journal */
+.ap-log{min-height:0;overflow:hidden}
+.aplog{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--sp-2);flex:1;min-height:0;overflow:hidden}
+.aplog li{display:flex;gap:var(--sp-3);align-items:center;padding:var(--sp-2) var(--sp-3);border:1px solid var(--line);border-radius:10px;min-height:56px}.aplog li[hidden]{display:none}
+.aplog-i{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:var(--line-2);color:var(--ink-2);flex:none}
+.aplog-i.is-crit{color:var(--red)}.aplog-i.is-warn{color:var(--orange-ink)}.aplog-i.is-ok{color:var(--green-ink)}
+.aplog-m{flex:1;min-width:0;display:flex;flex-direction:column}.aplog-t{font-size:13px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aplog-m b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aplog-m a{color:var(--ink);text-decoration:none}
+.aplog-w{font-size:13px;color:var(--ink-2);white-space:nowrap;flex:none;max-width:40%;overflow:hidden;text-overflow:ellipsis}
+@media (max-height:780px){.apqs{display:none}.apv{height:34px}.apk-v b{font-size:24px}.ap-ask{min-height:48px}}
+@media (max-width:1100px){.dbw1.ap{grid-template-columns:1fr}.ap-r{display:none}}
+@media (max-width:900px){.apks{grid-template-columns:repeat(2,minmax(0,1fr))}.apqs{grid-template-columns:1fr}.dbw1.ap{height:auto!important}.ap-l{grid-template-rows:auto}}
+.apt-row{display:flex;align-items:center;gap:var(--sp-3);flex-wrap:wrap}.apt-row .muted{font-size:13px}
