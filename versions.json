@@ -1,10 +1,5 @@
 [
   {
-    "v": "v44",
-    "date": "2026-11-18",
-    "t": "Détail d’un bateau simplifié (en-tête avec Appeler et Envoyer un message, « Ce qui ne va pas » avec les courbes ouvertes, familles repliées si tout est normal, plan du port, journal et capteurs repliés) ; les courbes reviennent au clic, juste sous le capteur (24 h, 7 jours, Mois, Tout l’historique, Croiser ou Ctrl + clic) ; correction du bug qui bloquait les courbes depuis la v42"
-  },
-  {
     "v": "v43",
     "date": "2026-11-18",
     "t": "Capteurs plus calmes : échelle d’espacement, couleur réservée à l’état, cartes à 4 éléments (nom et état, problème, qui s’en occupe, une action), le reste dans le menu « ⋯ », bateaux OK en lignes compactes et regroupés, filtres sur une ligne, gris plus contrastés ; inclut le Tableau sans la ligne de suivi"
