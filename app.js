@@ -4148,7 +4148,7 @@ function virtHTML(id){if(!LAB('virt')||!V[id])return'';const on=S.virtOn.has(id)
 function habitsOf(id){const b=boat(id),v=V[id],s=seedOf(id+'|hab'),P=1+s%3,day=['le samedi matin','le dimanche après-midi','le vendredi soir'][s%3],plug=8+s%3;
   const last=s%17===0?P*3:(s>>3)%P,breaks=[];
   if(last>=2*P)breaks.push({k:'absent',t:`Pas de visite de ${ownerName(b)} depuis ${last} semaine${last>1?'s':''}, alors que les visites ont lieu toutes les ${P===1?'semaines':P+' semaines'} : bateau peut-être oublié.`});
-  if(v.quai===false&&!atSea(id)&&plug>=8)breaks.push({k:'quai',t:`${ownerName(b)} branche la prise en partant ${plug} fois sur 10 : cette fois, elle est restée débranchée.`});
+  if(v.quai===false&&!atSea(id)&&plug>=9&&!pontonGroups().some(g=>g.k==='quai'&&g.ids.includes(id)))breaks.push({k:'quai',t:`${ownerName(b)} branche la prise en partant ${plug} fois sur 10 : cette fois, elle est restée débranchée.`});
   return {P,day,plug,last,breaks,who:ownerName(b)};}
 function habitsHTML(id){if(!LAB('habits')||!V[id])return'';const H=habitsOf(id);
   return `<section class="blk hab-s"><div class="vs-top"><h4>Habitudes de ${esc(H.who)}</h4><span class="muted">apprises sur 6 mois de capteurs (porte, moteur, prise de quai)</span></div>
