@@ -1,5 +1,10 @@
 [
   {
+    "v": "v43",
+    "date": "2026-11-18",
+    "t": "Capteurs plus calmes : échelle d’espacement, couleur réservée à l’état, cartes à 4 éléments (nom et état, problème, qui s’en occupe, une action), le reste dans le menu « ⋯ », bateaux OK en lignes compactes et regroupés, filtres sur une ligne, gris plus contrastés ; inclut le Tableau sans la ligne de suivi"
+  },
+  {
     "v": "v42",
     "date": "2026-11-17",
     "t": "Capteurs : mode Suivi (À prendre → Réglé, glisser-déposer et menu clavier), le capteur confirme la réparation avec notification, alerte « Personne ne s’en occupe » en tête et chez le directeur, aperçu IA concret (délai masqué), tournée au port (ordre des pontons, plan à pied, vue téléphone, impression), arrivées du jour, alerte groupée par ponton, compte à rebours et tri « Le plus urgent d’abord »"

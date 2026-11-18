@@ -4,7 +4,7 @@ html,body{margin:0}
 img{max-width:100%}
 :root{
   --bg:#f3f4f7; --panel:#ffffff; --line:#e5e7ee; --line-2:#eef0f5;
-  --ink:#1f2430; --ink-2:#4b5263; --ink-3:#7b8294;
+  --ink:#1f2430; --ink-2:#4b5263; --ink-3:#6b7280;
   --blue:#2a64e8; --blue-ink:#1f4fc4; --blue-soft:#eaf0fe; --blue-softer:#f4f7ff;
   --yellow-bg:#fdf1cf; --yellow-ink:#8a5d00;
   --green-bg:#e3f5ea; --green-ink:#17824a; --green:#22a35d;
@@ -2072,3 +2072,70 @@ body[data-cview="suivi"] .cfseg,body[data-cview="suivi"] .cmpsel{display:none}
 .tour-k svg,.tour-c svg{flex:none}
 .tour-k,.tour-c{flex-wrap:nowrap;align-items:flex-start}.tour-k svg,.tour-c svg{margin-top:3px}.tour-c{align-items:center}
 .pt-t small{display:block}.pt-t small svg{vertical-align:-2px;margin-right:2px}
+
+/* ===== v43 : échelle d'espacement, couleur seulement pour l'état, cartes à 4 éléments ===== */
+:root{--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px}
+/* page Capteurs : espacements de l'échelle */
+.wrap>.role-intro{margin:0 0 var(--sp-4)}
+.wrap>.pgrp,.wrap>.zoom,.wrap>.arr{margin-bottom:var(--sp-5)}
+.scgrid.bg2{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:var(--sp-4);align-items:start}
+/* carte de bateau */
+.bc2{display:flex;flex-direction:column;gap:var(--sp-2);padding:var(--sp-4);background:var(--panel);border:1px solid var(--line);border-radius:12px;cursor:pointer;min-width:0}
+.bc2:hover{border-color:var(--ink-3)}
+.bc2-h{display:flex;align-items:center;gap:var(--sp-2);min-width:0}
+.bc2-n{flex:1;min-width:0;font-weight:700;font-size:16px;color:var(--ink);text-decoration:none;min-height:32px;display:flex;align-items:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bc2-n:hover{text-decoration:underline}
+.bc2-p{display:flex;flex-direction:column;gap:2px;min-width:0}.bc2-p b{font-size:15px;font-weight:600;color:var(--ink)}.bc2-p span{font-size:14px;color:var(--ink-2)}
+.bc2-i{display:flex;gap:var(--sp-2);align-items:center;font-size:14px;color:var(--ink-2);min-width:0}.bc2-i svg{flex:none;color:var(--ink-3)}.bc2-i b{color:var(--ink);font-weight:600}
+.bc2-a{margin-top:var(--sp-1);display:flex}.bc2-a .btn{min-height:44px}
+.sc-badge{font-size:14px}
+.sc-badge.b-ok{color:var(--green-ink)}.sc-badge.b-warn{color:var(--orange-ink)}.sc-badge.b-crit{color:#b4232f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sc-badge.b-crit{color:var(--red)}}
+:root[data-theme="dark"] .sc-badge.b-crit{color:var(--red)}
+/* menu « ⋯ » */
+.cmore{position:relative;flex:none}
+.cmore>summary{list-style:none;width:44px;height:44px;display:grid;place-items:center;font-size:20px;line-height:1;cursor:pointer;color:var(--ink-2)}
+.cmore>summary::-webkit-details-marker{display:none}
+.cmore-m{position:absolute;right:0;top:48px;z-index:60;width:min(320px,80vw);background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:var(--sp-2);display:flex;flex-direction:column;gap:2px;cursor:default}
+.cm-i{display:flex;gap:var(--sp-2);align-items:center;min-height:44px;padding:var(--sp-1) var(--sp-2);border-radius:8px;font:inherit;font-size:14px;color:var(--ink-2);text-decoration:none;background:none;border:0;text-align:left;cursor:pointer;width:100%}
+.cm-i svg{flex:none;color:var(--ink-3)}.cm-i:hover{background:var(--line-2);color:var(--ink)}
+.cm-i.is-txt{cursor:default}.cm-i.is-txt:hover{background:none;color:var(--ink-2)}
+.cm-l{font-size:13px;color:var(--ink-3);padding:var(--sp-2) var(--sp-2) 0;font-weight:600}
+.cm-i .redact{background:var(--ink-3);color:var(--ink-3)}
+/* bateaux OK regroupés */
+.okgrp{margin-top:var(--sp-5);border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.okgrp>summary{min-height:48px;padding:0 var(--sp-4);display:flex;align-items:center;gap:var(--sp-2);cursor:pointer;font-weight:600;font-size:15px}
+.okgrp>summary svg{color:var(--ink-3)}
+.okl{list-style:none;margin:0;padding:0 var(--sp-4) var(--sp-2);display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));column-gap:var(--sp-5)}
+.okr{display:flex;align-items:center;gap:var(--sp-3);min-height:48px;border-top:1px solid var(--line-2);cursor:pointer;min-width:0}
+.okr .bc2-n{font-size:15px;font-weight:600}.okr .muted{font-size:14px;display:inline-flex;gap:var(--sp-1);align-items:center;white-space:nowrap}
+/* liste */
+.ltab td{padding:var(--sp-3) var(--sp-3);vertical-align:middle}
+.ltab .lb2 .bc2-n{font-size:15px}.ltab .lb2 small{display:block;font-size:14px;color:var(--ink-2)}
+.ltab .bc2-i{margin-top:var(--sp-1)}
+.lact{display:flex;gap:var(--sp-2);align-items:center;justify-content:flex-end}.lact .btn{min-height:44px;white-space:nowrap}
+/* tableau */
+.kcol-b{gap:var(--sp-3)}
+.bc2.kok{flex-direction:row;align-items:center;gap:var(--sp-3);padding:var(--sp-2) var(--sp-4)}
+.bc2.kok .muted{font-size:14px;display:inline-flex;gap:var(--sp-1);align-items:center;white-space:nowrap}
+/* textes neutres : seule la pastille d'état est en couleur */
+.ttl{color:var(--ink-3);font-weight:400}
+.su-orph,.su.is-orph .su-none{color:var(--ink-2)}.su-orph svg{color:var(--ink-3)}
+.sucard.is-orph{border-color:var(--line);box-shadow:none}
+.su-p .lval{color:var(--ink)!important}
+.kchip.k-add{background:var(--panel);border-color:var(--line);color:var(--ink-2)}
+.kchip.k-ok svg{color:var(--ink-3)}
+.cfbar{display:flex;gap:var(--sp-2);align-items:center;flex-wrap:nowrap}
+.cfbar .srtsel{margin-left:auto}.cfbar .srtsel select{min-width:0}.cfbar .cmpsel select{min-width:0;max-width:280px}
+@media (max-width:1100px){.cfbar{flex-wrap:wrap}}
+.kcol{background:var(--line-2)!important}
+.suboard{grid-template-columns:repeat(5,minmax(200px,1fr))}
+.sucard{min-width:0;padding:var(--sp-3);gap:var(--sp-2)}.sucard *{min-width:0}
+.su-p{flex-direction:column;align-items:flex-start;gap:2px}.su-p .lval{overflow-wrap:anywhere}.su-p .ttl{font-size:14px}
+.su-next .btn{white-space:normal;text-align:left;max-width:100%}
+.su-who{font-size:14px}
+/* panneau de la carte : texte neutre, la couleur reste sur l'état */
+.pp4 .pmf b.is-crit,.pp4 .pmf b.is-warn,.pp4 .pmf b.is-ok,.pp4 .lc5-v.is-crit,.pp4 .sx-v.is-crit,.pp4 .sx-v.is-warn{color:var(--ink)}
+.pp4 .pmev-t .sc-badge{display:none}
+.pp4 .prc-i{background:var(--line-2);color:var(--ink-2)}
+.pp4 .pmev-t .ttl{font-size:15px}
