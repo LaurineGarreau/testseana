@@ -1,5 +1,10 @@
 [
   {
+    "v": "v46",
+    "date": "2026-11-18",
+    "t": "Fonctions à l’essai, activables une par une (bouton « Essais ») : parler au bateau (écrire ou parler, réponses à partir des capteurs), carnet de santé certifié pour la revente (vue vendeur ou acheteur, impression), maintenance qui s’organise seule (pièce réservée, créneau accepté par le client, intervention au planning) ; inclut le responsive de la page Capteurs"
+  },
+  {
     "v": "v45",
     "date": "2026-11-18",
     "t": "Les courbes reviennent au clic, à l’identique de la v41 (explorateur sous la famille, 7 jours / Mois, zoom, survol, Séparés / Croiser) dans le détail, les bateaux réels et le panneau de la carte ; texte d’aide une seule fois en haut ; correction du bug de la v42 qui bloquait les clics"
