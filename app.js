@@ -4169,6 +4169,14 @@ if(S.labs.plan===undefined)S.labs.plan=true;
 
 /* panneau du tableau de bord : seulement le contenu utile (pas les raccourcis ni les chiffres déjà en haut) */
 function dbPart(html,sels){const t=document.createElement('div');t.innerHTML=html;return sels.map(q=>[...t.querySelectorAll(q)].map(e=>e.outerHTML).join('')).join('')||html;}
+/* mini-graphique Pilotage : titre, semaines, valeurs, comparaison — un graphique qui se lit seul */
+function miniTrendSvg(){const s=mainSeries(),v=s.val.slice(-8),lab=s.lab.slice(-8),n=v.length,mx=Math.max(...v,1),W=320,H=120,L=8,R=8,T=18,B=22,X=i=>L+i/(n-1)*(W-L-R),Y=x=>T+(mx-x)/(mx||1)*(H-T-B),last=v[n-1],prev=v[n-2],d=last-prev,u=s.unit?' '+s.unit:'';
+  const name=s.per==='Mois'?'mois':'semaine',fmt=x=>nf(x)+u;
+  return `<div class="dbm"><div class="dbm-h"><b>${esc(s.t)} par ${name}</b><span>${fmt(last)} cette ${name} · ${d===0?'stable':(d>0?'+':'−')+nf(Math.abs(d))+u+' par rapport à la précédente'}</span></div>
+    <svg class="dbmini" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(s.t)} sur les ${n} dernières ${name}s : ${v.map((x,i)=>lab[i]+' '+fmt(x)).join(', ')}">
+      <line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" class="dbm-ax"/>
+      ${v.map((x,i)=>`<rect x="${X(i)-9}" y="${Y(x)}" width="18" height="${Math.max(2,H-B-Y(x))}" rx="3" class="${i===n-1?'dbm-on':'dbm-off'}"/><text x="${X(i)}" y="${Y(x)-4}" text-anchor="middle" class="dbm-v ${i===n-1?'on':''}">${nf(x)}</text><text x="${X(i)}" y="${H-6}" text-anchor="middle" class="dbm-x ${i===n-1?'on':''}">${esc(lab[i])}</text>`).join('')}</svg></div>`;}
+
 document.body.dataset.layout=S.layout;renderTop();render();fbBtn();tourBoot();
 
 

@@ -2410,3 +2410,8 @@ body.is-db #main{overflow:hidden}
 .hab-b{display:flex;gap:var(--sp-3);align-items:center;padding:var(--sp-2) var(--sp-3);border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:10px;font-size:14px}.hab-b>svg{color:var(--orange-ink);flex:none}.hab-b span{flex:1}.hab-b .btn{min-height:40px;flex:none}
 .pm4.is-open{height:auto!important;min-height:0!important}
 .pp4>*{flex-shrink:0}
+.dbm{display:flex;flex-direction:column;gap:var(--sp-2);width:100%}
+.dbm-h{display:flex;flex-direction:column;gap:2px}.dbm-h b{font-size:14px}.dbm-h span{font-size:13px;color:var(--ink-2)}
+.dbm-ax{stroke:var(--line);stroke-width:1}.dbm-on{fill:var(--blue)}.dbm-off{fill:var(--line)}
+.dbm-v{font-size:11px;fill:var(--ink-2)}.dbm-v.on{fill:var(--ink);font-weight:700}.dbm-x{font-size:11px;fill:var(--ink-2)}.dbm-x.on{fill:var(--ink);font-weight:700}
+.dbminiw .dbmini{max-height:150px}
