@@ -14,6 +14,7 @@ Chaque version importante est conservée dans `versions/vN/` et listée dans `ve
 
 | Version | Date | Contenu |
 |---|---|---|
+| v48 | 18/11/2026 | Tableau de bord en un seul écran, sans défilement (le détail s’ouvre dans un panneau latéral) |
 | v47 | 18/11/2026 | Tableau de bord sur un écran : À traiter en premier, 4 indicateurs par profil, un graphique, le reste en dessous |
 | v46 | 18/11/2026 | Fonctions à l’essai (bouton « Essais ») : parler au bateau, carnet de santé certifié, maintenance automatique ; Capteurs responsive |
 | v45 | 18/11/2026 | Courbes au clic à l’identique de la v41 (détail, bateaux réels, panneau de la carte), aide une seule fois, bug des clics corrigé |

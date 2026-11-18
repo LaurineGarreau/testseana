@@ -1,5 +1,10 @@
 [
   {
+    "v": "v48",
+    "date": "2026-11-18",
+    "t": "Tableau de bord en un seul écran, sans défilement"
+  },
+  {
     "v": "v47",
     "date": "2026-11-18",
     "t": "Tableau de bord sur un écran : À traiter en premier, 4 indicateurs par profil, un graphique, le reste en dessous (inclut le carnet de santé dans la fiche bateau et la maintenance en « Je valide avant envoi » par défaut)"
