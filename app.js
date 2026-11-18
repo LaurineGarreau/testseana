@@ -3592,7 +3592,7 @@ function suCard(x){const id=x.id,b=x.b,v=V[id],s=S.suivi[id],k=suKey(id),d=DEV.f
     prevenu:`<button class="btn btn-ghost" data-sumv="${id}|prevu">${ic('clock',16)} Planifier l’intervention</button>`,
     prevu:`<span class="su-when">${ic('clock',14)} ${s&&s.date?suDate(s.date):'à fixer'}</span><button class="btn btn-ghost" data-sumv="${id}|regle">${ic('check',16)} Marquer réglé</button>`,
     regle:`<span class="su-proof">${ic('check',16)} ${esc(s&&s.proof||'Réglé')}</span>`}[x.c];
-  const watch=(x.c==='prevenu'||x.c==='prevu')&&d?`<div class="su-watch">${ic('eye',14)} Surveille « ${esc(d.n)} » : passera seul en Réglé<button class="su-sim" data-susim="${id}">Simuler le retour à la normale</button></div>`:'';
+  const watch=(x.c==='prevenu'||x.c==='prevu')&&d?`<div class="su-watch"><span>${ic('eye',14)} Le capteur confirmera la réparation</span><button class="su-sim" data-susim="${id}">Simuler le retour à la normale</button></div>`:'';
   return `<article class="sucard ${o?'is-orph':''} ${x.c==='regle'?'is-done':''}" draggable="true" data-sucard="${id}" aria-label="${nm}">
     <div class="sucard-h"><a class="kname" href="#capteurs" data-capboat="${id}">${nm}</a><label class="sumove"><span class="sr">Déplacer ${nm} vers</span><select data-sumove="${id}">${SUCOLS.map(([c,l])=>`<option value="${c}" ${c===x.c?'selected':''}>${c===x.c?l:'Déplacer vers : '+l}</option>`).join('')}</select></label></div>
     <div class="su-p">${prob}</div><div class="su-who">${who}</div>${watch}<div class="su-next">${next}</div></article>`;}
@@ -3615,11 +3615,11 @@ function tourBar(){let el=document.getElementById('tbar');const on=route()==='ca
   if(!on){if(el)el.remove();return;}if(!el){el=document.createElement('div');el.id='tbar';el.setAttribute('role','region');el.setAttribute('aria-label','Tournée');document.body.appendChild(el);}
   const ports=[...new Set([...S.tour].map(id=>berth(id).port.split(' · ')[0]))];
   el.innerHTML=`<span><b>${S.tour.size} bateau${S.tour.size>1?'x':''}</b> pour la tournée · ${esc(ports.join(', '))}</span><button class="btn btn-pri" data-tgo>${ic('pin',16)} Préparer la tournée</button><button class="btn btn-ghost" data-tclear>Vider</button>`;}
-function tourPlan(stops,port){const W=640,H=300,qy=44,np=PONTONS.length,X=pi=>120+pi*((W-160)/(np-1)),Y=pl=>qy+22+(Math.ceil(pl/2)-1)/11*(H-qy-56),SX=(pi,pl)=>X(pi)+(pl%2?-12:12);
+function tourPlan(stops,port){const T=S.tourTel||innerWidth<600,W=T?360:640,H=T?260:300,qy=44,np=PONTONS.length,X=pi=>(T?100:120)+pi*((W-(T?120:160))/(np-1)),Y=pl=>qy+22+(Math.ceil(pl/2)-1)/11*(H-qy-56),SX=(pi,pl)=>X(pi)+(pl%2?-12:12);
   const grp=pontonGroups().filter(g=>g.port===port);let pts=[[44,qy]],prev=null;
   stops.forEach(s=>{const B=s.B;if(prev===null||prev.pi!==B.pi){if(prev)pts.push([X(prev.pi),qy]);pts.push([X(B.pi),qy]);}pts.push([X(B.pi),Y(B.place)]);prev=B;});if(prev)pts.push([X(prev.pi),qy]);pts.push([44,qy]);
   let g=`<rect x="0" y="0" width="${W}" height="${qy}" class="tp-quai"/><rect x="8" y="8" width="72" height="28" rx="6" class="tp-capi"/><text x="44" y="27" text-anchor="middle" class="tp-t">Départ</text>`;
-  [...PONTONS].forEach((p,i)=>{const hl=grp.some(x=>x.pi===i);g+=`${hl?`<rect x="${X(i)-30}" y="${qy-2}" width="60" height="${H-qy-20}" rx="8" class="tp-grp"/>`:''}<rect x="${X(i)-3}" y="${qy}" width="6" height="${H-qy-36}" class="tp-pont"/><text x="${X(i)}" y="${H-8}" text-anchor="middle" class="tp-l">${S.tourTel?p:'Ponton '+p}</text>`;});
+  [...PONTONS].forEach((p,i)=>{const hl=grp.some(x=>x.pi===i);g+=`${hl?`<rect x="${X(i)-30}" y="${qy-2}" width="60" height="${H-qy-20}" rx="8" class="tp-grp"/>`:''}<rect x="${X(i)-3}" y="${qy}" width="6" height="${H-qy-36}" class="tp-pont"/><text x="${X(i)}" y="${H-8}" text-anchor="middle" class="tp-l">${S.tourTel||innerWidth<600?p:'Ponton '+p}</text>`;});
   g+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" class="tp-path"/>`;
   stops.forEach((s,i)=>{const x=SX(s.B.pi,s.B.place),y=Y(s.B.place);g+=`<circle cx="${x}" cy="${y}" r="12" class="tp-stop st-${s.w}"/><text x="${x}" y="${y+5}" text-anchor="middle" class="tp-n">${i+1}</text>`;});
   return `<svg class="tplan" viewBox="0 0 ${W} ${H}" role="img" aria-label="Plan du port de ${esc(port)} : tracé à pied depuis la capitainerie, ${stops.length} arrêts">${g}</svg>`;}
