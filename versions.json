@@ -1,5 +1,10 @@
 [
   {
+    "v": "v45",
+    "date": "2026-11-18",
+    "t": "Les courbes reviennent au clic, à l’identique de la v41 (explorateur sous la famille, 7 jours / Mois, zoom, survol, Séparés / Croiser) dans le détail, les bateaux réels et le panneau de la carte ; texte d’aide une seule fois en haut ; correction du bug de la v42 qui bloquait les clics"
+  },
+  {
     "v": "v43",
     "date": "2026-11-18",
     "t": "Capteurs plus calmes : échelle d’espacement, couleur réservée à l’état, cartes à 4 éléments (nom et état, problème, qui s’en occupe, une action), le reste dans le menu « ⋯ », bateaux OK en lignes compactes et regroupés, filtres sur une ligne, gris plus contrastés ; inclut le Tableau sans la ligne de suivi"

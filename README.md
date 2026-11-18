@@ -14,6 +14,7 @@ Chaque version importante est conservée dans `versions/vN/` et listée dans `ve
 
 | Version | Date | Contenu |
 |---|---|---|
+| v45 | 18/11/2026 | Courbes au clic à l’identique de la v41 (détail, bateaux réels, panneau de la carte), aide une seule fois, bug des clics corrigé |
 | v43 | 18/11/2026 | Capteurs plus calmes : couleur réservée à l’état, cartes à 4 éléments, menu « ⋯ », bateaux OK compacts, filtres sur une ligne |
 | v42 | 17/11/2026 | Mode Suivi (prise en charge, le capteur confirme la réparation), « Personne ne s’en occupe », aperçu IA concret, tournée au port, arrivées du jour, alerte par ponton, compte à rebours et tri « Le plus urgent d’abord » |
 | v41 | 17/11/2026 | Corrections : un seul état par bateau (mêmes chiffres dans les 4 modes), GPS non partagé à sa place au port, « En mer · place au retour » partout ; plus carte et vue bateau en grand, gestion des capteurs, suivi des alertes, offre unique Pro + IA |
