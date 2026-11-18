@@ -4022,8 +4022,8 @@ vDashboard=function(){const K=dbKpis();
 function dbPanelHTML(k){const T=TABS[S.role]();
   if(k.startsWith('case:')){const x=T.find(y=>y.id===k.slice(5))||T[0];return [x.l,`<div class="dbp-nav">${T.map(y=>`<button class="fchip" data-dbp="case:${y.id}" aria-pressed="${y.id===x.id}">${esc(y.l)}</button>`).join('')}</div>${x.body()}`];}
   if(k==='cases')return ['Toutes les cases',`<div class="dbcases">${T.map(y=>`<button class="dbcase" data-dbp="case:${y.id}"><span>${esc(y.l)}</span><b>${esc(String(y.v))}</b>${ic('chev',16)}</button>`).join('')}</div>`];
-  if(k==='act')return ['Activité de la semaine',vActivite()];
-  if(k==='pil')return ['Analyse du jour',vPilotage()];
+  if(k==='act')return ['Activité de la semaine',dbPart(vActivite(),['.dweek'])];
+  if(k==='pil')return ['Analyse du jour',dbPart(vPilotage(),['.aic','.dpil-r > *'])];
   return ['',''];}
 function dbPanel(){let el=document.getElementById('dbpanel');if(!S.dbp||route()!=='dashboard'){if(el)el.remove();return;}
   if(!el){el=document.createElement('aside');el.id='dbpanel';el.setAttribute('role','dialog');document.body.appendChild(el);}
@@ -4167,6 +4167,8 @@ LABS.push(['plan','Plan du port','« Où trouver le bateau » : sa place sur le 
 if(S.labs.plan===undefined)S.labs.plan=true;
 {const bb51=berthBanner;berthBanner=function(id){return LAB('plan')?bb51(id):'';};}
 
+/* panneau du tableau de bord : seulement le contenu utile (pas les raccourcis ni les chiffres déjà en haut) */
+function dbPart(html,sels){const t=document.createElement('div');t.innerHTML=html;return sels.map(q=>[...t.querySelectorAll(q)].map(e=>e.outerHTML).join('')).join('')||html;}
 document.body.dataset.layout=S.layout;renderTop();render();fbBtn();tourBoot();
 
 
