@@ -2408,3 +2408,5 @@ body.is-db #main{overflow:hidden}
 .virt-s .plock-o span{font-size:14px}
 .hab-l{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-5);font-size:14px}.hab-l li{display:flex;gap:var(--sp-2);align-items:center}.hab-l svg{color:var(--ink-3)}
 .hab-b{display:flex;gap:var(--sp-3);align-items:center;padding:var(--sp-2) var(--sp-3);border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:10px;font-size:14px}.hab-b>svg{color:var(--orange-ink);flex:none}.hab-b span{flex:1}.hab-b .btn{min-height:40px;flex:none}
+.pm4.is-open{height:auto!important;min-height:0!important}
+.pp4>*{flex-shrink:0}
