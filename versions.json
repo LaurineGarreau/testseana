@@ -1,5 +1,10 @@
 [
   {
+    "v": "v50",
+    "date": "2026-11-18",
+    "t": "Essais : capteurs virtuels (autonomie restante, risque de gel, utilisé ce week-end, vendus en option logicielle) et empreinte du propriétaire (habitudes, alerte quand il en sort) ; Capteurs : encadrés compacts sur une ligne, la carte prend la hauteur restante"
+  },
+  {
     "v": "v49",
     "date": "2026-11-18",
     "t": "Tableau de bord « Aperçu » en une page : question au parc, 3 raccourcis, 4 chiffres avec visuel, à traiter en tableau, tendance à onglets et journal, sans défilement"

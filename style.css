@@ -2397,3 +2397,14 @@ body.is-db #main{overflow:hidden}
 .cnote-m ul{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px}.cnote-m .linkbtn{min-height:32px;font-size:14px}
 .wrap>.role-intro{margin-bottom:var(--sp-3)}
 @media (max-width:700px){.cnote{flex-wrap:wrap}.cnote-t{white-space:normal;flex-basis:calc(100% - 40px)}}
+
+/* Essais : capteurs virtuels et habitudes du propriétaire */
+.virt-s,.hab-s{display:flex;flex-direction:column;gap:var(--sp-3)}
+.vs-top{display:flex;align-items:center;gap:var(--sp-3);flex-wrap:wrap}.vs-top h4{margin:0;font-size:16px}.vs-top .muted{font-size:14px}
+.vs-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:var(--sp-3)}
+.vs{border:1px solid var(--line);border-radius:12px;padding:var(--sp-3) var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-1)}
+.vs-h{display:flex;align-items:center;gap:var(--sp-2)}.vs-h svg{color:var(--ink-3);flex:none}.vs-h b{font-size:15px}.vs-v{margin-left:auto;font-size:18px;font-weight:700}
+.vs p{margin:0;font-size:14px;color:var(--ink-2)}.vs small{font-size:13px;color:var(--ink-3)}
+.virt-s .plock-o span{font-size:14px}
+.hab-l{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-5);font-size:14px}.hab-l li{display:flex;gap:var(--sp-2);align-items:center}.hab-l svg{color:var(--ink-3)}
+.hab-b{display:flex;gap:var(--sp-3);align-items:center;padding:var(--sp-2) var(--sp-3);border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:10px;font-size:14px}.hab-b>svg{color:var(--orange-ink);flex:none}.hab-b span{flex:1}.hab-b .btn{min-height:40px;flex:none}
