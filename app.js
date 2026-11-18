@@ -819,7 +819,7 @@ function vCapteursGrid(){
     return `<article class="kcard" data-capboat="${b.id}">
       ${bc?`<span class="lpill p-${bc.s[0]}"><i></i>${esc((SHORT[bc.c]||[bc.d.n])[0])}</span>`:''}
       <b class="kname">${esc(b.name)}</b>
-      ${top?`<p class="kd">${esc(top.n)} : ${esc(top.main(v))}${ttlTag(b.id,top.k)} · ${esc(top.s[1])}</p>${locLine(b.id,'sm')}`:`<p class="kd">${esc(b.owner)}</p>`}${w!=='ok'?suiviHTML(b.id):''}
+      ${top?`<p class="kd">${esc(top.n)} : ${esc(top.main(v))}${ttlTag(b.id,top.k)} · ${esc(top.s[1])}</p>${locLine(b.id,'sm')}`:`<p class="kd">${esc(b.owner)}</p>`}
       <div class="kf">${dots?`<div class="bdots">${dots}</div>`:'<span></span>'}<span class="muted">${ic('clock',14)} ${esc(v.lastSeen)}</span></div>
     </article>`};
   const krcard=R=>{const rows=realRows(R.id);rows.forEach(r=>rRow(r,false));const bad=rows.filter(r=>r.st==='crit'||r.st==='warn').sort((p,q)=>RANK[p.st]-RANK[q.st]),top=bad[0];
@@ -830,7 +830,7 @@ function vCapteursGrid(){
     </article>`}};
   const reals=Object.values(REALS).map(krcard);
   const board=`<div class="kboard">${[['crit','Alerte'],['warn','À surveiller'],['ok','OK']].filter(([s])=>S.cf==='all'||S.cf==='pred'||S.cf===s).map(([s,l])=>{const R=reals.filter(x=>x.w===s),Bs=rows.filter(r=>r.w===s);
-    return `<section class="kcol k-${s}"><div class="kcol-h"><span class="kdot"></span><b>${l}</b>${s!=='ok'?`<span class="kfree">${(n=>n?n+' sans suivi':'tous suivis')(Bs.filter(r=>!S.suivi[r.b.id]).length)}</span>`:''}<span class="kn">${R.length+Bs.length}</span></div>
+    return `<section class="kcol k-${s}"><div class="kcol-h"><span class="kdot"></span><b>${l}</b><span class="kn">${R.length+Bs.length}</span></div>
       <div class="kcol-b">${Bs.map(kcard).join('')}${R.map(x=>x.h).join('')}${R.length||Bs.length?'':'<p class="muted kempty">Aucun bateau</p>'}</div></section>`}).join('')}</div>`;
   const mx=`${S.cview==='suivi'?suiviBoard():S.cview==='liste'?list:S.cview==='tableau'?board:`<div class="scgrid bgrid">${shown.map(bcard).join('')}${RL.filter(x=>S.cf==='all'||x.w===S.cf).map(x=>rcard(x.R)).join('')}</div>`}
     ${S.cview!=='tableau'&&tot>shown.length?`<button class="btn btn-ghost more" data-cmore>Afficher 15 bateaux de plus · ${tot-shown.length} restants</button>`:''}`;
