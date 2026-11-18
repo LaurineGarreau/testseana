@@ -2384,3 +2384,16 @@ body.is-db #main{overflow:hidden}
 @media (max-width:1100px){.dbw1.ap{grid-template-columns:1fr}.ap-r{display:none}}
 @media (max-width:900px){.apks{grid-template-columns:repeat(2,minmax(0,1fr))}.apqs{grid-template-columns:1fr}.dbw1.ap{height:auto!important}.ap-l{grid-template-rows:auto}}
 .apt-row{display:flex;align-items:center;gap:var(--sp-3);flex-wrap:wrap}.apt-row .muted{font-size:13px}
+
+/* Capteurs : encadrés compacts sur une ligne */
+.cnotes{display:flex;gap:var(--sp-3);flex-wrap:wrap;margin:0 0 var(--sp-3)}
+.cnote{flex:1 1 380px;display:flex;align-items:center;gap:var(--sp-3);min-height:52px;padding:var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4);background:var(--panel);border:1px solid var(--line);border-radius:12px;font-size:14px;position:relative;min-width:0;margin:0}
+.cnote.is-warn{border-left:4px solid var(--orange)}
+.cnote-i{display:flex;color:var(--ink-3);flex:none}.cnote.is-warn .cnote-i{color:var(--orange-ink)}
+.cnote-t{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cnote .btn{min-height:40px;font-size:14px;flex:none}
+.cnote-d{position:relative;flex:none}.cnote-d>summary{list-style:none;cursor:pointer;min-height:40px;display:flex;align-items:center;font-size:14px;padding:0 var(--sp-2)}.cnote-d>summary::-webkit-details-marker{display:none}
+.cnote-m{position:absolute;right:0;top:44px;z-index:700;width:min(380px,85vw);background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:var(--sp-3) var(--sp-4);font-size:14px}
+.cnote-m ul{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px}.cnote-m .linkbtn{min-height:32px;font-size:14px}
+.wrap>.role-intro{margin-bottom:var(--sp-3)}
+@media (max-width:700px){.cnote{flex-wrap:wrap}.cnote-t{white-space:normal;flex-basis:calc(100% - 40px)}}

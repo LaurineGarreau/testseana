@@ -4109,6 +4109,23 @@ document.addEventListener('submit',e=>{if(!e.target.matches('[data-apask]'))retu
   if(typeof LAB==='function'&&LAB('chat')&&chatBoatIn(q)){chatOpen(chatBoatIn(q).id);chatAsk(q);return;}
   const g=document.getElementById('gq');if(g){g.value=q;GS.q=q;GS.sel=0;GS.global=true;GS.open=true;renderResults();g.focus();}});
 
+/* ======================= Capteurs : encadrés compacts sur une ligne, la carte prend la hauteur restante ======================= */
+function pontonBanner(){const L=pontonGroups();if(!L.length)return'';
+  return L.map(g=>`<div class="cnote is-warn"><span class="cnote-i">${ic('alert',18)}</span><b class="cnote-t" title="${esc(pgTxt(g))}">${esc(pgTxt(g))}</b>
+    <details class="cnote-d"><summary class="linkbtn">Voir les ${g.ids.length}</summary><div class="cnote-m"><b>${esc(g.port)}</b><ul>${g.ids.map(id=>`<li><a href="#capteurs" data-capboat="${id}">${esc(boat(id).name)}</a> · ${esc(berth(id).short)} · ${esc(DEV.find(z=>z.k===g.k).main(V[id]))}</li>`).join('')}</ul></div></details>
+    <button class="btn btn-out" data-capi="${esc(g.port)}">${ic('phone',16)} Capitainerie</button></div>`).join('');}
+function autoStrip(){if(typeof LAB!=='function'||!LAB('auto')||S.offer<3)return'';const L=PRED.filter(p=>p.conf>=2);if(!L.length)return'';
+  const lab=p=>{const A=S.AUTO[p.i];return !A?'à organiser':A.st>4?'au planning':A.st===4?'en attente du client':'en préparation';},todo=L.filter(p=>!S.AUTO[p.i]).length;
+  return `<div class="cnote aust"><span class="cnote-i">${ic('sparkle',18)}</span><b class="cnote-t">Maintenance automatique : ${L.length} panne${L.length>1?'s':''} prévue${L.length>1?'s':''}${todo?`, ${todo} à organiser`:''}</b>
+    <details class="cnote-d"><summary class="linkbtn">Organiser</summary><div class="cnote-m"><ul>${L.map(p=>`<li><button class="linkbtn" data-autogo="${p.i}">${esc(boat(p.id).name)} · ${esc(p.t.toLowerCase())}</button> <span class="muted">${lab(p)}</span></li>`).join('')}</ul></div></details></div>`;}
+/* les deux bandeaux côte à côte, puis la carte jusqu'en bas de l'écran */
+function capFit(){if(route()!=='capteurs'||S.capBoat)return;const W=document.querySelector('#view .wrap');if(!W)return;
+  const N=[...W.querySelectorAll(':scope > .cnote')];if(N.length&&!W.querySelector(':scope > .cnotes')){const box=document.createElement('div');box.className='cnotes';N[0].before(box);N.forEach(n=>box.appendChild(n));}
+  const m=document.querySelector('.pm3');if(m&&!m.classList.contains('is-open')){const h=Math.max(380,innerHeight-m.getBoundingClientRect().top-(document.getElementById('main')||{scrollTop:0}).scrollTop*0-24);m.style.height=h+'px';m.style.minHeight='0';if(typeof PM!=='undefined'&&PM)try{PM.invalidateSize()}catch(_){}}}
+{const rcf=render;render=function(){rcf.apply(this,arguments);capFit();};}
+addEventListener('resize',()=>capFit());
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest||t.closest('.cnote-d'))return;document.querySelectorAll('.cnote-d[open]').forEach(d=>d.open=false);},true);
+
 document.body.dataset.layout=S.layout;renderTop();render();fbBtn();tourBoot();
 
 
