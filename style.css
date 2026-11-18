@@ -2255,3 +2255,4 @@ body[data-capview="suivi"] .cfseg,body[data-capview="suivi"] .cmpsel{display:non
 @media (min-width:1200px){#topbar{flex-wrap:nowrap}#topbar .tb-l{flex:1 1 auto;min-width:0;overflow:hidden}#topbar .tb-l .muted{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 #topbar .seg button{white-space:nowrap}
 .aust-t{min-width:0;flex:1}.aust-t>span{display:block;line-height:1.7}
+.fh3-lab{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.fh3-lab .btn{min-height:44px}

@@ -1178,7 +1178,7 @@ function fiche(b){
   const edit=t=>`<button class="btn btn-ghost btn-sm btn-icon" data-bedit title="Modifier ${t}" aria-label="Modifier ${t}">${ic('edit',16)}</button>`;
   const card=(title,act,body,cls='')=>`<section class="fcard ${cls}"><div class="fcard-hd"><b>${title}</b>${act||''}</div>${body}</section>`;
   const fold=(k,title,body)=>`<section class="fcard fold-c"><button class="fcard-hd fold-h" data-fx="${k}" aria-expanded="${!!S.fx[k]}"><b>${title}</b><span class="xch ${S.fx[k]?'open':''}">${ic('chev',18)}</span></button>${S.fx[k]?body:''}</section>`;
-  const head=`<div class="fhead3"><div class="fh3-t">${bMark(b)}<h2>${esc(b.name)} <span class="bnum">${bNum(b)}</span></h2><button class="btn btn-ghost btn-icon" data-blist title="Fermer la fiche" aria-label="Fermer la fiche" style="margin-left:auto">${ic('x',18)}</button></div>${idStrip(b)}
+  const head=`<div class="fhead3"><div class="fh3-t">${bMark(b)}<h2>${esc(b.name)} <span class="bnum">${bNum(b)}</span></h2><button class="btn btn-ghost btn-icon" data-blist title="Fermer la fiche" aria-label="Fermer la fiche" style="margin-left:auto">${ic('x',18)}</button></div>${idStrip(b)}${V[b.id]&&(LAB('carnet')||LAB('chat'))?`<div class="fh3-lab">${labBtns(b.id)}</div>`:''}
     <div class="ftabs3" role="tablist"><button role="tab" class="ft3 ${tab==='info'?'on':''}" data-btab="info" aria-selected="${tab==='info'}">Information${unread?`<span class="ft3-n">${unread}</span>`:''}</button><button role="tab" class="ft3 ${tab==='acts'?'on':''}" data-btab="acts" aria-selected="${tab==='acts'}">Activités</button><button role="tab" class="ft3 ${tab==='insight'?'on':''}" data-btab="insight" aria-selected="${tab==='insight'}" ${insOK?'':'disabled title="Pas de boîtier actif : pas de données à afficher"'}>Insight</button></div></div>`;
   if(tab==='acts'){const acts=(v?journal(b).map(e=>[e[0],e[1]]):[]).concat(hist.map(h=>[h[0],h[1]]));
     return head+`<div class="fcols"><div class="fcol" style="grid-column:1/-1">${card('Activités','',acts.length?acts.map(x=>`<div class="act"><span class="b" style="background:var(--blue)"></span><span style="flex:1">${esc(x[1])}</span><span class="muted">${esc(x[0])}</span></div>`).join(''):'<div class="fempty">Aucune activité enregistrée.</div>')}</div></div>`;}
@@ -3763,7 +3763,7 @@ const LABS=[['chat','Parler au bateau','On écrit ou on dit « Princess 2, ça v
   ['auto','Maintenance automatique','L’IA prévoit la panne, réserve la pièce et propose un créneau au client.']];
 const lsGet=(k,d)=>{try{const x=localStorage.getItem(k);return x==null?d:JSON.parse(x)}catch(_){return d}},lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
 S.labs=Object.assign({chat:true,carnet:true,auto:true},lsGet('sp-labs',{}));S.labsOpen=false;
-S.chatMode=lsGet('sp-chatmode','ecrire');S.carMode='vendeur';S.autoMode=lsGet('sp-automode','auto');
+S.chatMode=lsGet('sp-chatmode','ecrire');S.carMode='vendeur';S.autoMode=lsGet('sp-automode2','valider');
 S.chats={};S.chatId=null;S.AUTO={};
 const LAB=k=>!!S.labs[k];
 
@@ -3910,7 +3910,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let 
   if(a=t.closest('[data-autogo]')){e.preventDefault();autoOpen(+a.dataset.autogo);return;}
   if(LAB('auto')&&S.offer>=3&&(a=t.closest('[data-pplan]'))&&!t.closest('#autom')){e.preventDefault();e.stopImmediatePropagation();autoOpen(+a.dataset.pplan);return;}
   if(t.closest('[data-autox]')){autoClose();render();return;}
-  if(a=t.closest('[data-automode]')){S.autoMode=a.dataset.automode;lsSet('sp-automode',S.autoMode);const A=S.AUTO[S.autoI];if(A&&S.autoMode==='auto'&&A.st<4)A.st=4;autoOpen(S.autoI);return;}
+  if(a=t.closest('[data-automode]')){S.autoMode=a.dataset.automode;lsSet('sp-automode2',S.autoMode);const A=S.AUTO[S.autoI];if(A&&S.autoMode==='auto'&&A.st<4)A.st=4;autoOpen(S.autoI);return;}
   if(a=t.closest('[data-autonext]')){const i=+a.dataset.autonext,A=autoGet(i);A.st=Math.min(4,A.st+1);autoOpen(i);toast(A.st===4?'Créneau envoyé dans l’app du client':'Pièce réservée');return;}
   if(a=t.closest('[data-autook]')){const i=+a.dataset.autook,A=autoGet(i),P=PRED[i],b=boat(P.id);A.st=5;S.pplanned[i]=true;
     PLAN.push({d:A.slot.short,b:P.id,t:P.plan,o:'IA · créneau accepté par le client',st:'ok'});autoOpen(i);
