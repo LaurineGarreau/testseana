@@ -4496,6 +4496,10 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target;if(!t)r
     hideTip();S.cz.keep=true;render();const b=document.querySelector(`[data-czk="${k}"]`);if(b)b.focus({preventScroll:true});}
 },true);
 
+/* ======================= PROD : même taille à l'écran que l'app actuelle, même si l'écran ou le navigateur est mis à l'échelle (125 %…) ======================= */
+function prodScale(){const r=window.devicePixelRatio||1,z=r>1.05?Math.round(100/r)/100:1;document.body.style.zoom=z===1?'':String(z);document.documentElement.style.setProperty('--iz',String(1/z));}
+prodScale();addEventListener('resize',prodScale);
+
 document.body.dataset.layout=S.layout;renderTop();render();fbBtn();tourBoot();
 
 
