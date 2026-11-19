@@ -14,13 +14,13 @@ La page d'accueil affiche une double vue : l'app Pro à gauche, l'arborescence S
 - **Prod** ([`prod/`](prod/)) : l’application telle qu’elle est proposée aux clients aujourd’hui (arborescence « Avant ») : menus d’origine, un seul tableau de bord, sans les ajouts exploratoires. C’est la base sur laquelle on ajoutera ce qui doit partir en production.
 - Le bouton « Exploratoire / Prod » de la barre Prototype (engrenage à côté du logo) passe de l’une à l’autre en restant sur le même écran.
 
-| v52 | 19/11/2026 | Espace Prod = l’application proposée aux clients aujourd’hui : menus d’origine, un seul tableau de bord, sans les ajouts exploratoires |
 ## Versions
 
 Chaque version importante est conservée dans `versions/vN/` et listée dans `versions.json`. Les petits ajustements (icône, alignement) sont intégrés à la version suivante sans en créer une nouvelle. Le bouton « Versions » en haut de la page permet de les rouvrir.
 
 | Version | Date | Contenu |
 |---|---|---|
+| v52 | 19/11/2026 | Espace Prod = l’application proposée aux clients aujourd’hui : menus d’origine, un seul tableau de bord, sans les ajouts exploratoires |
 | v51 | 19/11/2026 | Phases Exploratoire / Prod : tout le travail actuel en exploratoire, espace Prod (copie de l’app) et bouton pour passer de l’un à l’autre ; barre Prototype derrière un bouton discret |
 | v50 | 18/11/2026 | Essais : capteurs virtuels (option logicielle) et empreinte du propriétaire ; encadrés compacts dans Capteurs |
 | v49 | 18/11/2026 | Tableau de bord « Aperçu » en une page : question au parc, raccourcis, 4 chiffres avec visuel, à traiter, tendance et journal |
