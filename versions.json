@@ -1,5 +1,10 @@
 [
   {
+    "v": "v54",
+    "date": "2026-11-19",
+    "t": "Prod · parcours Capteurs étape 1 : À traiter au tableau de bord, capteurs par famille, courbe avec seuil et zoom, croiser deux capteurs"
+  },
+  {
     "v": "v53",
     "date": "2026-11-19",
     "t": "Prod : page Bateaux à l’identique de l’app actuelle : liste (recherche, statut, notifications), fiche (Localisation sur carte, Équipement, Capteurs, Gestion locative, Notifications, Historique, Documents, barre propriétaire, Préparer la mise en service), vue Capteurs avec « Afficher les capteurs » et courbes de la semaine dernière"

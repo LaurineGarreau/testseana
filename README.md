@@ -20,6 +20,7 @@ Chaque version importante est conservée dans `versions/vN/` et listée dans `ve
 
 | Version | Date | Contenu |
 |---|---|---|
+| v54 | 19/11/2026 | Prod · parcours Capteurs étape 1 : À traiter au tableau de bord, capteurs par famille, courbe avec seuil et zoom, croiser deux capteurs |
 | v53 | 19/11/2026 | Prod : page Bateaux à l’identique de l’app actuelle (liste, fiche, vue Capteurs avec « Afficher les capteurs ») |
 | v52 | 19/11/2026 | Espace Prod = l’application proposée aux clients aujourd’hui : menus d’origine, un seul tableau de bord, sans les ajouts exploratoires |
 | v51 | 19/11/2026 | Phases Exploratoire / Prod : tout le travail actuel en exploratoire, espace Prod (copie de l’app) et bouton pour passer de l’un à l’autre ; barre Prototype derrière un bouton discret |
