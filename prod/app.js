@@ -4410,7 +4410,7 @@ S.cz={f:'all',fam:null,keys:[],scroll:false,all:false};
 
 /* ---------- Tableau de bord : à l'identique de l'app actuelle, avec « À traiter » en haut ---------- */
 const pdHead=(t,sub,tot)=>`<div class="pd-ch"><div><h3>${t}</h3>${sub?`<span>${sub}</span>`:''}</div>${tot?`<div class="pd-tot"><span>Total</span><b>${tot}</b></div>`:''}</div>`;
-const pdBars=(items,max,h,lab)=>`<div class="pd-plot" style="height:${h}px" role="img" aria-label="${esc(lab)} : ${items.map(i=>i.l+' '+i.v).join(', ')}">${items.map(i=>`<div class="pd-col"><i style="height:${i.v?Math.max(4,i.v/max*100):0}%;background:${i.c}${i.thin?';max-width:'+i.thin:''}"></i></div>`).join('')}</div><div class="pd-xl" aria-hidden="true">${items.map(i=>`<span>${i.l}</span>`).join('')}</div>`;
+const pdBars=(items,max,h,lab)=>`<div class="pd-plot" style="height:${h}px" role="img" aria-label="${esc(lab)} : ${items.map(i=>i.l+' '+i.v).join(', ')}">${items.map(i=>`<div class="pd-col" tabindex="0" data-pdtip="${esc(i.tip||i.l)}" data-pdv="${esc(String(i.v))}" data-pdc="${i.c}" aria-label="${esc(i.tip||i.l)} : ${i.v}"><i style="height:${i.v?Math.max(4,i.v/max*100):0}%;background:${i.c}${i.thin?';max-width:'+i.thin:''}"></i></div>`).join('')}</div><div class="pd-xl" aria-hidden="true">${items.map(i=>`<span>${i.l}</span>`).join('')}</div>`;
 function pdTraiter(){const A=czAlerts(),n={all:A.length,al:A.filter(a=>a.st==='al').length,wa:A.filter(a=>a.st==='wa').length},L=S.cz.f==='all'?A:A.filter(a=>a.st===S.cz.f);
   const fl=[['all','Tous'],['al','Alerte'],['wa','À surveiller']];
   return `<section class="pd-c pd-tt" aria-labelledby="pdtt"><div class="pd-ch"><div class="pd-ih">${A.length?`<span class="pd-cnt">${A.length}</span>`:''}<div><h3 id="pdtt">À traiter</h3><span>Capteurs hors seuil, à l’heure actuelle</span></div></div>
@@ -4421,7 +4421,7 @@ vDashboard=function(){
   const LB='#93c5fd',DK='#1e293b',MD='#3b82f6';
   const ventes=`<section class="pd-c">${pdHead('Mes ventes','A l’heure actuelle',10)}<div class="pd-cb">${pdBars([{l:'Livraison',v:0,c:LB},{l:'Transféré',v:1,c:LB},{l:'Reprises',v:4,c:DK}],4,245,'Mes ventes')}<p class="pd-ft">4 bateaux vendus en 2026</p></div></section>`;
   const M=[['janv.',1,0],['févr.',1,0],['mars',1,0],['avr.',3,0],['mai',1,1],['juin',5,0],['juil.',1,0],['août',1,0],['sept.',1,0],['oct.',1,0],['nov.',1,1],['déc.',0,0]];
-  const stocks=`<section class="pd-c">${pdHead('Etat des stocks','2026','81%')}<div class="pd-cb">${pdBars(M.map(([l,v,d])=>({l,v,c:d?MD:LB})),5,230,'État des stocks par mois')}
+  const stocks=`<section class="pd-c">${pdHead('Etat des stocks','2026','81%')}<div class="pd-cb">${pdBars(M.map(([l,v,d])=>({l,v,c:d?MD:LB,tip:l+' · '+(d?'Bateaux déclarés':'Bateaux non déclarés')})),5,230,'État des stocks par mois')}
     <div class="pd-leg"><span><i style="background:${LB}"></i>Bateaux non déclarés</span><span><i style="background:${MD}"></i>Bateaux déclarés</span></div><p class="pd-ft">Ces chiffres présentent les statistiques des déclarations effectuées</p></div></section>`;
   const IN=[['Contrôle à 1 an','Test Boat','27/08/2026'],['Contrôle après 1ère saison','Mate (Simulation 22)','01/10/2026'],['Contrôle après 1ère saison','Princess 1','06/10/2026'],['Contrôle après 1ère saison','Mate (Simulation 49)','08/10/2026']];
   const insp=`<section class="pd-c"><div class="pd-ch"><div class="pd-ih"><span class="pd-cnt">${IN.length}</span><h3>Inspections à effectuer</h3></div></div><ul class="pd-in">${IN.map(([t,b,d])=>`<li><div><b>${t}</b> <span class="pd-todo">À faire</span><span>${esc(b)}</span><span>À faire avant le ${d}</span></div><button class="btn btn-ghost btn-icon" data-pdtoast="Ouvrir l’inspection (démo)" title="Faire l’inspection" aria-label="Faire l’inspection : ${esc(b)}">${ic('clip',24)}</button></li>`).join('')}</ul></section>`;
@@ -4682,6 +4682,14 @@ paView=function(b){return ptPanel(b);};
       <div class="pd-c3">${conn?conn.outerHTML:''}</div>
       <div class="pd-c4">${kpi('Taux d’activation','83 %','Bateaux livrés avec le boîtier activé')}${kpi('Taux de renouvellement','100 %','Abonnements renouvelés à leur échéance')}${kpi('Disponibles au retrofit','4 bateaux','Bateaux qui peuvent recevoir un boîtier')}${kpi('Clients rattachés',String(nCli),'Propriétaires rattachés à vos bateaux')}</div>
     </div></div>`;};}
+
+/* bulle au survol des graphiques du tableau de bord (comme l'app actuelle), aussi au clavier */
+let pdTipOn=false;
+function pdTip(el,cx,cy){const t=TIP();t.replaceChildren();const h=document.createElement('span');h.textContent=el.dataset.pdtip;const r=document.createElement('div');r.className='trow';const k=document.createElement('i');k.style.background=el.dataset.pdc;const v=document.createElement('b');v.textContent=el.dataset.pdv;r.append(k,v);t.append(h,r);t.hidden=false;pdTipOn=true;
+  const w=t.offsetWidth,hh=t.offsetHeight;let left=cx+16,top=cy-hh-12;if(left+w>innerWidth-8)left=cx-w-16;if(top<8)top=cy+16;t.style.left=Math.max(8,left)+'px';t.style.top=top+'px';}
+document.addEventListener('pointermove',e=>{const el=e.target.closest&&e.target.closest('[data-pdtip]');if(el)pdTip(el,e.clientX,e.clientY);else if(pdTipOn){pdTipOn=false;hideTip();}});
+document.addEventListener('focusin',e=>{const el=e.target.closest&&e.target.closest('[data-pdtip]');if(el){const r=el.getBoundingClientRect();pdTip(el,r.left+r.width/2,r.top);}});
+document.addEventListener('focusout',e=>{if(pdTipOn&&e.target.closest&&e.target.closest('[data-pdtip]')){pdTipOn=false;hideTip();}});
 
 document.body.dataset.layout=S.layout;renderTop();render();fbBtn();tourBoot();
 

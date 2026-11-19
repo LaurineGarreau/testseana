@@ -2849,3 +2849,5 @@ body.is-prod .pd-fit{height:var(--ph,calc(100vh * var(--iz,1) - 80px));min-heigh
 .pd-fit .pd-row{flex-wrap:nowrap}.pd-fit .pd-row b{min-width:0;white-space:nowrap}.pd-fit .pd-cv{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pd-fit .pd-since{white-space:nowrap}
 @media (max-width:1700px) and (min-width:1201px){.pd-a{grid-column:1/4!important}.pd-grid>.pd-c4{grid-column:4/5!important;grid-template-columns:1fr!important;grid-template-rows:repeat(4,1fr)!important;gap:8px}
   .pd-k{padding:2px 4px 2px 12px}.pd-k>b{font-size:22px}.pd-kh{font-size:14px}}
+.pd-col{cursor:default;border-radius:6px 6px 0 0}.pd-col:hover i,.pd-col:focus-visible i{filter:brightness(.88)}.pd-col:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+body.is-prod #tip{font-size:15px}body.is-prod #tip>span{font-size:14px}body.is-prod #tip .trow b{font-size:17px}body.is-prod #tip .trow i{width:14px;height:14px;border-radius:3px}
