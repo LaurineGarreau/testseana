@@ -2426,3 +2426,8 @@ body.is-db #main{overflow:hidden}
 .gc-p{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--ink-2);min-width:0}.gc-p svg{flex:none;color:var(--ink-3)}.gc-p span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gc-a{align-self:flex-start;display:inline-flex;gap:6px;align-items:center;max-width:100%;padding:3px 10px;border-radius:999px;background:var(--violet-soft,#efedff);color:var(--violet-ink,#5b3fc4);font-size:13px;font-weight:500}.gc-a svg{flex:none}.gc-a span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gc-d{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:2px}.gc-d .bdot{cursor:pointer}
+/* Grille : grosses pastilles, rien de coupé */
+.gc-d{gap:var(--sp-2)}
+.gc-a{align-items:flex-start;border-radius:12px;padding:4px 10px;line-height:1.35}.gc-a svg{margin-top:2px}.gc-a span{white-space:normal;overflow:visible}
+.cfbar{flex-wrap:wrap}.cfbar .cfseg{overflow:visible;flex-wrap:wrap;max-width:100%}
+.cfbar .srtsel{margin-left:auto}

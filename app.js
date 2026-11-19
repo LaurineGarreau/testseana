@@ -4186,7 +4186,7 @@ function card3(id,name){const v=V[id],[pl,pi]=placeTxt(id),a=actTxt(id),bad=v?de
   return `<article class="gc" data-capboat="${id}"><div class="gc-h"><span class="gc-b">${ic('boat',18)}</span><a class="gc-n" href="#capteurs" data-capboat="${id}">${esc(name)}</a>${cMore(id)}</div>
     <div class="gc-p">${ic(pi,14)}<span>${esc(pl)}</span></div>
     ${a?`<span class="gc-a">${ic('sparkle',14)}<span>${esc(a)}</span></span>`:''}
-    ${bad.length?`<div class="gc-d">${bad.slice(0,6).map(d=>`<span class="bdot" data-gosen="${id}|${d.k}" role="button" tabindex="0" aria-label="${esc(d.n)} : ${esc(d.main(v))}, ${STL[d.s[0]]}" data-tip="${esc(d.main(v))} · ${esc(d.s[1])}|${esc(name)} · ${esc(d.n)}">${sDot(d.k,v,d.s[0],30)}</span>`).join('')}${bad.length>6?`<span class="muted">+${bad.length-6}</span>`:''}</div>`:''}</article>`;}
+    ${bad.length?`<div class="gc-d">${bad.slice(0,6).map(d=>`<span class="bdot" data-gosen="${id}|${d.k}" role="button" tabindex="0" aria-label="${esc(d.n)} : ${esc(d.main(v))}, ${STL[d.s[0]]}" data-tip="${esc(d.main(v))} · ${esc(d.s[1])}|${esc(name)} · ${esc(d.n)}">${sDot(d.k,v,d.s[0],44)}</span>`).join('')}${bad.length>6?`<span class="muted">+${bad.length-6}</span>`:''}</div>`:''}</article>`;}
 function gridV2(rows,RL){const rl=RL.filter(x=>S.cf==='all'||x.w===S.cf),all=rows.map(r=>[r.b.id,r.b.name]).concat(S.cf==='sea'||S.cf==='pred'?[]:rl.map(x=>[x.R.id,x.R.name])),shown=all.slice(0,S.clim+5);
   return `<div class="gcg">${shown.map(([id,n])=>card3(id,n)).join('')}</div>${all.length>shown.length?`<button class="btn btn-ghost more" data-cmore>Afficher 15 bateaux de plus · ${all.length-shown.length} restants</button>`:''}`;}
 
