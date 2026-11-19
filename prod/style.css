@@ -2613,3 +2613,16 @@ body.is-prod #explorer svg.xp .vlt{font-size:15px}
 .cz-off svg.xp .ln{stroke:var(--ink-3)}.cz-off svg.xp .ar{fill:var(--ink-3)}.cz-off svg.xp .dt{fill:var(--ink-3)}
 @media (max-width:1200px){.pd-g3{grid-template-columns:1fr 1fr}.pd-g3>:last-child{grid-column:1/-1}}
 @media (max-width:900px){.pd-g3,.pd-g2,.pd-g2b,.cz-two{grid-template-columns:1fr}.pd-g3>:last-child{grid-column:auto}.pd-row{flex-wrap:wrap}.pd-row b{min-width:0}}
+
+/* tableau de bord compact : tout tient à l'écran comme dans l'app actuelle */
+.pd-top{gap:12px;padding:14px 20px 14px}.pd-title{font-size:26px;padding:6px 12px}.pd-filt{min-height:46px;font-size:17px}
+.pd-sec{padding:14px 20px 18px}.pd-sh{margin-bottom:14px}.pd-sh h2{font-size:24px}
+.pd-tt .pd-sh{margin-bottom:10px}.pd-tt .pd-sh h2{font-size:22px}
+.pd-row{min-height:48px;padding:4px 12px;font-size:16px}.pd-row .cz-bd{min-height:28px;font-size:14px}.pd-al{gap:6px}
+.pd-more{margin-top:4px;font-size:16px}
+.pd-ch{padding:14px 18px}.pd-ch h3{font-size:18px}.pd-ch span{font-size:16px;margin-top:4px}
+.pd-tot{margin:-14px -18px -14px 0;padding:14px 18px}.pd-tot b{font-size:26px}
+.pd-cb{padding:16px 18px}.pd-ft{font-size:16px;padding-top:12px}.pd-leg{margin-top:12px}
+.pd-in{max-height:330px}.pd-in li{padding:8px 6px 8px 12px}.pd-in li>div{font-size:16px}.pd-in span:not(.pd-todo){margin-top:2px}
+.pd-rate>b{font-size:30px;padding-bottom:14px}
+.pd-sa{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.pd-more{margin:0}.pd-in{max-height:300px}

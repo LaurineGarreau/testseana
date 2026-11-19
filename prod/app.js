@@ -4406,7 +4406,7 @@ const czAt=t=>{const d=dOf(t);return `${d.getUTCDate()} ${MO[d.getUTCMonth()]} �
 /* tous les capteurs hors seuil du parc */
 function czAlerts(){const out=[];S.boats.filter(b=>/^b\d+$/.test(b.id)&&V[b.id]).forEach(b=>CZ_FAM.forEach(([,ks])=>ks.filter(k=>czHas(b.id,k)).forEach(k=>{const v=czLast(b.id,k),st=czState(b.id,k,v);if(st==='al'||st==='wa')out.push({b,k,v,st,t0:czSince(b.id,k)});})));
   return out.sort((p,q)=>CZ_R[p.st]-CZ_R[q.st]||p.t0-q.t0);}
-S.cz={f:'all',fam:null,keys:[],scroll:false};
+S.cz={f:'all',fam:null,keys:[],scroll:false,all:false};
 
 /* ---------- Tableau de bord : à l'identique de l'app actuelle, avec « À traiter » en haut ---------- */
 const pdHead=(t,sub,tot)=>`<div class="pd-ch"><div><h3>${t}</h3>${sub?`<span>${sub}</span>`:''}</div>${tot?`<div class="pd-tot"><span>Total</span><b>${tot}</b></div>`:''}</div>`;
@@ -4414,20 +4414,20 @@ const pdBars=(items,max,h,lab)=>`<div class="pd-plot" style="height:${h}px" role
 function pdTraiter(){const A=czAlerts(),n={all:A.length,al:A.filter(a=>a.st==='al').length,wa:A.filter(a=>a.st==='wa').length},L=S.cz.f==='all'?A:A.filter(a=>a.st===S.cz.f);
   const fl=[['all','Tous'],['al','Alerte'],['wa','À surveiller']];
   return `<section class="pd-sec pd-tt" aria-labelledby="pdtt"><div class="pd-sh"><h2 id="pdtt">${ic('alert',26)} À traiter</h2>
-    ${A.length?`<div class="seg pd-f" role="group" aria-label="Filtrer par état">${fl.map(([k,l])=>`<button data-czf="${k}" aria-pressed="${S.cz.f===k}">${l} <span class="pd-n">${n[k]}</span></button>`).join('')}</div>`:''}</div>
+    <div class="pd-sa">${L.length>3?`<button class="pb-link pd-more" data-czall aria-expanded="${S.cz.all}">${S.cz.all?'Voir moins':(L.length-3===1?'Voir 1 autre':'Voir les '+(L.length-3)+' autres')}</button>`:''}${A.length?`<div class="seg pd-f" role="group" aria-label="Filtrer par état">${fl.map(([k,l])=>`<button data-czf="${k}" aria-pressed="${S.cz.f===k}">${l} <span class="pd-n">${n[k]}</span></button>`).join('')}</div>`:''}</div></div>
     ${!A.length?`<p class="pd-none">${ic('check',20)} Aucun capteur à regarder</p>`:!L.length?`<p class="pd-none">Aucun capteur dans cet état</p>`:
-    `<ul class="pd-al">${L.map(a=>`<li><button class="pd-row" data-czgo="${a.b.id}|${a.k}">${czBadge(a.st)}<b>${esc(a.b.name)}</b><span class="pd-cv">${esc(XS[a.k].l)} : ${czVal(a.k,a.v)}</span><span class="pd-since">depuis ${czWhen(a.t0)}</span>${ic('chev',20)}</button></li>`).join('')}</ul>`}</section>`;}
+    `<ul class="pd-al">${(S.cz.all?L:L.slice(0,3)).map(a=>`<li><button class="pd-row" data-czgo="${a.b.id}|${a.k}">${czBadge(a.st)}<b>${esc(a.b.name)}</b><span class="pd-cv">${esc(XS[a.k].l)} : ${czVal(a.k,a.v)}</span><span class="pd-since">depuis ${czWhen(a.t0)}</span>${ic('chev',20)}</button></li>`).join('')}</ul>`}</section>`;}
 vDashboard=function(){
   const LB='#93c5fd',DK='#1e293b',MD='#3b82f6';
-  const ventes=`<section class="pd-c">${pdHead('Mes ventes','A l’heure actuelle',10)}<div class="pd-cb">${pdBars([{l:'Livraison',v:0,c:LB},{l:'Transféré',v:1,c:LB},{l:'Reprises',v:4,c:DK}],4,250,'Mes ventes')}<p class="pd-ft">4 bateaux vendus en 2026</p></div></section>`;
+  const ventes=`<section class="pd-c">${pdHead('Mes ventes','A l’heure actuelle',10)}<div class="pd-cb">${pdBars([{l:'Livraison',v:0,c:LB},{l:'Transféré',v:1,c:LB},{l:'Reprises',v:4,c:DK}],4,160,'Mes ventes')}<p class="pd-ft">4 bateaux vendus en 2026</p></div></section>`;
   const M=[['janv.',1,0],['févr.',1,0],['mars',1,0],['avr.',3,0],['mai',1,1],['juin',5,0],['juil.',1,0],['août',1,0],['sept.',1,0],['oct.',1,0],['nov.',1,1],['déc.',0,0]];
-  const stocks=`<section class="pd-c">${pdHead('Etat des stocks','2026','81%')}<div class="pd-cb">${pdBars(M.map(([l,v,d])=>({l,v,c:d?MD:LB})),5,230,'État des stocks par mois')}
+  const stocks=`<section class="pd-c">${pdHead('Etat des stocks','2026','81%')}<div class="pd-cb">${pdBars(M.map(([l,v,d])=>({l,v,c:d?MD:LB})),5,150,'État des stocks par mois')}
     <div class="pd-leg"><span><i style="background:${LB}"></i>Bateaux non déclarés</span><span><i style="background:${MD}"></i>Bateaux déclarés</span></div><p class="pd-ft">Ces chiffres présentent les statistiques des déclarations effectuées</p></div></section>`;
   const IN=[['Contrôle à 1 an','Test Boat','27/08/2026'],['Contrôle après 1ère saison','Mate (Simulation 22)','01/10/2026'],['Contrôle après 1ère saison','Princess 1','06/10/2026'],['Contrôle après 1ère saison','Mate (Simulation 49)','08/10/2026']];
   const insp=`<section class="pd-c"><div class="pd-ch"><div class="pd-ih"><span class="pd-cnt">${IN.length}</span><h3>Inspections à effectuer</h3></div></div><ul class="pd-in">${IN.map(([t,b,d])=>`<li><div><b>${t}</b> <span class="pd-todo">À faire</span><span>${esc(b)}</span><span>À faire avant le ${d}</span></div><button class="btn btn-ghost btn-icon" data-pdtoast="Ouvrir l’inspection (démo)" title="Faire l’inspection" aria-label="Faire l’inspection : ${esc(b)}">${ic('clip',24)}</button></li>`).join('')}</ul></section>`;
   const info=t=>`<button class="btn btn-ghost btn-icon pd-i" data-pdtoast="${t}" aria-label="En savoir plus">${ic('info',22)}</button>`;
   const retro=`<section class="pd-c"><div class="pd-ch"><div><h3>Bateaux disponibles au retrofit</h3><span>A l’heure actuelle</span></div>${info('Bateaux qui peuvent recevoir un boîtier')}</div><div class="pd-cb pd-dn">
-    <svg viewBox="0 0 200 200" width="230" height="230" role="img" aria-label="4 bateaux disponibles au retrofit"><circle cx="100" cy="100" r="78" fill="none" stroke="${LB}" stroke-width="44"/><text x="100" y="104" text-anchor="middle" class="pd-dnv">4</text><text x="100" y="130" text-anchor="middle" class="pd-dnl">Disponible</text></svg>
+    <svg viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="4 bateaux disponibles au retrofit"><circle cx="100" cy="100" r="78" fill="none" stroke="${LB}" stroke-width="44"/><text x="100" y="104" text-anchor="middle" class="pd-dnv">4</text><text x="100" y="130" text-anchor="middle" class="pd-dnl">Disponible</text></svg>
     <div class="pd-leg pd-legv"><span><i style="background:${LB}"></i>Vendu</span><span><i style="background:${MD}"></i>Stock</span><span><i style="background:#1d4ed8"></i>Reprise</span></div></div></section>`;
   const conn=`<section class="pd-c">${pdHead('Ma connectivité','A l’heure actuelle',6)}<div class="pd-cb">${pdBars([{l:'Connectés',v:5,c:LB},{l:'Non activés',v:1,c:'var(--red)'},{l:'Expirés',v:0,c:LB}],8,150,'Ma connectivité')}<p class="pd-ft pd-ftb">16 % abonnements inactifs</p></div></section>`;
   const rate=(t,v,i)=>`<section class="pd-c pd-rate"><div class="pd-ch"><h3>${t}</h3>${info(i)}</div><b>${v}</b></section>`;
@@ -4486,7 +4486,7 @@ window.addEventListener('click',e=>{const t=e.target.closest&&e.target;if(!t)ret
 },true);
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target;if(!t)return;let x;
   if(x=t.closest('[data-pdtoast]')){toast(x.dataset.pdtoast);return;}
-  if(x=t.closest('[data-czf]')){S.cz.f=x.dataset.czf;render();return;}
+  if(x=t.closest('[data-czf]')){S.cz.f=x.dataset.czf;render();return;}if(t.closest('[data-czall]')){S.cz.all=!S.cz.all;render();return;}
   if(x=t.closest('[data-czgo]')){const [id,k]=x.dataset.czgo.split('|');S.pb.sel=id;S.pb.view='cap';S.pb.drawer=false;S.cz.fam=czFamOf(k);S.cz.keys=[k];S.cz.scroll=true;S.ex.z=null;S.ex.per='7j';S.ex.mode='cartes';
     if(route()==='bateaux')render();else location.hash='#bateaux';return;}
   if(x=t.closest('[data-czk]')){e.stopPropagation();const k=x.dataset.czk,f=x.dataset.czfam;S.ex.z=null;
