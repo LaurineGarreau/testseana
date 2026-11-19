@@ -4588,6 +4588,27 @@ window.addEventListener('click',e=>{const t=e.target.closest&&e.target;if(!t)ret
 /* courbes : dessinées à la largeur réelle (pas d'agrandissement des textes) */
 exMeasure=function(cards){const el=document.getElementById('explorer');let w=el&&el.clientWidth?el.clientWidth:(innerWidth<760?innerWidth-60:900);if(cards&&w>=760&&S.ex.show.length>1)w=(w-14)/2;w-=36;XW=Math.max(300,Math.min(1600,Math.round(w)));XL=XW<480?40:50;};
 
+/* ======================= PROD : page Bateaux comme la page allégée (liste en tableau, aperçu à droite) ======================= */
+const ptNum=b=>b.order?'#'+String(b.order).replace(/\D/g,'').slice(-3):'';
+const ptCnt=b=>V[b.id]?czAlerts().filter(a=>a.b.id===b.id).length:0;
+function ptList(split){const L=pbBoats(),sel=S.pb.sel;
+  const row=b=>{const n=ptCnt(b),on=b.id===sel;return `<button class="pt-row ${on?'on':''}" data-pbsel="${b.id}" aria-pressed="${on}"><span class="pt-c1">${pbLogo(b)}<b>${esc(b.name)}</b>${b.model?`<span class="pt-m">${esc(b.model)}</span>`:''}${ptNum(b)?`<span class="pt-m">${ptNum(b)}</span>`:''}</span><span class="pt-c2">${esc(b.owner||'—')}</span><span class="pt-c3">${pbChip(b.status)}</span><span class="pt-c4">${n?`<span class="pb-cnt" aria-label="${n} notification${n>1?'s':''}">${n}</span>`:''}</span></button>`;};
+  return `<section class="pt-l" aria-labelledby="ptt"><div class="pt-h"><h1 id="ptt">Mes bateaux <span>${L.length}</span></h1><button class="btn btn-out btn-icon pt-ib" data-pdtoast="Filtres (démo)" title="Filtrer" aria-label="Filtrer">${ic('filter',22)}</button><button class="btn btn-pri btn-icon pt-ib" data-pdtoast="Ajouter un bateau (démo)" title="Ajouter un bateau" aria-label="Ajouter un bateau">${ic('boat',22)}</button></div>
+    <div class="pt-th" aria-hidden="true"><span class="pt-c1">Nom du bateau</span><span class="pt-c2">Client</span><span class="pt-c3">Statut</span><span class="pt-c4"></span></div>
+    <div class="pt-li">${L.map(row).join('')}</div></section>`;}
+function ptPanel(b){const v=V[b.id],off=czOff(b.id),A=v?czAlerts().filter(a=>a.b.id===b.id):[],ttl=`${esc(b.name)}${b.model?' – '+esc(b.model):''}`;
+  const card=a=>`<article class="pt-n is-${a.st}"><div class="pt-nh"><b>${esc(XS[a.k].l)} <span>(${czVal(a.k,a.v)})</span></b><span class="pt-ns">depuis ${czWhen(a.t0)}</span>${czBadge(a.st)}</div><span class="pt-nb">${ttl}${ptNum(b)?' '+ptNum(b):''}</span><div class="pt-nf"><p>${esc(czWhy(b.id,a.k))}</p><button class="btn btn-out btn-icon" data-czgo="${b.id}|${a.k}" title="Voir la courbe" aria-label="Voir la courbe : ${esc(XS[a.k].l)}">${ic('eye',22)}</button></div></article>`;
+  return `<aside class="pt-p" aria-label="Aperçu de ${esc(b.name)}"><header class="pt-ph">${pbLogo(b)}<h2>${ttl}</h2>${pbChip(b.status)}<button class="btn btn-out btn-icon" data-pbdesel title="Fermer l’aperçu" aria-label="Fermer l’aperçu">${ic('x',22)}</button></header>
+    <div class="pt-pb"><p class="pt-kv">HIN : <b>${esc(b.hin||'—')}</b>${b.hin?`<button class="btn btn-ghost btn-icon" data-pacopy="${esc(b.hin)}" title="Copier le HIN" aria-label="Copier le HIN ${esc(b.hin)}">${ic('copy',20)}</button>`:''}</p><p class="pt-kv">N° de commande : <b>${esc(b.order||'—')}</b></p>
+      <h3>Notifications :</h3>
+      ${!v?`<p class="pa-void">${ic('wifioff',22)} Ce bateau n’envoie pas encore de données</p>`:(off?`<p class="cz-offb">${ic('wifioff',20)}<span><b>Boîtier hors ligne</b> · Dernière valeur reçue le ${czAt(czT(b.id))}</span></p>`:'')+(A.length?A.map(card).join(''):`<p class="pa-ok">${ic('check',20)} Aucune notification : tous les capteurs sont normaux</p>`)}
+      <p class="pt-kv">Dernière mise à jour : <b>${v?(off?'le '+czAt(czT(b.id)):esc(v.lastSeen||'—')):'—'}</b></p><p class="pt-kv">Dernier document : <b>${b.status==='Vendu'?'Certificat de garantie · 12/04/2026':'Bon de commande · 03/09/2026'}</b></p></div>
+    <footer class="pa-ft"><button class="btn btn-out pb-btn" data-pafiche>Voir la fiche</button>${v?`<button class="btn btn-pri pb-btn" data-pacap>${ic('pulse',20)} Voir les capteurs</button>`:''}</footer></aside>`;}
+{const vb=vBateaux;vBateaux=function(){const b=S.pb.sel?pbBoat(S.pb.sel):null;
+  if(!b)return `<div class="pt">${ptList(false)}</div>`;
+  if(S.pb.view==='apercu'||(S.pb.view==='cap'&&!V[b.id])){S.pb.big=false;return `<div class="pt pt-split">${ptList(true)}${ptPanel(b)}</div>`;}
+  return vb();};}
+
 document.body.dataset.layout=S.layout;renderTop();render();fbBtn();tourBoot();
 
 
