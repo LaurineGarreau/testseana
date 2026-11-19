@@ -2437,3 +2437,8 @@ body.tb-off #topbar{display:none}
 .tbtog{margin-left:auto;align-self:center;flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid transparent;background:none;color:var(--ink-2);cursor:pointer;opacity:.6;transition:opacity .15s}
 .tbtog:hover,.tbtog:focus-visible,.tbtog[aria-pressed="true"]{opacity:1;color:var(--ink);border-color:var(--line);background:var(--panel)}
 @media print{.tbtog{display:none}}
+
+/* ===== phases Exploratoire / Prod ===== */
+.seg.phase a{display:inline-flex;align-items:center;min-height:36px;padding:6px 12px;border-radius:8px;font-weight:500;font-size:14px;color:var(--ink-2);text-decoration:none;white-space:nowrap}
+.seg.phase a:hover{color:var(--ink)}
+.seg.phase a[aria-current="page"]{background:var(--panel);color:var(--blue-ink);box-shadow:var(--shadow);font-weight:600}

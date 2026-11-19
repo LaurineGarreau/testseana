@@ -8,12 +8,19 @@ Ouvrir `index.html` dans un navigateur, ou visiter la version en ligne (GitHub P
 
 La page d'accueil affiche une double vue : l'app Pro à gauche, l'arborescence Seanapps Pro avant / après à droite (cliquable, reliée à l'app).
 
+## Phases : Exploratoire et Prod
+
+- **Exploratoire** (`index.html` à la racine) : toutes les idées, à tester et à discuter. C’est là que continuent les essais.
+- **Prod** ([`prod/`](prod/)) : la proposition de ce qui doit être mis en production. Au départ, copie de l’app exploratoire v51 ; on y garde, retire ou ajuste ce qui part en prod.
+- Le bouton « Exploratoire / Prod » de la barre Prototype (engrenage à côté du logo) passe de l’une à l’autre en restant sur le même écran.
+
 ## Versions
 
 Chaque version importante est conservée dans `versions/vN/` et listée dans `versions.json`. Les petits ajustements (icône, alignement) sont intégrés à la version suivante sans en créer une nouvelle. Le bouton « Versions » en haut de la page permet de les rouvrir.
 
 | Version | Date | Contenu |
 |---|---|---|
+| v51 | 19/11/2026 | Phases Exploratoire / Prod : tout le travail actuel en exploratoire, espace Prod (copie de l’app) et bouton pour passer de l’un à l’autre ; barre Prototype derrière un bouton discret |
 | v50 | 18/11/2026 | Essais : capteurs virtuels (option logicielle) et empreinte du propriétaire ; encadrés compacts dans Capteurs |
 | v49 | 18/11/2026 | Tableau de bord « Aperçu » en une page : question au parc, raccourcis, 4 chiffres avec visuel, à traiter, tendance et journal |
 | v48 | 18/11/2026 | Tableau de bord en un seul écran, sans défilement (le détail s’ouvre dans un panneau latéral) |

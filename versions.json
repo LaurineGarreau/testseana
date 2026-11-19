@@ -1,5 +1,10 @@
 [
   {
+    "v": "v51",
+    "date": "2026-11-19",
+    "t": "Phases Exploratoire / Prod : tout le travail actuel classé en exploratoire, espace Prod (copie de l’app, proposition de ce qui part en production), bouton pour passer de l’un à l’autre ; barre Prototype masquée derrière un bouton discret, Grille avec icônes et filtre « En navigation », panneaux Pilotage allégés, Plan du port en essai"
+  },
+  {
     "v": "v50",
     "date": "2026-11-18",
     "t": "Essais : capteurs virtuels (autonomie restante, risque de gel, utilisé ce week-end, vendus en option logicielle) et empreinte du propriétaire (habitudes, alerte quand il en sort) ; Capteurs : encadrés compacts sur une ligne, la carte prend la hauteur restante"
