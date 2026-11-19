@@ -2431,3 +2431,9 @@ body.is-db #main{overflow:hidden}
 .gc-a{align-items:flex-start;border-radius:12px;padding:4px 10px;line-height:1.35}.gc-a svg{margin-top:2px}.gc-a span{white-space:normal;overflow:visible}
 .cfbar{flex-wrap:wrap}.cfbar .cfseg{overflow:visible;flex-wrap:wrap;max-width:100%}
 .cfbar .srtsel{margin-left:auto}
+
+/* ===== barre « Prototype » masquée par défaut ===== */
+body.tb-off #topbar{display:none}
+.tbtog{margin-left:auto;align-self:center;flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid transparent;background:none;color:var(--ink-2);cursor:pointer;opacity:.6;transition:opacity .15s}
+.tbtog:hover,.tbtog:focus-visible,.tbtog[aria-pressed="true"]{opacity:1;color:var(--ink);border-color:var(--line);background:var(--panel)}
+@media print{.tbtog{display:none}}

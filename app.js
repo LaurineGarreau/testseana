@@ -4190,6 +4190,14 @@ function card3(id,name){const v=V[id],[pl,pi]=placeTxt(id),a=actTxt(id),bad=v?de
 function gridV2(rows,RL){const rl=RL.filter(x=>S.cf==='all'||x.w===S.cf),all=rows.map(r=>[r.b.id,r.b.name]).concat(S.cf==='sea'||S.cf==='pred'?[]:rl.map(x=>[x.R.id,x.R.name])),shown=all.slice(0,S.clim+5);
   return `<div class="gcg">${shown.map(([id,n])=>card3(id,n)).join('')}</div>${all.length>shown.length?`<button class="btn btn-ghost more" data-cmore>Afficher 15 bateaux de plus · ${all.length-shown.length} restants</button>`:''}`;}
 
+/* ======================= Barre « Prototype » masquée par défaut, petit bouton discret pour l'afficher ======================= */
+S.tbOn=lsGet('sp-tb',false)===true;
+function tbApply(){document.body.classList.toggle('tb-off',!S.tbOn);const l=S.tbOn?'Masquer les réglages du prototype':'Afficher les réglages du prototype (profil, offre, essais, versions)';
+  document.querySelectorAll('[data-tbtog]').forEach(b=>{b.setAttribute('aria-pressed',S.tbOn);b.title=l;b.setAttribute('aria-label',l);b.innerHTML=ic(S.tbOn?'x':'gear',18);});}
+function tbBtn(){document.querySelectorAll('.side > .logo, .mobbar').forEach(h=>{if(h.querySelector('[data-tbtog]'))return;const b=document.createElement('button');b.className='tbtog';b.type='button';b.dataset.tbtog='';h.appendChild(b);});tbApply();}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tbtog]');if(!b)return;S.tbOn=!S.tbOn;lsSet('sp-tb',S.tbOn);tbApply();dispatchEvent(new Event('resize'));},true);
+tbBtn();
+
 document.body.dataset.layout=S.layout;renderTop();render();fbBtn();tourBoot();
 
 
