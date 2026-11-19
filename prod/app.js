@@ -4667,6 +4667,22 @@ vNotifs=function(){const A=czAlerts();
     ${A.length?`<div class="czn-g">${A.map(a=>czNote(a.b,a,{boat:true})).join('')}</div>`:`<p class="pd-none">${ic('check',20)} Aucun capteur à regarder</p>`}</section></div></div>`;};
 paView=function(b){return ptPanel(b);};
 
+/* ======================= PROD : tableau de bord sur un seul écran (toutes les infos visibles en arrivant) ======================= */
+{const vd=vDashboard;vDashboard=function(){const t=document.createElement('div');t.innerHTML=vd();
+  const q=s=>t.querySelector(s),cards=[...t.querySelectorAll('.pd-g3>.pd-c')],tt=q('.pd-tt'),conn=[...t.querySelectorAll('.pd-st>.pd-c')][0];
+  const [ventes,stocks,insp]=cards;const kpi=(l,v,i)=>`<section class="pd-c pd-k"><div class="pd-kh"><span>${l}</span><button class="btn btn-ghost btn-icon pd-i" data-pdtoast="${i}" aria-label="En savoir plus : ${l}">${ic('info',20)}</button></div><b>${v}</b></section>`;
+  const nCli=new Set(S.boats.map(b=>(b.owner||'').toLowerCase()).filter(Boolean)).size;
+  const filt=q('.pd-filt');
+  return `<div class="pd pd-fit"><div class="pd-top pd-top2"><h1 class="pd-title">Tableau de bord</h1>${filt?filt.outerHTML:''}</div>
+    <div class="pd-body pd-grid">
+      <div class="pd-a">${tt?tt.outerHTML:''}</div>
+      <div class="pd-b">${insp?insp.outerHTML:''}</div>
+      <div class="pd-c1">${ventes?ventes.outerHTML:''}</div>
+      <div class="pd-c2">${stocks?stocks.outerHTML:''}</div>
+      <div class="pd-c3">${conn?conn.outerHTML:''}</div>
+      <div class="pd-c4">${kpi('Taux d’activation','83 %','Bateaux livrés avec le boîtier activé')}${kpi('Taux de renouvellement','100 %','Abonnements renouvelés à leur échéance')}${kpi('Disponibles au retrofit','4 bateaux','Bateaux qui peuvent recevoir un boîtier')}${kpi('Clients rattachés',String(nCli),'Propriétaires rattachés à vos bateaux')}</div>
+    </div></div>`;};}
+
 document.body.dataset.layout=S.layout;renderTop();render();fbBtn();tourBoot();
 
 

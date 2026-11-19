@@ -2812,3 +2812,40 @@ button.cz-t:hover{border-color:var(--ink-3)}button.cz-t:focus-visible{outline:2p
 .czn-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px}
 /* cartes « Capteurs » de la fiche : même règle, cadre gris, l'état reste sur le picto et le badge */
 .cz-t.is-al,.cz-t.is-wa{border:1px solid var(--line);background:var(--panel)}
+
+/* ===== PROD : tableau de bord sur un seul écran ===== */
+body.is-prod .pd-fit{height:var(--ph,calc(100vh * var(--iz,1) - 80px));min-height:0;display:flex;flex-direction:column;overflow:auto}
+.pd-top2{flex-direction:row!important;align-items:center;gap:16px!important;padding:10px 20px!important}
+.pd-top2 .pd-title{font-size:24px!important;padding:6px 12px!important}.pd-top2 .pd-filt{min-height:44px;font-size:17px}
+.pd-grid{flex:1;min-height:0;display:grid;gap:12px;padding:12px;grid-template-columns:minmax(0,3fr) minmax(0,3.4fr) minmax(0,3fr) minmax(0,2.2fr);grid-template-rows:auto minmax(260px,1fr)}
+.pd-a{grid-column:1/4;grid-row:1;min-width:0}.pd-b{grid-column:4;grid-row:1;min-width:0;min-height:0;display:flex}
+.pd-c1{grid-column:1;grid-row:2}.pd-c2{grid-column:2;grid-row:2}.pd-c3{grid-column:3;grid-row:2}
+.pd-c4{grid-column:4;grid-row:2;display:grid;grid-template-rows:repeat(4,1fr);gap:10px;min-height:0}
+.pd-grid>div{min-height:0;display:flex}.pd-grid>div>.pd-c{flex:1;min-height:0;margin:0}
+.pd-fit .pd-c{border-radius:10px}
+.pd-fit .pd-ch{min-height:0!important;padding:12px 16px!important}.pd-fit .pd-ch h3{font-size:17px}.pd-fit .pd-ch span{font-size:15px;margin-top:2px}
+.pd-fit .pd-tot{margin:-12px -16px -12px 0!important;padding:10px 16px!important}.pd-fit .pd-tot b{font-size:24px}
+.pd-fit .pd-cb{padding:12px 16px 12px;min-height:0;display:flex;flex-direction:column}
+.pd-fit .pd-plot{height:auto!important;flex:1;min-height:70px}
+.pd-fit .pd-xl{margin-top:6px}.pd-fit .pd-leg{margin-top:8px}.pd-fit .pd-ft{padding-top:8px;font-size:15px}
+/* À traiter compact */
+.pd-fit .pd-tt{margin:0}.pd-fit .pd-tt .pd-cb{padding:8px 12px 10px}.pd-fit .pd-row{min-height:46px;padding:4px 12px}.pd-fit .pd-row .cz-mk{width:34px;height:34px}
+/* inspections : la liste défile dans sa carte */
+.pd-b .pd-c{display:flex;flex-direction:column}.pd-b .pd-in{flex:1;max-height:none;min-height:0;padding:8px}.pd-b .pd-in li{min-height:0;padding:8px 8px 8px 12px}
+/* chiffres clés */
+.pd-k{display:flex;flex-direction:column;justify-content:center;padding:6px 14px}.pd-kh{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:15px;color:var(--ink-2)}
+.pd-k>b{font-size:24px;font-weight:600;color:var(--blue)}.pd-k .pd-i{margin:0;width:44px;height:44px}
+@media (max-width:1200px){.pd-grid{grid-template-columns:1fr 1fr;grid-template-rows:none}.pd-grid>div{grid-column:auto!important;grid-row:auto!important}.pd-a{grid-column:1/-1!important}.pd-c4{grid-template-rows:none;grid-template-columns:1fr 1fr}body.is-prod .pd-fit{height:auto}}
+/* tableau de bord un écran : À traiter + chiffres clés en haut, graphiques et inspections en bas */
+.pd-grid{grid-template-columns:minmax(0,3fr) minmax(0,3.6fr) minmax(0,3fr) minmax(0,3fr)!important;grid-template-rows:auto minmax(300px,1fr)!important}
+.pd-a{grid-column:1/3!important;grid-row:1!important}
+.pd-grid>.pd-c4{grid-column:3/5!important;grid-row:1!important;display:grid!important;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px}
+.pd-c1{grid-column:1!important;grid-row:2!important}.pd-c2{grid-column:2!important;grid-row:2!important}.pd-c3{grid-column:3!important;grid-row:2!important}.pd-b{grid-column:4!important;grid-row:2!important}
+.pd-b .pd-in li{flex:none}
+.pd-k{padding:10px 16px}.pd-k>b{font-size:28px}
+.pd-c2{container-type:inline-size}
+@container (max-width:520px){.pd-c2 .pd-xl span{font-size:0;text-transform:uppercase}.pd-c2 .pd-xl span::first-letter{font-size:14px}}
+@media (max-width:1200px){.pd-grid{grid-template-columns:1fr 1fr!important;grid-template-rows:none!important}.pd-grid>div{grid-column:auto!important;grid-row:auto!important}.pd-a,.pd-grid>.pd-c4{grid-column:1/-1!important}}
+.pd-fit .pd-row{flex-wrap:nowrap}.pd-fit .pd-row b{min-width:0;white-space:nowrap}.pd-fit .pd-cv{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pd-fit .pd-since{white-space:nowrap}
+@media (max-width:1700px) and (min-width:1201px){.pd-a{grid-column:1/4!important}.pd-grid>.pd-c4{grid-column:4/5!important;grid-template-columns:1fr!important;grid-template-rows:repeat(4,1fr)!important;gap:8px}
+  .pd-k{padding:2px 4px 2px 12px}.pd-k>b{font-size:22px}.pd-kh{font-size:14px}}
