@@ -4448,7 +4448,7 @@ function czCap(b){const id=b.id;
   const off=czOff(id),F=czFams(id);
   return (S.pb.big?'':head)+(off?`<p class="cz-offb" role="status">${ic('wifioff',20)}<span><b>Boîtier hors ligne</b> · Dernière valeur reçue le ${czAt(czT(id))}</span></p>`:'')
     +F.map(f=>{const open=S.cz.fam===f.n&&S.cz.keys.length;
-      return `<section class="pb-c cz-fam"><div class="pb-ch"><h3>${f.n}</h3><span class="cz-sum ${f.al?'is-al':f.wa?'is-wa':'is-ok'}">${f.al||f.wa?ic('alert',18)+[f.al?f.al+' en alerte':'',f.wa?f.wa+' à surveiller':''].filter(Boolean).join(' · '):ic('check',18)+'tout est normal'}</span></div>
+      return `<section class="pb-c cz-fam"><div class="pb-ch"><h3>${f.n}</h3>${infoFamBtn(CZ_FID[f.n])}<span class="cz-sum ${f.al?'is-al':f.wa?'is-wa':'is-ok'}">${f.al||f.wa?ic('alert',18)+[f.al?f.al+' en alerte':'',f.wa?f.wa+' à surveiller':''].filter(Boolean).join(' · '):ic('check',18)+'tout est normal'}</span></div>
         <div class="cz-rows">${f.L.map(x=>{const on=open&&S.cz.keys.includes(x.k);return `<button class="cz-row ${on?'on':''}" data-czk="${x.k}" data-czfam="${f.n}" aria-pressed="${!!on}" aria-expanded="${!!on}"><span class="cz-ic">${ic(CZ_IC[x.k]||'pulse',22)}</span><span class="cz-n">${esc(XS[x.k].l)}</span><span class="cz-v">${czVal(x.k,x.v)}</span>${czBadge(x.st)}<span class="cz-chev">${ic(on?'chevup':'chevdown',20)}</span></button>`;}).join('')}</div>
         ${open?`<div id="explorer" class="cz-cv ${off?'cz-off':''}" data-boat="${id}">${czPanel(id)}</div>`:''}</section>`;}).join('');}
 /* panneau courbe(s) sous la famille : reprend le zoom, le survol et les courbes superposées de l'exploratoire */
@@ -4623,6 +4623,9 @@ pFit();
 
 /* bouton Avis : dans la barre du haut, il ne cache plus les boutons des pages */
 {const f0=fbBtn;fbBtn=function(){f0.apply(this,arguments);const f=document.getElementById('fbbtn'),g=document.querySelector('.pgbar');if(f&&g&&f.parentElement!==g)g.appendChild(f);};}
+
+/* guide de chaque famille (le « i » de l'exploratoire) */
+const CZ_FID={'Système':'systeme','Énergie':'energie','Sécurité':'securite','Environnement':'environnement','Usage':'usage'};
 
 document.body.dataset.layout=S.layout;renderTop();render();fbBtn();tourBoot();
 
