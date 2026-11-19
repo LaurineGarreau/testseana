@@ -4388,7 +4388,7 @@ const CZ_CUT={b4:Date.UTC(2026,10,2,10)/36e5},CZ_KCUT={'b3|sat':Date.UTC(2026,10
 {const xv=xval;xval=function(id,k,t){const c=CZ_KCUT[id+'|'+k]!=null?CZ_KCUT[id+'|'+k]:CZ_CUT[id];if(c!=null&&Math.round(t)>c)return null;return xv(id,k,t);};}
 const czOff=id=>!!V[id]&&!online(id);
 const czT=id=>CZ_CUT[id]!=null?CZ_CUT[id]:nowOf(id);
-const czHas=(id,k)=>!!V[id]&&(V[id][CZ_VK[k]]!==undefined||(CZ_HAS[id]||[]).includes(k));
+const czHas=(id,k)=>!!V[id]&&!(S.czDel&&S.czDel[id+'|'+k])&&(V[id][CZ_VK[k]]!==undefined||(CZ_HAS[id]||[]).includes(k));
 const czLast=(id,k)=>{const v=xval(id,k,czT(id));return v==null||isNaN(v)?null:v;};
 function czState(id,k,v){if(v==null)return 'nd';const c=XS[k];
   if(k==='cale'||k==='fumee')return v>=.5?'al':'ok';if(c.bin)return 'ok';
@@ -4762,6 +4762,28 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target;if(!t)r
   if(x=t.closest('[data-czsave]')){const [id,k]=x.dataset.czsave.split('|'),v=(document.getElementById('czdn').value||'').trim();if(v&&v!==XS[k].l)S.czName[id+'|'+k]=v;else delete S.czName[id+'|'+k];lsSet('sp-czname',S.czName);czEditClose();S.cz.keep=true;render();toast('Capteur modifié');return;}
 },true);
 document.addEventListener('keydown',e=>{const h=document.getElementById('czdlg');if(!h||!h.innerHTML)return;if(e.key==='Escape'){czEditClose();}else if(e.key==='Enter'&&e.target.id==='czdn'){e.preventDefault();const s=h.querySelector('[data-czsave]');if(s)s.click();}});
+
+/* ======================= PROD : « Configuration de l'équipement » (comme l'app actuelle) : ID, nom, profil, supprimer ======================= */
+S.czProf=lsGet('sp-czprof',{})||{};S.czDel=lsGet('sp-czdel',{})||{};
+const CZ_PROFILES=['Profile 1','Profile 2','Profile 3'];
+function czUid(id,k){const s=seedOf(id+'|'+k);let h='';for(let i=0;h.length<32;i++)h+=Math.floor(hsh(i+1,s)*16).toString(16);return `${h.slice(0,8)}-${h.slice(8,12)}-4${h.slice(13,16)}-${'89ab'[Math.floor(hsh(99,s)*4)]}${h.slice(17,20)}-${h.slice(20,32)}`;}
+czEditOpen=function(id,k){let h=document.getElementById('czdlg');if(!h){h=document.createElement('div');h.id='czdlg';document.body.appendChild(h);}
+  const p=S.czProf[id+'|'+k]||CZ_PROFILES[0];
+  h.innerHTML=`<div class="pb-dim czd-dim" data-czclose></div><div class="czd czd2" role="dialog" aria-modal="true" aria-labelledby="czdt">
+    <div class="czd-h"><h2 id="czdt">Configuration de l’équipement</h2><button class="btn btn-ghost btn-icon" data-czclose title="Fermer" aria-label="Fermer">${ic('x',26)}</button></div>
+    <label class="czd-f"><span>ID</span><input type="text" value="${czUid(id,k)}" readonly aria-readonly="true" class="czd-ro"></label>
+    <label class="czd-f"><span>Nom</span><input id="czdn" type="text" value="${esc(czLabel(id,k))}" autocomplete="off"></label>
+    <label class="czd-f"><span>Profil <b class="czd-req" aria-hidden="true">*</b><span class="sr">(obligatoire)</span></span><select id="czdp" required>${CZ_PROFILES.map(x=>`<option ${x===p?'selected':''}>${x}</option>`).join('')}</select></label>
+    <div class="czd-b"><button class="btn czd-del" data-czdel="${id}|${k}">Supprimer le capteur</button><button class="btn btn-out" data-czclose>Annuler</button><button class="btn btn-pri" data-czsave2="${id}|${k}">Sauvegarder</button></div></div>`;
+  const i=document.getElementById('czdn');i.focus();i.select();};
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target;if(!t)return;let x;
+  if(x=t.closest('[data-czsave2]')){e.stopPropagation();const [id,k]=x.dataset.czsave2.split('|'),v=(document.getElementById('czdn').value||'').trim(),p=document.getElementById('czdp').value;
+    if(v&&v!==XS[k].l)S.czName[id+'|'+k]=v;else delete S.czName[id+'|'+k];S.czProf[id+'|'+k]=p;lsSet('sp-czname',S.czName);lsSet('sp-czprof',S.czProf);czEditClose();S.cz.keep=true;render();toast('Équipement sauvegardé');return;}
+  if(x=t.closest('[data-czdel]')){e.stopPropagation();if(!x.classList.contains('confirm')){x.classList.add('confirm');x.textContent='Confirmer la suppression';return;}
+    const [id,k]=x.dataset.czdel.split('|'),n=czLabel(id,k);S.czDel[id+'|'+k]=1;lsSet('sp-czdel',S.czDel);if(S.czFav[id]){S.czFav[id]=S.czFav[id].filter(y=>y!==k);lsSet('sp-czfav',S.czFav);}
+    S.cz.keys=S.cz.keys.filter(y=>y!==k);if(!S.cz.keys.length)S.cz.fam=null;czEditClose();S.cz.keep=true;render();toast(`${n} supprimé`);return;}
+},true);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='czdn'){const s=document.querySelector('[data-czsave2]');if(s){e.preventDefault();e.stopPropagation();s.click();}}},true);
 
 document.body.dataset.layout=S.layout;renderTop();render();fbBtn();tourBoot();
 

@@ -2919,3 +2919,13 @@ body.is-prod #tip{font-size:15px}body.is-prod #tip>span{font-size:14px}body.is-p
 .czd-f input:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
 .czd-n{margin:0;font-size:15px;color:var(--ink-2)}.czd-a{display:flex;gap:10px;justify-content:flex-end}
 #czdlg .pb-dim{z-index:89}
+/* « Configuration de l'équipement » */
+.czd-dim{backdrop-filter:blur(3px);background:rgba(15,23,42,.18)}
+.czd2{width:min(560px,calc(100vw - 32px));padding:28px 30px;gap:16px;border:1px solid var(--line)}
+.czd-h{display:flex;align-items:center;gap:12px}.czd-h h2{flex:1;margin:0;font-size:28px;font-weight:600}
+.czd2 .czd-f span{font-size:17px;font-weight:500;color:var(--ink)}.czd-req{color:#d93636;font-weight:600}
+.czd2 .czd-f input,.czd2 .czd-f select{min-height:50px;padding:0 16px;border:1px solid #c4cad3;border-radius:8px;font:inherit;font-size:19px;color:var(--ink);background:var(--panel)}
+.czd2 .czd-f select{color:var(--ink-2)}
+.czd-ro{background:var(--line-2)!important;border-color:transparent!important;color:var(--ink-2)!important}
+.czd-b{display:flex;flex-direction:column;gap:10px;margin-top:22px}.czd-b .btn{min-height:52px;font-size:19px;width:100%;justify-content:center}
+.czd-del{border:1px solid #b42323;color:#b42323;background:var(--panel)}.czd-del:hover{background:#fdeeee}.czd-del.confirm{background:#b42323;color:#fff}
