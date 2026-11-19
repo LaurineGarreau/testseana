@@ -20,6 +20,7 @@ Chaque version importante est conservée dans `versions/vN/` et listée dans `ve
 
 | Version | Date | Contenu |
 |---|---|---|
+| v56 | 19/11/2026 | Prod · cartes de notification allégées : badge et picto seulement, valeurs en mots |
 | v55 | 19/11/2026 | Prod · parcours Capteurs étape 1 : recherche universelle, À traiter au tableau de bord, page Bateaux avec aperçu et capteurs en grand, courbe avec seuil et zoom, croiser deux capteurs |
 | v54 | 19/11/2026 | Prod · parcours Capteurs étape 1 : À traiter au tableau de bord, capteurs par famille, courbe avec seuil et zoom, croiser deux capteurs |
 | v53 | 19/11/2026 | Prod : page Bateaux à l’identique de l’app actuelle (liste, fiche, vue Capteurs avec « Afficher les capteurs ») |

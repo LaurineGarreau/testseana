@@ -2798,3 +2798,17 @@ button.cz-t:hover{border-color:var(--ink-3)}button.cz-t:focus-visible{outline:2p
 .cz-nli.is-al .cz-nlt b{color:#b42323}.cz-nli.is-wa .cz-nlt b{color:#9a4d00}
 .pt-th,.pt-row{grid-template-columns:minmax(0,2.4fr) minmax(0,1.5fr) minmax(0,1fr) minmax(44px,auto)!important}.pt-c4{gap:6px;align-items:center}.pt-mk .cz-mk{width:34px;height:34px}.pt-mk .cz-mk svg{width:18px;height:18px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .pt-th,.pt-row{grid-template-columns:minmax(0,2.4fr) minmax(0,1.5fr) minmax(0,1fr) 136px!important}.pt-split .pt-th,.pt-split .pt-row{grid-template-columns:minmax(0,2.2fr) minmax(0,1.3fr) minmax(0,1fr) 136px!important}
+
+/* ===== PROD v56 : carte de notification capteur unique — bordure grise, titre foncé, l'état porté par le picto et le badge ===== */
+.czn{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.czn-h{display:flex;align-items:center;gap:12px}
+.czn-h .cz-mk{width:40px;height:40px}
+.czn-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.czn-t b{font-size:17px;font-weight:600;color:var(--ink)}.czn-t b span{font-weight:400}
+.czn-t>span{font-size:15px;color:var(--ink-2)}
+.czn-b{font-size:16px;color:var(--ink)}
+.czn-f{display:flex;align-items:flex-end;gap:10px}.czn-f p{flex:1;margin:0;font-size:15px;color:var(--ink-2);line-height:1.45}
+.pb-nl li.czn-li{padding:0;border:0}
+.czn-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px}
+/* cartes « Capteurs » de la fiche : même règle, cadre gris, l'état reste sur le picto et le badge */
+.cz-t.is-al,.cz-t.is-wa{border:1px solid var(--line);background:var(--panel)}
