@@ -2524,3 +2524,18 @@ button.pb-ch{cursor:pointer}.pb-ch h3{margin:0;font-size:19px;font-weight:500;fl
 @media (max-width:900px){.pb{grid-template-columns:1fr;height:auto}.pb-ft{flex-wrap:wrap}.pb-main{flex-basis:100%}}
 body.is-prod .fbbtn span{display:none}body.is-prod .fbbtn{width:52px;min-height:52px;padding:0}
 .pb-ft{padding-right:76px}.pb-field span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+
+/* ===== PROD : Messages comme l app actuelle ===== */
+.mg{display:grid;grid-template-columns:minmax(300px,480px) minmax(0,1fr);gap:12px;height:100vh;padding:12px;box-sizing:border-box}
+.mg-l0{display:flex;flex-direction:column;min-height:0;background:var(--panel);border-radius:12px;overflow:hidden}
+.mg-sr{display:flex;gap:10px;align-items:center;padding:10px;box-shadow:0 4px 10px rgba(15,23,42,.05);position:relative;z-index:1}
+.mg-l0 .mnew{margin:10px}
+.mg-li{flex:1;min-height:0;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:10px}
+.mg-it{display:flex;flex-direction:column;gap:6px;padding:16px 20px;border:1px solid var(--line);border-radius:10px;background:var(--panel);text-align:left;font:inherit;color:var(--ink);cursor:pointer;flex:none}
+.mg-it:hover{border-color:var(--ink-3)}.mg-it.on{background:var(--blue);border-color:var(--blue);color:#fff;outline:2px solid var(--ink);outline-offset:1px}
+.mg-h{display:flex;justify-content:space-between;gap:12px}.mg-h b{font-size:19px;font-weight:500}.mg-h span{font-size:17px}
+.mg-b{font-size:17px;color:var(--ink-2)}.mg-l{font-size:18px;color:var(--ink-3,#8a94a6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mg-it.on .mg-b,.mg-it.on .mg-l{color:#fff}
+.mg-r{display:flex;min-height:0;min-width:0;padding:0!important;height:auto!important}.mg-r .mright{flex:1}
+.mg-void{background:transparent}
+@media (max-width:900px){.mg{grid-template-columns:1fr;height:auto}}

@@ -4349,6 +4349,31 @@ document.addEventListener('input',e=>{if(e.target.id!=='pbq')return;S.pb.q=e.tar
 /* menus comme dans l'app actuelle */
 {const n=NAV.find(x=>x.h==='stock');if(n){n.l='Déclaration stock';delete n.cnt;}const f=NAV.find(x=>x.h==='fleet');if(f)f.cnt=()=>14;const no=NAV.find(x=>x.h==='notifications');if(no)no.cnt=()=>25;}
 
+/* ======================= PROD : Messages à l'identique de l'app actuelle ======================= */
+I.msgplus='<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M8 12H16M12 8V16"/>';
+I.msglines='<path d="M7 8H17M7 12H17M7 16H13M4 4H20C20.5304 4 21 4.4696 21 5V16C21 16.5304 20.5304 17 20 17H9L4 21V5C4 4.4696 4.4696 4 5 4Z"/>';
+{const C=id=>S.convs.find(c=>c.id===id)||{};const jean=C('c1'),jane=C('c2'),ronan=C('c3'),kil=C('c6');
+  S.convs=[
+    {id:'p1',name:'',boat:'Mate (Simulation 22)',bid:'b7',last:'',date:'',msgs:[]},
+    {id:'p2',name:'Jane Doe',boat:'Virtual Customer Test Boat',bid:'b5',last:'',date:'',msgs:[]},
+    {id:'p3',name:'lyy.henry',boat:'Blue Horizon',last:'',date:'',msgs:[]},
+    {id:'p4',name:'Edouard Gatouillat',boat:'Princess 1',bid:'b6',last:'',date:'',msgs:[]},
+    {id:'p5',name:'',boat:'Mate (Simulation 49)',last:'Test',date:'26 août',msgs:[{me:false,t:'Test',h:'26 août 10:02'}]},
+    {id:'p6',name:'',boat:'Mate (Simulation 51)',last:'Test message hello',date:'16 juil.',msgs:[{me:false,t:'Test message hello',h:'16 juil. 14:31'}]},
+    {...jean,id:'c1',unread:false,date:'17 juil.',last:jean.last||''},
+    {...jane,id:'c2',boat:'Test Boat'},{...ronan,id:'c3'},{...kil,id:'c6'}].filter(c=>c.boat);}
+S.pmOpen=false;
+{const vm=vMessages;vMessages=function(){const t=document.createElement('div');t.innerHTML=vm();const right=t.querySelector('.mright'),nw=t.querySelector('.mnew');
+  const q=(S.msq||'').trim().toLowerCase(),L=S.convs.filter(x=>!q||((x.name||'')+' '+x.boat+' '+(x.last||'')).toLowerCase().includes(q));
+  const item=x=>`<button class="mg-it ${S.pmOpen&&x.id===S.conv?'on':''}" data-conv="${x.id}" aria-pressed="${S.pmOpen&&x.id===S.conv}"><span class="mg-h"><b>${esc(x.name||'-')}</b>${x.date?`<span>${esc(x.date)}</span>`:''}</span><span class="mg-b">${esc(x.boat)}</span><span class="mg-l">${x.last?esc(x.last):'(Aucun message)'}</span></button>`;
+  return `<div class="mg"><div class="mg-l0"><div class="mg-sr"><label class="pb-in">${ic('search',22)}<input id="msq" type="search" placeholder="Rechercher" value="${esc(S.msq||'')}" aria-label="Rechercher une conversation" autocomplete="off"></label><button class="btn btn-pri btn-icon pb-add" data-mnew title="Nouvelle conversation" aria-label="Nouvelle conversation">${ic('msgplus',24)}</button></div>
+    ${nw?nw.outerHTML:''}<div class="mg-li" id="pmlist">${L.map(item).join('')||'<div class="pb-none">Aucune conversation ne correspond.</div>'}</div></div>
+    ${S.pmOpen&&right?`<div class="mg-r msgs msgs2">${right.outerHTML}</div>`:`<div class="pb-void mg-void"><span class="pb-void-i">${ic('msglines',40)}</span><b>Choisissez une conversation à afficher</b><span>Aucune conversation sélectionnée</span></div>`}</div>`;};}
+document.addEventListener('click',e=>{if(route()!=='messages'||!e.target.closest)return;if(e.target.closest('[data-conv]'))S.pmOpen=true;if(e.target.closest('[data-mcreate]'))S.pmOpen=true;},true);
+{const n=NAV.find(x=>x.h==='messages');if(n)delete n.cnt;}
+
+S.convs.forEach(c=>(c.msgs||[]).forEach(m=>{delete m.rt;}));
+
 document.body.dataset.layout=S.layout;renderTop();render();fbBtn();tourBoot();
 
 
