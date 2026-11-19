@@ -767,7 +767,7 @@ function vCapteursGrid(){
   const ro=roleOf(S.role),cols=COLS[S.role],k=S.dev||null;
   const B=withData();
   const worst=b=>anyState(b.id);
-  let rows=B.map(b=>({b,w:worst(b)})).filter(r=>S.cf==='all'||(S.cf==='pred'?predOf(r.b.id).length>0:r.w===S.cf)).sort(parcCmp);
+  let rows=B.map(b=>({b,w:worst(b)})).filter(r=>S.cf==='all'||(S.cf==='pred'?predOf(r.b.id).length>0:S.cf==='sea'?atSea(r.b.id):r.w===S.cf)).sort(parcCmp);
   const tot=rows.length,shown=rows.slice(0,S.clim+5);
   const colBad=c=>B.filter(b=>V[b.id][c]!==undefined&&DEV.find(d=>d.k===c).st(V[b.id])[0]!=='ok').length;
   const colMiss=c=>B.filter(b=>V[b.id][c]===undefined).length;
@@ -854,7 +854,7 @@ function vCapteursGrid(){
     ${zoom}
     ${S.cview==='carte'?parcMapHTML():`<section class="card"><div class="card-b" style="display:flex;flex-direction:column;gap:12px">
       <div class="cfbar">
-        <div class="seg cfseg" role="group" aria-label="Filtrer par état">${[['all','Tous',B.length+RL.length],['crit','Alerte',cnt('crit')],['warn','À surveiller',cnt('warn')],['ok','OK',cnt('ok')]].concat(S.pmode==='fondu'&&S.offer>=3?[['pred','Pannes probables',PRED.length]]:[]).map(([id,l,n])=>`<button data-cf="${id}" aria-pressed="${S.cf===id}">${id==='pred'?ic('sparkle',14)+' ':''}${l} <span class="cfn">${n}</span></button>`).join('')}</div>
+        <div class="seg cfseg" role="group" aria-label="Filtrer par état">${[['all','Tous',B.length+RL.length],['crit','Alerte',cnt('crit')],['warn','À surveiller',cnt('warn')],['ok','OK',cnt('ok')],['sea','En navigation',B.filter(b=>atSea(b.id)).length]].concat(S.pmode==='fondu'&&S.offer>=3?[['pred','Pannes probables',PRED.length]]:[]).map(([id,l,n])=>`<button data-cf="${id}" aria-pressed="${S.cf===id}">${id==='pred'?ic('sparkle',14)+' ':''}${l} <span class="cfn">${n}</span></button>`).join('')}</div>
         <label class="cmpsel srtsel"><span class="sr">Trier</span><select id="srtsel"><option value="g" ${S.usort?'':'selected'}>Trier : gravité</option><option value="u" ${S.usort?'selected':''}>Trier : le plus urgent d’abord</option></select></label><label class="cmpsel">${ic('pulse',18)}<span class="sr">Comparer un capteur sur tout le parc</span><select id="cmpsel"><option value="">Comparer un capteur sur le parc…</option>${cols.map(c=>`<option value="${c}" ${c===k?'selected':''}>${esc(DEV.find(d=>d.k===c).n)}</option>`).join('')}</select></label>
       </div>
       ${mx}
@@ -4176,6 +4176,19 @@ function miniTrendSvg(){const s=mainSeries(),v=s.val.slice(-8),lab=s.lab.slice(-
     <svg class="dbmini" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(s.t)} sur les ${n} dernières ${name}s : ${v.map((x,i)=>lab[i]+' '+fmt(x)).join(', ')}">
       <line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" class="dbm-ax"/>
       ${v.map((x,i)=>`<rect x="${X(i)-9}" y="${Y(x)}" width="18" height="${Math.max(2,H-B-Y(x))}" rx="3" class="${i===n-1?'dbm-on':'dbm-off'}"/><text x="${X(i)}" y="${Y(x)-4}" text-anchor="middle" class="dbm-v ${i===n-1?'on':''}">${nf(x)}</text><text x="${X(i)}" y="${H-6}" text-anchor="middle" class="dbm-x ${i===n-1?'on':''}">${esc(lab[i])}</text>`).join('')}</svg></div>`;}
+
+/* ======================= Grille : cartes avec icônes (bateau, lieu, action conseillée, pastilles des capteurs à regarder) ======================= */
+I.nav='<path d="M3 11L22 2L13 21L11 13L3 11Z"/>';
+const placeTxt=id=>{const B=berth(id);if(V[id]&&atSea(id))return [`En navigation ${gps(id).where.replace(/^Au large/,'au large')}`,'nav'];return [B.port.replace(' · ',', '),'anchor'];};
+function actTxt(id){if(!V[id]){const p=anyProb(id);return p?p.txt:'';}const bad=devicesOf(id).filter(d=>d.s[0]!=='ok');if(!bad.length)return'';
+  if(bad.length>=6)return `${bad.length} capteurs à vérifier`;const r=typeof boatRecos==='function'?boatRecos(id)[0]:null;return r?r.t:`Vérifier : ${bad[0].n.toLowerCase()}`;}
+function card3(id,name){const v=V[id],[pl,pi]=placeTxt(id),a=actTxt(id),bad=v?devicesOf(id).filter(d=>d.s[0]!=='ok').sort((p,q)=>RANK[p.s[0]]-RANK[q.s[0]]):[];
+  return `<article class="gc" data-capboat="${id}"><div class="gc-h"><span class="gc-b">${ic('boat',18)}</span><a class="gc-n" href="#capteurs" data-capboat="${id}">${esc(name)}</a>${cMore(id)}</div>
+    <div class="gc-p">${ic(pi,14)}<span>${esc(pl)}</span></div>
+    ${a?`<span class="gc-a">${ic('sparkle',14)}<span>${esc(a)}</span></span>`:''}
+    ${bad.length?`<div class="gc-d">${bad.slice(0,6).map(d=>`<span class="bdot" data-gosen="${id}|${d.k}" role="button" tabindex="0" aria-label="${esc(d.n)} : ${esc(d.main(v))}, ${STL[d.s[0]]}" data-tip="${esc(d.main(v))} · ${esc(d.s[1])}|${esc(name)} · ${esc(d.n)}">${sDot(d.k,v,d.s[0],30)}</span>`).join('')}${bad.length>6?`<span class="muted">+${bad.length-6}</span>`:''}</div>`:''}</article>`;}
+function gridV2(rows,RL){const rl=RL.filter(x=>S.cf==='all'||x.w===S.cf),all=rows.map(r=>[r.b.id,r.b.name]).concat(S.cf==='sea'||S.cf==='pred'?[]:rl.map(x=>[x.R.id,x.R.name])),shown=all.slice(0,S.clim+5);
+  return `<div class="gcg">${shown.map(([id,n])=>card3(id,n)).join('')}</div>${all.length>shown.length?`<button class="btn btn-ghost more" data-cmore>Afficher 15 bateaux de plus · ${all.length-shown.length} restants</button>`:''}`;}
 
 document.body.dataset.layout=S.layout;renderTop();render();fbBtn();tourBoot();
 
