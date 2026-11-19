@@ -4416,7 +4416,7 @@ function pdTraiter(){const A=czAlerts(),n={all:A.length,al:A.filter(a=>a.st==='a
   return `<section class="pd-c pd-tt" aria-labelledby="pdtt"><div class="pd-ch"><div class="pd-ih">${A.length?`<span class="pd-cnt">${A.length}</span>`:''}<div><h3 id="pdtt">À traiter</h3><span>Capteurs hors seuil, à l’heure actuelle</span></div></div>
     <div class="pd-sa">${L.length>3?`<button class="pb-link pd-more" data-czall aria-expanded="${S.cz.all}">${S.cz.all?'Voir moins':(L.length-3===1?'Voir 1 autre':'Voir les '+(L.length-3)+' autres')}</button>`:''}${A.length?`<div class="seg pd-f" role="group" aria-label="Filtrer par état">${fl.map(([k,l])=>`<button data-czf="${k}" aria-pressed="${S.cz.f===k}">${l} <span class="pd-n">${n[k]}</span></button>`).join('')}</div>`:''}</div></div>
     <div class="pd-cb">${!A.length?`<p class="pd-none">${ic('check',20)} Aucun capteur à regarder</p>`:!L.length?`<p class="pd-none">Aucun capteur dans cet état</p>`:
-    `<ul class="pd-al">${(S.cz.all?L:L.slice(0,3)).map(a=>`<li><button class="pd-row" data-czgo="${a.b.id}|${a.k}">${czBadge(a.st)}<b>${esc(a.b.name)}</b><span class="pd-cv">${esc(XS[a.k].l)} : ${czVal(a.k,a.v)}</span><span class="pd-since">depuis ${czWhen(a.t0)}</span>${ic('chev',20)}</button></li>`).join('')}</ul>`}</div></section>`;}
+    `<ul class="pd-al">${(S.cz.all?L:L.slice(0,3)).map(a=>`<li><button class="pd-row" data-czgo="${a.b.id}|${a.k}">${czMark(a.k,a.st)}${czBadge(a.st)}<b>${esc(a.b.name)}</b><span class="pd-cv">${esc(XS[a.k].l)} : ${czVal(a.k,a.v)}</span><span class="pd-since">depuis ${czWhen(a.t0)}</span>${ic('chev',20)}</button></li>`).join('')}</ul>`}</div></section>`;}
 vDashboard=function(){
   const LB='#93c5fd',DK='#1e293b',MD='#3b82f6';
   const ventes=`<section class="pd-c">${pdHead('Mes ventes','A l’heure actuelle',10)}<div class="pd-cb">${pdBars([{l:'Livraison',v:0,c:LB},{l:'Transféré',v:1,c:LB},{l:'Reprises',v:4,c:DK}],4,245,'Mes ventes')}<p class="pd-ft">4 bateaux vendus en 2026</p></div></section>`;
@@ -4449,7 +4449,7 @@ function czCap(b){const id=b.id;
   return (S.pb.big?'':head)+(off?`<p class="cz-offb" role="status">${ic('wifioff',20)}<span><b>Boîtier hors ligne</b> · Dernière valeur reçue le ${czAt(czT(id))}</span></p>`:'')
     +F.map(f=>{const open=S.cz.fam===f.n&&S.cz.keys.length;
       return `<section class="pb-c cz-fam"><div class="pb-ch"><h3>${f.n}</h3>${infoFamBtn(CZ_FID[f.n])}<span class="cz-sum ${f.al?'is-al':f.wa?'is-wa':'is-ok'}">${f.al||f.wa?ic('alert',18)+[f.al?f.al+' en alerte':'',f.wa?f.wa+' à surveiller':''].filter(Boolean).join(' · '):ic('check',18)+'tout est normal'}</span></div>
-        <div class="cz-rows">${f.L.map(x=>{const on=open&&S.cz.keys.includes(x.k);return `<button class="cz-row ${on?'on':''}" data-czk="${x.k}" data-czfam="${f.n}" aria-pressed="${!!on}" aria-expanded="${!!on}"><span class="cz-ic">${ic(CZ_IC[x.k]||'pulse',22)}</span><span class="cz-n">${esc(XS[x.k].l)}</span><span class="cz-v">${czVal(x.k,x.v)}</span>${czBadge(x.st)}<span class="cz-chev">${ic(on?'chevup':'chevdown',20)}</span></button>`;}).join('')}</div>
+        <div class="cz-rows">${f.L.map(x=>{const on=open&&S.cz.keys.includes(x.k);return `<button class="cz-row ${on?'on':''}" data-czk="${x.k}" data-czfam="${f.n}" aria-pressed="${!!on}" aria-expanded="${!!on}">${czMark(x.k,x.st)}<span class="cz-n">${esc(XS[x.k].l)}</span><span class="cz-v">${czVal(x.k,x.v)}</span>${czBadge(x.st)}<span class="cz-chev">${ic(on?'chevup':'chevdown',20)}</span></button>`;}).join('')}</div>
         ${open?`<div id="explorer" class="cz-cv ${off?'cz-off':''}" data-boat="${id}">${czPanel(id)}</div>`:''}</section>`;}).join('');}
 /* panneau courbe(s) sous la famille : reprend le zoom, le survol et les courbes superposées de l'exploratoire */
 function czPanel(id){exNowFor(id);for(const k in XEX)delete XEX[k];S.ex.boat=id;S.ex.show=S.cz.keys.slice();if(czOff(id)&&S.cz.offPer!==id){S.ex.per='mois';S.ex.y=2026;S.ex.m=10;S.cz.offPer=id;}if(S.ex.per!=='mois')S.ex.per='7j';if(S.ex.show.length<2)S.ex.mode='cartes';
@@ -4532,7 +4532,7 @@ function pSearch(qRaw){const q=norm(qRaw.trim()).replace(/[’'`]/g,' '),G=[];if
     return {i:'boat',h:hl(b.name,q),sub:`${esc(b.owner||'Sans client')} · ${esc(b.status)}${b.model?' · '+hl(b.model,q):''}${hinHit?' · HIN '+hl(b.hin,q):''}${ordHit?' · commande '+hl(b.order,q):''}`,go:()=>pOpenBoat(b.id)};})});
   const owners=[...new Set(B.map(b=>b.owner).filter(Boolean))].filter(o=>norm(o).includes(q)).slice(0,4);
   if(owners.length)G.push({t:'Clients',items:owners.map(o=>{const n=B.filter(b=>b.owner===o);return {i:'user',h:hl(o,q),sub:n.map(b=>esc(b.name)).join(', '),go:()=>pOpenClient(o)};})});
-  if(sens.length)G.push({t:'Capteurs',items:sens.slice(0,6).map(x=>({i:'pulse',h:`${esc(x.b.name)} › <b>${esc(XS[x.k].l)}</b> : ${czVal(x.k,x.v)}`,sub:`${CZ_ST[x.st][0]} · famille ${esc(czFamOf(x.k))} · ouvrir la courbe`,st:CZ_STDOT[x.st],go:()=>pOpenCurve(x.b.id,x.k)}))});
+  if(sens.length)G.push({t:'Capteurs',items:sens.slice(0,6).map(x=>({i:'pulse',h:`${esc(x.b.name)} › <b>${esc(XS[x.k].l)}</b> : ${czVal(x.k,x.v)}`,sub:`${CZ_ST[x.st][0]} · famille ${esc(czFamOf(x.k))} · ouvrir la courbe`,st:CZ_STDOT[x.st],mk:czMark(x.k,x.st),go:()=>pOpenCurve(x.b.id,x.k)}))});
   return G;}
 syncSearchBar=function(){const q=document.getElementById('gq');if(!q)return;GS.global=true;q.placeholder='Rechercher un bateau, un client, un HIN, un capteur…';q.setAttribute('aria-label','Rechercher un bateau, un client, un HIN ou un capteur');if(document.activeElement!==q)q.value='';GS.q=q.value;};
 renderResults=function(){const box=document.getElementById('gres');if(!box)return;GS.global=true;if(!GS.open){box.hidden=true;return;}
@@ -4540,7 +4540,7 @@ renderResults=function(){const box=document.getElementById('gres');if(!box)retur
   if(!q)html=`<div class="gsec gtip">${ic('search',18)}<span>Cherchez un bateau (nom, modèle, HIN, n° de commande), un client, ou le capteur d’un bateau : « batterie Princess 2 ».</span></div>`;
   else{const G=pSearch(q);
     if(!G.length)html=`<div class="gsec"><div class="gempty">Aucun résultat pour « ${esc(q)} ».</div><div class="gt">La recherche porte sur</div><ul class="gtypes"><li><b>Bateaux</b> : nom, modèle, n° de coque (HIN), n° de commande</li><li><b>Clients</b> : nom</li><li><b>Capteurs</b> d’un bateau : « batterie Princess 2 »</li></ul></div>`;
-    else{let n=0;html=G.map(g=>`<div class="gsec"><div class="gt">${esc(g.t)}</div>${g.items.map(it=>{GS.items.push(it);const k=n++;return `<button class="gitem ${k===GS.sel?'on':''}" data-gi="${k}" role="option" aria-selected="${k===GS.sel}"><span class="gi">${ic(it.i,20)}</span><span class="gx"><span class="gh">${it.h}</span><span class="gs">${it.sub}</span></span></button>`;}).join('')}</div>`).join('');}}
+    else{let n=0;html=G.map(g=>`<div class="gsec"><div class="gt">${esc(g.t)}</div>${g.items.map(it=>{GS.items.push(it);const k=n++;return `<button class="gitem ${k===GS.sel?'on':''}" data-gi="${k}" role="option" aria-selected="${k===GS.sel}">${it.mk||`<span class="gi">${ic(it.i,20)}</span>`}<span class="gx"><span class="gh">${it.h}</span><span class="gs">${it.sub}</span></span></button>`;}).join('')}</div>`).join('');}}
   box.innerHTML=html;box.hidden=false;const on=box.querySelector('.gitem.on');if(on)on.scrollIntoView({block:'nearest'});};
 {const gq=document.getElementById('gq');if(gq)gq.closest('.gbar').classList.add('pgbar');syncSearchBar();tbBtn();}
 
@@ -4597,7 +4597,7 @@ function ptList(split){const L=pbBoats(),sel=S.pb.sel;
     <div class="pt-th" aria-hidden="true"><span class="pt-c1">Nom du bateau</span><span class="pt-c2">Client</span><span class="pt-c3">Statut</span><span class="pt-c4"></span></div>
     <div class="pt-li">${L.map(row).join('')}</div></section>`;}
 function ptPanel(b){const v=V[b.id],off=czOff(b.id),A=v?czAlerts().filter(a=>a.b.id===b.id):[],ttl=`${esc(b.name)}${b.model?' – '+esc(b.model):''}`;
-  const card=a=>`<article class="pt-n is-${a.st}"><div class="pt-nh"><b>${esc(XS[a.k].l)} <span>(${czVal(a.k,a.v)})</span></b><span class="pt-ns">depuis ${czWhen(a.t0)}</span>${czBadge(a.st)}</div><span class="pt-nb">${ttl}${ptNum(b)?' '+ptNum(b):''}</span><div class="pt-nf"><p>${esc(czWhy(b.id,a.k))}</p><button class="btn btn-out btn-icon" data-czgo="${b.id}|${a.k}" title="Voir la courbe" aria-label="Voir la courbe : ${esc(XS[a.k].l)}">${ic('eye',22)}</button></div></article>`;
+  const card=a=>`<article class="pt-n is-${a.st}"><div class="pt-nh">${czMark(a.k,a.st)}<b>${esc(XS[a.k].l)} <span>(${czVal(a.k,a.v)})</span></b><span class="pt-ns">depuis ${czWhen(a.t0)}</span>${czBadge(a.st)}</div><span class="pt-nb">${ttl}${ptNum(b)?' '+ptNum(b):''}</span><div class="pt-nf"><p>${esc(czWhy(b.id,a.k))}</p><button class="btn btn-out btn-icon" data-czgo="${b.id}|${a.k}" title="Voir la courbe" aria-label="Voir la courbe : ${esc(XS[a.k].l)}">${ic('eye',22)}</button></div></article>`;
   return `<aside class="pt-p" aria-label="Aperçu de ${esc(b.name)}"><header class="pt-ph">${pbLogo(b)}<h2>${ttl}</h2>${pbChip(b.status)}<button class="btn btn-out btn-icon" data-pbdesel title="Fermer l’aperçu" aria-label="Fermer l’aperçu">${ic('x',22)}</button></header>
     <div class="pt-pb"><p class="pt-kv">HIN : <b>${esc(b.hin||'—')}</b>${b.hin?`<button class="btn btn-ghost btn-icon" data-pacopy="${esc(b.hin)}" title="Copier le HIN" aria-label="Copier le HIN ${esc(b.hin)}">${ic('copy',20)}</button>`:''}</p><p class="pt-kv">N° de commande : <b>${esc(b.order||'—')}</b></p>
       <h3>Notifications :</h3>
@@ -4626,6 +4626,25 @@ pFit();
 
 /* guide de chaque famille (le « i » de l'exploratoire) */
 const CZ_FID={'Système':'systeme','Énergie':'energie','Sécurité':'securite','Environnement':'environnement','Usage':'usage'};
+
+/* ======================= PROD : même repère pour un capteur partout (icône dans un cercle, anneau rouge = Alerte, orange = À surveiller, toujours avec le mot) ======================= */
+const czMark=(k,st)=>`<span class="cz-mk is-${st}" aria-hidden="true">${ic(CZ_IC[k]||'pulse',22)}</span>`;
+/* cartes « Capteurs » de la fiche bateau : les capteurs en alerte ressortent et s'ouvrent sur leur courbe */
+function czTiles(b){const v=V[b.id];if(!v)return null;
+  const base=[['eh','Heures moteur'],['battM','Batteries moteur'],['batt','Batterie<br>de service']];
+  const T=base.map(([k,l])=>{if(k==='eh')return {k,l,val:v.eh!=null?`${nf(v.eh)} h`:'—',st:v.eh!=null?'ok':'nd',hours:true};const x=czLast(b.id,k);return {k,l,val:czVal(k,x),st:czState(b.id,k,x)};});
+  czAlerts().filter(a=>a.b.id===b.id&&!T.some(t=>t.k===a.k)).forEach(a=>T.push({k:a.k,l:esc(XS[a.k].l),val:czVal(a.k,a.v),st:a.st}));
+  T.sort((p,q)=>(CZ_R[p.st]<2?CZ_R[p.st]:2)-(CZ_R[q.st]<2?CZ_R[q.st]:2));
+  return T.map(t=>{const hot=t.st==='al'||t.st==='wa',inner=`${czMark(t.k,t.st)}<span>${t.l}</span><b>${t.val}</b>${hot?czBadge(t.st):t.st==='nd'?'<span class="cz-tnd">Pas de donnée</span>':''}`;
+    return t.hours?`<div class="pb-tile cz-t is-${t.st}">${inner}</div>`:`<button class="pb-tile cz-t is-${t.st}" data-czgo="${b.id}|${t.k}" title="Voir la courbe" aria-label="${t.l.replace('<br>',' ')} : ${t.val}${hot?', '+CZ_ST[t.st][0]:''}. Voir la courbe">${inner}</button>`;}).join('');}
+{const vb3=vBateaux;vBateaux=function(){const html=vb3(),b=S.pb.sel?pbBoat(S.pb.sel):null;if(!b||S.pb.view!=='fiche')return html;
+  const tl=czTiles(b);if(!tl)return html;const t=document.createElement('div');t.innerHTML=html;const g=t.querySelector('.pb-tiles');if(g)g.innerHTML=tl;return t.innerHTML;};}
+
+/* notifications de la fiche : mêmes données et même repère que l'aperçu et « À traiter » */
+{const vb4=vBateaux;vBateaux=function(){const html=vb4(),b=S.pb.sel?pbBoat(S.pb.sel):null;if(!b||S.pb.view!=='fiche'||!V[b.id])return html;
+  const A=czAlerts().filter(a=>a.b.id===b.id),t=document.createElement('div');t.innerHTML=html;const ul=t.querySelector('.pb-nl');if(!ul)return html;
+  ul.innerHTML=A.map(a=>`<li class="cz-nli is-${a.st}"><button class="cz-nlb" data-czgo="${b.id}|${a.k}" aria-label="${esc(XS[a.k].l)} : ${czVal(a.k,a.v)}, ${CZ_ST[a.st][0]}. Voir la courbe">${czMark(a.k,a.st)}<span class="cz-nlt"><b>${esc(XS[a.k].l)} <span>(${czVal(a.k,a.v)})</span></b><span>depuis ${czWhen(a.t0)}</span></span>${czBadge(a.st)}</button></li>`).join('');
+  return t.innerHTML;};}
 
 document.body.dataset.layout=S.layout;renderTop();render();fbBtn();tourBoot();
 
