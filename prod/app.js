@@ -4500,6 +4500,14 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target;if(!t)r
 function prodScale(){const r=window.devicePixelRatio||1,z=r>1.05?Math.round(100/r)/100:1;document.body.style.zoom=z===1?'':String(z);document.documentElement.style.setProperty('--iz',String(1/z));}
 prodScale();addEventListener('resize',prodScale);
 
+/* ======================= PROD : barre de gauche à l'identique de l'app actuelle ======================= */
+I.pcol='<path d="M4 4V20M20 12H9M14 7L9 12L14 17"/>';
+tbBtn=function(){document.querySelectorAll('.side > .logo [data-tbtog]').forEach(b=>b.remove());document.querySelectorAll('.side .pfoot, .mobbar').forEach(h=>{if(h.querySelector('[data-tbtog]'))return;const b=document.createElement('button');b.className='tbtog';b.type='button';b.dataset.tbtog='';h.appendChild(b);});tbApply();};
+{const rn=renderNav;renderNav=function(){rn.apply(this,arguments);const me=document.getElementById('me');if(!me)return;const P=PEOPLE[S.user];
+  me.innerHTML=`<span class="pme">${ic('user',26)}<b>${esc(P.n)}</b></span><button class="btn btn-ghost btn-icon pcol" data-pdtoast="Replier le menu (démo)" title="Replier le menu" aria-label="Replier le menu">${ic('pcol',24)}</button><span class="pfoot"></span>`;
+  if(typeof tbBtn==='function')tbBtn();};}
+renderNav();
+
 document.body.dataset.layout=S.layout;renderTop();render();fbBtn();tourBoot();
 
 

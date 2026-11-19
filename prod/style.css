@@ -2657,3 +2657,24 @@ body.is-prod.is-db #main{overflow-y:auto}
 
 /* échelle : la bulle des courbes reste à sa place */
 #tip{zoom:var(--iz,1)}
+/* ===== PROD : barre de gauche comme l'app actuelle ===== */
+body.is-prod .app{grid-template-columns:232px minmax(0,1fr)}
+body.is-prod .side{padding:20px 14px 14px}
+body.is-prod .side>.logo{padding:0 10px 18px;font-size:27px;letter-spacing:0}
+body.is-prod .logo .p{color:#2f55c9;font-weight:400}body.is-prod .logo .s{color:#141b5c;font-weight:600;letter-spacing:.01em}
+body.is-prod .nav-sec{font-size:15px;font-weight:600;letter-spacing:.02em;color:#8b95a7;padding:14px 10px 8px}
+body.is-prod .nav a{font-size:17px;gap:14px;padding:0 10px;min-height:50px;color:var(--ink)}
+body.is-prod .nav a svg{width:26px;height:26px;flex:none}
+body.is-prod .nav a.on{background:#eef2f8;color:#2f55c9;font-weight:500}
+body.is-prod .nav a .cnt{font-size:14px;font-weight:500;min-width:28px;height:22px;border-radius:11px}
+body.is-prod .side .me{background:none;padding:0;gap:6px;margin-top:auto}
+body.is-prod .pme{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:8px;background:var(--line-2);font-size:17px}
+body.is-prod .pme b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.is-prod .pcol{flex:none;width:44px;height:44px;color:var(--ink)}
+body.is-prod .pfoot{display:contents}body.is-prod .pfoot .tbtog{width:32px;height:44px;margin:0}
+body.is-prod .side .me{gap:2px}body.is-prod .pme{gap:10px;padding:0 10px}body.is-prod .pme svg{width:24px;height:24px;flex:none}
+body.is-prod .pcol{width:36px}body.is-prod .pfoot .tbtog{width:26px;opacity:.45}
+/* réglages du prototype : petit bouton en haut à droite de la barre, hors de la ligne du nom */
+body.is-prod .side{position:relative}body.is-prod .pfoot .tbtog{position:absolute;top:8px;right:4px;width:36px;height:36px;opacity:.4}
+body.is-prod .pfoot .tbtog:hover,body.is-prod .pfoot .tbtog:focus-visible,body.is-prod .pfoot .tbtog[aria-pressed="true"]{opacity:1}
+body.is-prod .pfoot .tbtog{width:44px;height:44px;top:2px;right:0}
