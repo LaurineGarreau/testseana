@@ -1,5 +1,10 @@
 [
   {
+    "v": "v52",
+    "date": "2026-11-19",
+    "t": "Espace Prod = l’application proposée aux clients aujourd’hui : menus d’origine, un seul tableau de bord (ventes, stock, inspections, clientèle, connectivité), sans capteurs, recherche globale, essais, IA, guides, délai de réponse, « À régulariser », appel depuis l’alerte ni propositions"
+  },
+  {
     "v": "v51",
     "date": "2026-11-19",
     "t": "Phases Exploratoire / Prod : tout le travail actuel classé en exploratoire, espace Prod (copie de l’app, proposition de ce qui part en production), bouton pour passer de l’un à l’autre ; barre Prototype masquée derrière un bouton discret, Grille avec icônes et filtre « En navigation », panneaux Pilotage allégés, Plan du port en essai"

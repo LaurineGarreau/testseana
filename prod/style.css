@@ -2442,3 +2442,7 @@ body.tb-off #topbar{display:none}
 .seg.phase a{display:inline-flex;align-items:center;min-height:36px;padding:6px 12px;border-radius:8px;font-weight:500;font-size:14px;color:var(--ink-2);text-decoration:none;white-space:nowrap}
 .seg.phase a:hover{color:var(--ink)}
 .seg.phase a[aria-current="page"]{background:var(--panel);color:var(--blue-ink);box-shadow:var(--shadow);font-weight:600}
+
+/* ===== PROD : l'app actuelle, sans les outils exploratoires ===== */
+body.is-prod .gbar,body.is-prod #newscard,body.is-prod .dual-tree,body.is-prod #topbar .tb-user,body.is-prod #topbar .labw,body.is-prod #topbar [data-labs],body.is-prod #topbar .seg[aria-label="Affichage"]{display:none!important}
+body.is-prod .mrt,body.is-prod .mwait,body.is-prod .mc-w{display:none!important}

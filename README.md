@@ -11,9 +11,10 @@ La page d'accueil affiche une double vue : l'app Pro à gauche, l'arborescence S
 ## Phases : Exploratoire et Prod
 
 - **Exploratoire** (`index.html` à la racine) : toutes les idées, à tester et à discuter. C’est là que continuent les essais.
-- **Prod** ([`prod/`](prod/)) : la proposition de ce qui doit être mis en production. Au départ, copie de l’app exploratoire v51 ; on y garde, retire ou ajuste ce qui part en prod.
+- **Prod** ([`prod/`](prod/)) : l’application telle qu’elle est proposée aux clients aujourd’hui (arborescence « Avant ») : menus d’origine, un seul tableau de bord, sans les ajouts exploratoires. C’est la base sur laquelle on ajoutera ce qui doit partir en production.
 - Le bouton « Exploratoire / Prod » de la barre Prototype (engrenage à côté du logo) passe de l’une à l’autre en restant sur le même écran.
 
+| v52 | 19/11/2026 | Espace Prod = l’application proposée aux clients aujourd’hui : menus d’origine, un seul tableau de bord, sans les ajouts exploratoires |
 ## Versions
 
 Chaque version importante est conservée dans `versions/vN/` et listée dans `versions.json`. Les petits ajustements (icône, alignement) sont intégrés à la version suivante sans en créer une nouvelle. Le bouton « Versions » en haut de la page permet de les rouvrir.
