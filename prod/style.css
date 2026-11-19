@@ -2851,3 +2851,11 @@ body.is-prod .pd-fit{height:var(--ph,calc(100vh * var(--iz,1) - 80px));min-heigh
   .pd-k{padding:2px 4px 2px 12px}.pd-k>b{font-size:22px}.pd-kh{font-size:14px}}
 .pd-col{cursor:default;border-radius:6px 6px 0 0}.pd-col:hover i,.pd-col:focus-visible i{filter:brightness(.88)}.pd-col:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 body.is-prod #tip{font-size:15px}body.is-prod #tip>span{font-size:14px}body.is-prod #tip .trow b{font-size:17px}body.is-prod #tip .trow i{width:14px;height:14px;border-radius:3px}
+/* anneau de jauge autour du picto : rempli selon la valeur, gris si tout va bien */
+.cz-mk.has-ring{position:relative;border-color:transparent!important;background:var(--panel)}
+.cz-mk.has-ring.is-al{background:#fdeeee}.cz-mk.has-ring.is-wa{background:#fdf4e7}
+.cz-ring{position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);pointer-events:none}
+.cz-ring .rb{fill:none;stroke:#e5e7eb;stroke-width:3.5}
+.cz-ring .rf{fill:none;stroke:#8a94a6;stroke-width:3.5;stroke-linecap:round}
+.cz-mk.is-al .rf{stroke:#d93636}.cz-mk.is-wa .rf{stroke:#e08a2c}
+.cz-mk.has-ring>svg:not(.cz-ring){position:relative}

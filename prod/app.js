@@ -4449,7 +4449,7 @@ function czCap(b){const id=b.id;
   return (S.pb.big?'':head)+(off?`<p class="cz-offb" role="status">${ic('wifioff',20)}<span><b>Boîtier hors ligne</b> · Dernière valeur reçue le ${czAt(czT(id))}</span></p>`:'')
     +F.map(f=>{const open=S.cz.fam===f.n&&S.cz.keys.length;
       return `<section class="pb-c cz-fam"><div class="pb-ch"><h3>${f.n}</h3>${infoFamBtn(CZ_FID[f.n])}<span class="cz-sum ${f.al?'is-al':f.wa?'is-wa':'is-ok'}">${f.al||f.wa?ic('alert',18)+[f.al?f.al+' en alerte':'',f.wa?f.wa+' à surveiller':''].filter(Boolean).join(' · '):ic('check',18)+'tout est normal'}</span></div>
-        <div class="cz-rows">${f.L.map(x=>{const on=open&&S.cz.keys.includes(x.k);return `<button class="cz-row ${on?'on':''}" data-czk="${x.k}" data-czfam="${f.n}" aria-pressed="${!!on}" aria-expanded="${!!on}">${czMark(x.k,x.st)}<span class="cz-n">${esc(XS[x.k].l)}</span><span class="cz-v">${czVal(x.k,x.v)}</span>${czBadge(x.st)}<span class="cz-chev">${ic(on?'chevup':'chevdown',20)}</span></button>`;}).join('')}</div>
+        <div class="cz-rows">${f.L.map(x=>{const on=open&&S.cz.keys.includes(x.k);return `<button class="cz-row ${on?'on':''}" data-czk="${x.k}" data-czfam="${f.n}" aria-pressed="${!!on}" aria-expanded="${!!on}">${czMark(x.k,x.st,x.v)}<span class="cz-n">${esc(XS[x.k].l)}</span><span class="cz-v">${czVal(x.k,x.v)}</span>${czBadge(x.st)}<span class="cz-chev">${ic(on?'chevup':'chevdown',20)}</span></button>`;}).join('')}</div>
         ${open?`<div id="explorer" class="cz-cv ${off?'cz-off':''}" data-boat="${id}">${czPanel(id)}</div>`:''}</section>`;}).join('');}
 /* panneau courbe(s) sous la famille : reprend le zoom, le survol et les courbes superposées de l'exploratoire */
 function czPanel(id){exNowFor(id);for(const k in XEX)delete XEX[k];S.ex.boat=id;S.ex.show=S.cz.keys.slice();if(czOff(id)&&S.cz.offPer!==id){S.ex.per='mois';S.ex.y=2026;S.ex.m=10;S.cz.offPer=id;}if(S.ex.per!=='mois')S.ex.per='7j';if(S.ex.show.length<2)S.ex.mode='cartes';
@@ -4532,7 +4532,7 @@ function pSearch(qRaw){const q=norm(qRaw.trim()).replace(/[’'`]/g,' '),G=[];if
     return {i:'boat',h:hl(b.name,q),sub:`${esc(b.owner||'Sans client')} · ${esc(b.status)}${b.model?' · '+hl(b.model,q):''}${hinHit?' · HIN '+hl(b.hin,q):''}${ordHit?' · commande '+hl(b.order,q):''}`,go:()=>pOpenBoat(b.id)};})});
   const owners=[...new Set(B.map(b=>b.owner).filter(Boolean))].filter(o=>norm(o).includes(q)).slice(0,4);
   if(owners.length)G.push({t:'Clients',items:owners.map(o=>{const n=B.filter(b=>b.owner===o);return {i:'user',h:hl(o,q),sub:n.map(b=>esc(b.name)).join(', '),go:()=>pOpenClient(o)};})});
-  if(sens.length)G.push({t:'Capteurs',items:sens.slice(0,6).map(x=>({i:'pulse',h:`${esc(x.b.name)} › <b>${esc(XS[x.k].l)}</b> : ${czVal(x.k,x.v)}`,sub:`${CZ_ST[x.st][0]} · famille ${esc(czFamOf(x.k))} · ouvrir la courbe`,st:CZ_STDOT[x.st],mk:czMark(x.k,x.st),go:()=>pOpenCurve(x.b.id,x.k)}))});
+  if(sens.length)G.push({t:'Capteurs',items:sens.slice(0,6).map(x=>({i:'pulse',h:`${esc(x.b.name)} › <b>${esc(XS[x.k].l)}</b> : ${czVal(x.k,x.v)}`,sub:`${CZ_ST[x.st][0]} · famille ${esc(czFamOf(x.k))} · ouvrir la courbe`,st:CZ_STDOT[x.st],mk:czMark(x.k,x.st,x.v),go:()=>pOpenCurve(x.b.id,x.k)}))});
   return G;}
 syncSearchBar=function(){const q=document.getElementById('gq');if(!q)return;GS.global=true;q.placeholder='Rechercher un bateau, un client, un HIN, un capteur…';q.setAttribute('aria-label','Rechercher un bateau, un client, un HIN ou un capteur');if(document.activeElement!==q)q.value='';GS.q=q.value;};
 renderResults=function(){const box=document.getElementById('gres');if(!box)return;GS.global=true;if(!GS.open){box.hidden=true;return;}
@@ -4592,7 +4592,7 @@ exMeasure=function(cards){const el=document.getElementById('explorer');let w=el&
 const ptNum=b=>b.order?'#'+String(b.order).replace(/\D/g,'').slice(-3):'';
 const ptCnt=b=>V[b.id]?czAlerts().filter(a=>a.b.id===b.id).length:0;
 function ptList(split){const L=pbBoats(),sel=S.pb.sel;
-  const row=b=>{const n=ptCnt(b),on=b.id===sel;return `<button class="pt-row ${on?'on':''}" data-pbsel="${b.id}" aria-pressed="${on}"><span class="pt-c1">${pbLogo(b)}<b>${esc(b.name)}</b>${b.model?`<span class="pt-m">${esc(b.model)}</span>`:''}${ptNum(b)?`<span class="pt-m">${ptNum(b)}</span>`:''}</span><span class="pt-c2">${esc(b.owner||'—')}</span><span class="pt-c3">${pbChip(b.status)}</span><span class="pt-c4">${V[b.id]?czAlerts().filter(x=>x.b.id===b.id).map(x=>`<span class="pt-mk" title="${esc(XS[x.k].l)} : ${CZ_ST[x.st][0]}">${czMark(x.k,x.st)}<span class="sr">${esc(XS[x.k].l)} : ${CZ_ST[x.st][0]}</span></span>`).join(''):''}${n?`<span class="pb-cnt" aria-label="${n} notification${n>1?'s':''}">${n}</span>`:''}</span></button>`;};
+  const row=b=>{const n=ptCnt(b),on=b.id===sel;return `<button class="pt-row ${on?'on':''}" data-pbsel="${b.id}" aria-pressed="${on}"><span class="pt-c1">${pbLogo(b)}<b>${esc(b.name)}</b>${b.model?`<span class="pt-m">${esc(b.model)}</span>`:''}${ptNum(b)?`<span class="pt-m">${ptNum(b)}</span>`:''}</span><span class="pt-c2">${esc(b.owner||'—')}</span><span class="pt-c3">${pbChip(b.status)}</span><span class="pt-c4">${V[b.id]?czAlerts().filter(x=>x.b.id===b.id).map(x=>`<span class="pt-mk" title="${esc(XS[x.k].l)} : ${CZ_ST[x.st][0]}">${czMark(x.k,x.st,x.v)}<span class="sr">${esc(XS[x.k].l)} : ${CZ_ST[x.st][0]}</span></span>`).join(''):''}${n?`<span class="pb-cnt" aria-label="${n} notification${n>1?'s':''}">${n}</span>`:''}</span></button>`;};
   return `<section class="pt-l" aria-labelledby="ptt"><div class="pt-h"><h1 id="ptt">Mes bateaux <span>${L.length}</span></h1><button class="btn btn-out btn-icon pt-ib" data-pdtoast="Filtres (démo)" title="Filtrer" aria-label="Filtrer">${ic('filter',22)}</button><button class="btn btn-pri btn-icon pt-ib" data-pdtoast="Ajouter un bateau (démo)" title="Ajouter un bateau" aria-label="Ajouter un bateau">${ic('boat',22)}</button></div>
     <div class="pt-th" aria-hidden="true"><span class="pt-c1">Nom du bateau</span><span class="pt-c2">Client</span><span class="pt-c3">Statut</span><span class="pt-c4"></span></div>
     <div class="pt-li">${L.map(row).join('')}</div></section>`;}
@@ -4628,14 +4628,15 @@ pFit();
 const CZ_FID={'Système':'systeme','Énergie':'energie','Sécurité':'securite','Environnement':'environnement','Usage':'usage'};
 
 /* ======================= PROD : même repère pour un capteur partout (icône dans un cercle, anneau rouge = Alerte, orange = À surveiller, toujours avec le mot) ======================= */
-const czMark=(k,st)=>`<span class="cz-mk is-${st}" aria-hidden="true">${ic(CZ_IC[k]||'pulse',22)}</span>`;
+const czFrac=(k,v)=>{if(v==null||isNaN(v))return null;const c=XS[k];if(!c||c.bin)return null;if(c.u==='%')return v/100;if(k==='sig')return v/5;if(k==='batt'||k==='battM')return (v-11)/2;return null;};
+const czMark=(k,st,v)=>{const f=czFrac(k,v);if(f==null)return `<span class="cz-mk is-${st}" aria-hidden="true">${ic(CZ_IC[k]||'pulse',22)}</span>`;const C=2*Math.PI*19,p=Math.max(0.04,Math.min(1,f));return `<span class="cz-mk has-ring is-${st}" aria-hidden="true"><svg class="cz-ring" viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" class="rb"/><circle cx="22" cy="22" r="19" class="rf" stroke-dasharray="${(p*C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 22 22)"/></svg>${ic(CZ_IC[k]||'pulse',22)}</span>`;};
 /* cartes « Capteurs » de la fiche bateau : les capteurs en alerte ressortent et s'ouvrent sur leur courbe */
 function czTiles(b){const v=V[b.id];if(!v)return null;
   const base=[['eh','Heures moteur'],['battM','Batteries moteur'],['batt','Batterie<br>de service']];
-  const T=base.map(([k,l])=>{if(k==='eh')return {k,l,val:v.eh!=null?`${nf(v.eh)} h`:'—',st:v.eh!=null?'ok':'nd',hours:true};const x=czLast(b.id,k);return {k,l,val:czVal(k,x),st:czState(b.id,k,x)};});
-  czAlerts().filter(a=>a.b.id===b.id&&!T.some(t=>t.k===a.k)).forEach(a=>T.push({k:a.k,l:esc(XS[a.k].l),val:czVal(a.k,a.v),st:a.st}));
+  const T=base.map(([k,l])=>{if(k==='eh')return {k,l,val:v.eh!=null?`${nf(v.eh)} h`:'—',st:v.eh!=null?'ok':'nd',hours:true};const x=czLast(b.id,k);return {k,l,val:czVal(k,x),st:czState(b.id,k,x),v:x};});
+  czAlerts().filter(a=>a.b.id===b.id&&!T.some(t=>t.k===a.k)).forEach(a=>T.push({k:a.k,l:esc(XS[a.k].l),val:czVal(a.k,a.v),st:a.st,v:a.v}));
   T.sort((p,q)=>(CZ_R[p.st]<2?CZ_R[p.st]:2)-(CZ_R[q.st]<2?CZ_R[q.st]:2));
-  return T.map(t=>{const hot=t.st==='al'||t.st==='wa',inner=`${czMark(t.k,t.st)}<span>${t.l}</span><b>${t.val}</b>${hot?czBadge(t.st):t.st==='nd'?'<span class="cz-tnd">Pas de donnée</span>':''}`;
+  return T.map(t=>{const hot=t.st==='al'||t.st==='wa',inner=`${czMark(t.k,t.st,t.v)}<span>${t.l}</span><b>${t.val}</b>${hot?czBadge(t.st):t.st==='nd'?'<span class="cz-tnd">Pas de donnée</span>':''}`;
     return t.hours?`<div class="pb-tile cz-t is-${t.st}">${inner}</div>`:`<button class="pb-tile cz-t is-${t.st}" data-czgo="${b.id}|${t.k}" title="Voir la courbe" aria-label="${t.l.replace('<br>',' ')} : ${t.val}${hot?', '+CZ_ST[t.st][0]:''}. Voir la courbe">${inner}</button>`;}).join('');}
 {const vb3=vBateaux;vBateaux=function(){const html=vb3(),b=S.pb.sel?pbBoat(S.pb.sel):null;if(!b||S.pb.view!=='fiche')return html;
   const tl=czTiles(b);if(!tl)return html;const t=document.createElement('div');t.innerHTML=html;const g=t.querySelector('.pb-tiles');if(g)g.innerHTML=tl;return t.innerHTML;};}
@@ -4657,8 +4658,8 @@ function czWord(k,v){if(v==null||isNaN(v))return 'Pas de donnée';
   return fv(k,v);}
 /* la carte (aperçu, fiche, page Notifications) ou la ligne (À traiter) */
 function czNote(b,a,o){o=o||{};const name=esc(XS[a.k].l),val=czWord(a.k,a.v),since=`depuis ${czWhen(a.t0)}`,bt=`${esc(b.name)}${b.model?' – '+esc(b.model):''}${ptNum(b)?' '+ptNum(b):''}`;
-  if(o.form==='row')return `<li><button class="pd-row" data-czgo="${b.id}|${a.k}">${czMark(a.k,a.st)}${czBadge(a.st)}<b>${esc(b.name)}</b><span class="pd-cv">${name} : ${val}</span><span class="pd-since">${since}</span>${ic('chev',20)}</button></li>`;
-  return `<article class="czn"><div class="czn-h">${czMark(a.k,a.st)}<div class="czn-t"><b>${name} <span>(${val})</span></b><span>${since}</span></div>${czBadge(a.st)}</div>
+  if(o.form==='row')return `<li><button class="pd-row" data-czgo="${b.id}|${a.k}">${czMark(a.k,a.st,a.v)}${czBadge(a.st)}<b>${esc(b.name)}</b><span class="pd-cv">${name} : ${val}</span><span class="pd-since">${since}</span>${ic('chev',20)}</button></li>`;
+  return `<article class="czn"><div class="czn-h">${czMark(a.k,a.st,a.v)}<div class="czn-t"><b>${name} <span>(${val})</span></b><span>${since}</span></div>${czBadge(a.st)}</div>
     ${o.boat?`<span class="czn-b">${bt}</span>`:''}<div class="czn-f"><p>${esc(czWhy(b.id,a.k))}</p><button class="btn btn-out btn-icon" data-czgo="${b.id}|${a.k}" title="Voir la courbe" aria-label="Voir la courbe : ${name}">${ic('eye',22)}</button></div></article>`;}
 /* page Notifications : toutes les notifications capteur du parc, dans l'ordre de « À traiter » */
 vNotifs=function(){const A=czAlerts();
