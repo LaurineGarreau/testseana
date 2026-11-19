@@ -4705,6 +4705,41 @@ function pbSubs(b){const s=PB_SUB[b.id];
   if(gl)gl.insertAdjacentHTML('afterend',pbSubs(b));else{const col=t.querySelector('.pb-col');if(col)col.insertAdjacentHTML('beforeend',pbSubs(b));}
   return t.innerHTML;};}
 
+/* ======================= PROD : Activités du bateau (comme l'app actuelle), ouvertes depuis la fiche ======================= */
+I.bookmark='<path d="M19 21L12 16L5 21V5C5 3.9 5.9 3 7 3H17C18.1 3 19 3.9 19 5V21Z"/>';
+const PBA_TOWN={b2:'Les Sables-d’Olonne',b3:'Saint-Gilles-Croix-de-Vie',b4:'La Rochelle',b6:'Les Sables-d’Olonne',b7:'Pornic'};
+const pbaCo=(la,lo)=>`${Math.abs(la).toFixed(4)}°${la>=0?'N':'S'} ${Math.abs(lo).toFixed(4)}°${lo>=0?'E':'W'}`;
+const PBA_TRIPS=[['8 nov. 2026 à 10:12','8 nov. 2026 à 13:40','3 h 28 min','2 h 51 min','14,2 nm','5,0 kn','11,8 kn',2,[.004,-.006],[.002,-.003]],
+  ['1 nov. 2026 à 14:05','1 nov. 2026 à 15:02','57 min','44 min','4,1 nm','5,6 kn','9,4 kn',1,[.001,-.002],[.003,.001]],
+  ['18 oct. 2026 à 09:30','20 oct. 2026 à 17:15','2 j 7 h','9 h 12 min','48,6 nm','5,3 kn','14,1 kn',4,[-.002,-.004],[.004,.002]]];
+function pbAct(b){const v=V[b.id],A=v?czAlerts().filter(a=>a.b.id===b.id):[],sub=PB_SUB[b.id],off=czOff(b.id),P=pbPos(b.id),town=PBA_TOWN[b.id]||'Port d’attache';
+  const head=`<header class="pb-hd pba-h"><div class="pba-t">${pbLogo(b)}<h2>${esc(b.name)}</h2><button class="btn btn-ghost btn-icon" data-pbtoast="Renommer le bateau (démo)" title="Renommer" aria-label="Renommer le bateau">${ic('edit',20)}</button>${pbChip(b.status)}<span class="pba-chip">${!v?'Sans boîtier':off?'Hors ligne':'Amarré'}</span>${sub?`<span class="pb-subb is-fleet">${ic('anchor',16)}${sub.fleet[0]}</span>`:''}<button class="btn btn-ghost btn-icon pba-x" data-pbback title="Fermer" aria-label="Fermer et revenir à la liste">${ic('x',24)}</button></div>
+    <div class="pba-tabs" role="tablist" aria-label="Fiche du bateau"><button role="tab" aria-selected="false" data-pafiche>Informations</button><button role="tab" aria-selected="true" class="on">Activités</button></div></header>`;
+  const sw=(l,on)=>`<label class="pba-sw"><input type="checkbox" ${on?'checked':''} aria-label="${l}"><span aria-hidden="true"></span></label>`;
+  const top=`<div class="pba-2"><section class="pb-c pba-c pba-port"><p><span>Port de stationnement :</span> <b>À renseigner</b></p><button class="btn btn-ghost btn-icon" data-pbtoast="Renseigner le port de stationnement (démo)" aria-label="Renseigner le port de stationnement">${ic('edit',20)}</button></section>
+    <section class="pb-c pba-c pba-port"><p><b>Accès propriétaire</b></p>${sw('Accès propriétaire',true)}</section></div>`;
+  const alert=`<section class="pb-c pba-c"><div class="pba-ch"><h3>Dernière alerte reçue</h3><span class="pba-cnt">${ic('alert',20)} ${A.length} alerte${A.length>1?'s':''}</span><a class="btn btn-out pba-more" href="#notifications">Voir tout ${ic('chev',18)}</a></div>
+    ${!v?`<p class="pa-void">${ic('wifioff',22)} Ce bateau n’envoie pas encore de données</p>`:A.length?czNote(b,A[0]):`<p class="pa-ok">${ic('check',20)} Aucune alerte en cours</p>`}
+    <button class="pb-link pba-thr" data-pbtoast="Paramètres des seuils (démo)">Paramètres des seuils ${ic('gear',20)}</button></section>`;
+  const favK=v?czFams(b.id).flatMap(f=>f.L).filter(x=>x.st!=='nd').sort((p,q)=>CZ_R[p.st]-CZ_R[q.st]).slice(0,2):[];
+  const fav=`<section class="pb-c pba-c"><div class="pba-ch"><h3>Capteurs favoris</h3>${v?`<button class="btn btn-out pba-more" data-pacap>Tous les capteurs</button>`:''}</div>
+    ${favK.length?`<div class="pba-favs">${favK.map(x=>`<button class="pba-fav" data-czgo="${b.id}|${x.k}" aria-label="${esc(XS[x.k].l)} : ${czWord(x.k,x.v)}, ${CZ_ST[x.st][0]}. Voir la courbe"><span class="pba-fh">${czMark(x.k,x.st,x.v)}<span class="pba-ft"><b>${czWord(x.k,x.v)}</b><span>${esc(XS[x.k].l)}</span></span><span class="pba-bm" aria-hidden="true">${ic('bookmark',22)}</span></span><span class="pba-ff">${czBadge(x.st)}<span>${off?'le '+czAt(czT(b.id)):'il y a 18 min'}</span></span></button>`).join('')}</div>`:`<p class="pa-void">${ic('info',20)} Aucun capteur favori</p>`}</section>`;
+  const trips=`<section class="pb-c pba-c"><div class="pba-ch"><h3>Vos derniers trajets</h3>${v?`<span class="pba-cnt">5 trajets</span><button class="btn btn-out pba-more" data-pbtoast="Tous les trajets (démo)">Voir tout ${ic('chev',18)}</button>`:''}</div>
+    ${v?PBA_TRIPS.map((t,i)=>`<article class="pba-trip ${i===0?'on':''}"><div class="pba-tr"><div><b>${esc(town)}</b><span>${t[0]}</span><span>${pbaCo(P.lat+t[8][0],P.lon+t[8][1])}</span></div><div><b>${esc(town)}</b><span>${t[1]}</span><span>${pbaCo(P.lat+t[9][0],P.lon+t[9][1])}</span></div><span class="pba-tag">Trajet total</span></div>
+      <dl class="pba-st">${[['hist','Totale',t[2]],['boat','Navigation',t[3]],['compass','Distance',t[4]],['gauge','Vitesse moyenne',t[5]],['gauge','Vitesse max',t[6]],['pin','Étapes',t[7]]].map(([i2,l,x])=>`<div><dt>${ic(i2,16)}${l}</dt><dd>${x}</dd></div>`).join('')}</dl></article>`).join(''):`<p class="pa-void">${ic('info',20)} Aucun trajet enregistré</p>`}</section>`;
+  const right=`<section class="pb-c pba-c pba-mapc"><h3>Dernière position connue</h3><div class="pba-mw"><div class="pb-map pba-map" id="pbmap" role="region" aria-label="Carte : dernière position du bateau"></div>
+      <div class="pba-geo"><span><b>Geofence</b><span>Manuel · 100 m</span></span><button class="btn btn-ghost btn-icon" data-pbtoast="Modifier la zone (démo)" aria-label="Modifier la zone de geofence">${ic('edit',20)}</button>${sw('Geofence',false)}</div>
+      <div class="pba-pos">${ic('pin',16)}${pbaCo(P.lat,P.lon)} · ${ic('cal',16)}${esc(P.when)}</div></div></section>
+    <section class="pb-c pba-c"><h3>Réservation</h3><label class="pba-sel"><span class="sr">Délai pour rentrer au port</span><select aria-label="Délai pour rentrer au port"><option>Délai pour rentrer au port</option><option>1 h</option><option>2 h</option><option>4 h</option><option>24 h</option></select></label></section>`;
+  return `<div class="pb pb-big pba-page"><div class="pb-r">${head}<div class="pba"><div class="pba-l">${top}${alert}${fav}${trips}</div><div class="pba-r">${right}</div></div></div></div>`;}
+/* la fiche : carte « Activités » sous Documents */
+{const vb6=vBateaux;vBateaux=function(){const b=S.pb.sel?pbBoat(S.pb.sel):null;if(b&&S.pb.view==='act')return pbAct(b);const html=vb6();if(!b||S.pb.view!=='fiche')return html;
+  const t=document.createElement('div');t.innerHTML=html;const card=`<section class="pb-c pba-actc"><div class="pb-ch"><h3>Activités</h3></div><div class="pb-cb"><button class="btn btn-out pb-btn pb-subg" data-pbact>Voir toutes les activités</button></div></section>`;
+  const docs=[...t.querySelectorAll('.pb-c')].find(c=>{const h=c.querySelector('h3');return h&&h.textContent.trim()==='Documents';});
+  if(docs)docs.insertAdjacentHTML('afterend',card);else{const cols=t.querySelectorAll('.pb-col');if(cols.length)cols[cols.length-1].insertAdjacentHTML('beforeend',card);}
+  return t.innerHTML;};}
+window.addEventListener('click',e=>{const t=e.target.closest&&e.target;if(!t)return;if(t.closest('[data-pbact]')){e.stopPropagation();S.pb.view='act';render();}},true);
+
 document.body.dataset.layout=S.layout;renderTop();render();fbBtn();tourBoot();
 
 
