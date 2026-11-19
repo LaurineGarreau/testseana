@@ -2796,3 +2796,5 @@ button.cz-t:hover{border-color:var(--ink-3)}button.cz-t:focus-visible{outline:2p
 .cz-nlb:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .cz-nlt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.cz-nlt b{font-size:16px;font-weight:600}.cz-nlt b span{font-weight:400}.cz-nlt>span{font-size:14px;color:var(--ink-2)}
 .cz-nli.is-al .cz-nlt b{color:#b42323}.cz-nli.is-wa .cz-nlt b{color:#9a4d00}
+.pt-th,.pt-row{grid-template-columns:minmax(0,2.4fr) minmax(0,1.5fr) minmax(0,1fr) minmax(44px,auto)!important}.pt-c4{gap:6px;align-items:center}.pt-mk .cz-mk{width:34px;height:34px}.pt-mk .cz-mk svg{width:18px;height:18px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pt-th,.pt-row{grid-template-columns:minmax(0,2.4fr) minmax(0,1.5fr) minmax(0,1fr) 136px!important}.pt-split .pt-th,.pt-split .pt-row{grid-template-columns:minmax(0,2.2fr) minmax(0,1.3fr) minmax(0,1fr) 136px!important}
