@@ -4692,6 +4692,19 @@ document.addEventListener('pointermove',e=>{const el=e.target.closest&&e.target.
 document.addEventListener('focusin',e=>{const el=e.target.closest&&e.target.closest('[data-pdtip]');if(el){const r=el.getBoundingClientRect();pdTip(el,r.left+r.width/2,r.top);}});
 document.addEventListener('focusout',e=>{if(pdTipOn&&e.target.closest&&e.target.closest('[data-pdtip]')){pdTipOn=false;hideTip();}});
 
+/* fiche bateau : abonnements Fleet et Insight (comme l'app actuelle) */
+const PB_SUB={b2:{fleet:['Fleet+','14 avr. 2027'],ins:'12 nov. 2027'},b3:{fleet:['Fleet','3 mars 2027'],ins:'3 mars 2027'},b4:{fleet:['Fleet','22 janv. 2027'],ins:null},b6:{fleet:['Fleet+','8 juin 2027'],ins:'8 juin 2027'},b7:{fleet:['Fleet','30 sept. 2027'],ins:null}};
+function pbSubs(b){const s=PB_SUB[b.id];
+  const fleet=s?`<section class="pb-c pb-sub"><div class="pb-ch"><h3>Abonnement Fleet</h3><span class="pb-subb is-fleet">${ic('anchor',16)}${s.fleet[0]}</span></div><div class="pb-cb"><p class="pb-subl"><span>Renouvellement le :</span> <b>${s.fleet[1]}</b></p><button class="btn btn-out pb-btn pb-subg" data-pbtoast="Gérer l’abonnement ${s.fleet[0]} (démo)">Gérer</button></div></section>`
+    :`<section class="pb-c pb-sub"><div class="pb-ch"><h3>Abonnement Fleet</h3><span class="pb-subb is-none">Aucun</span></div><div class="pb-cb"><p class="pb-subl"><span>Ce bateau n’a pas d’abonnement Fleet.</span></p><button class="btn btn-out pb-btn pb-subg" data-pbtoast="Souscrire un abonnement Fleet (démo)">Souscrire</button></div></section>`;
+  const ins=s&&s.ins?`<section class="pb-c pb-sub"><div class="pb-ch"><h3>Abonnement Insight</h3><span class="pb-subb is-ins">${ic('anchor',16)}Insight</span></div><div class="pb-cb"><p class="pb-subl"><span>Prendra fin le :</span> <b>${s.ins}</b></p></div></section>`
+    :`<section class="pb-c pb-sub"><div class="pb-ch"><h3>Abonnement Insight</h3><span class="pb-subb is-none">Aucun</span></div><div class="pb-cb"><p class="pb-subl"><span>Ce bateau n’a pas d’abonnement Insight.</span></p></div></section>`;
+  return fleet+ins;}
+{const vb5=vBateaux;vBateaux=function(){const html=vb5(),b=S.pb.sel?pbBoat(S.pb.sel):null;if(!b||S.pb.view!=='fiche')return html;
+  const t=document.createElement('div');t.innerHTML=html;const gl=[...t.querySelectorAll('.pb-c')].find(c=>{const h=c.querySelector('h3');return h&&h.textContent.trim()==='Gestion locative';});
+  if(gl)gl.insertAdjacentHTML('afterend',pbSubs(b));else{const col=t.querySelector('.pb-col');if(col)col.insertAdjacentHTML('beforeend',pbSubs(b));}
+  return t.innerHTML;};}
+
 document.body.dataset.layout=S.layout;renderTop();render();fbBtn();tourBoot();
 
 

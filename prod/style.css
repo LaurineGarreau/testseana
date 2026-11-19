@@ -2859,3 +2859,8 @@ body.is-prod #tip{font-size:15px}body.is-prod #tip>span{font-size:14px}body.is-p
 .cz-ring .rf{fill:none;stroke:#8a94a6;stroke-width:3.5;stroke-linecap:round}
 .cz-mk.is-al .rf{stroke:#d93636}.cz-mk.is-wa .rf{stroke:#e08a2c}
 .cz-mk.has-ring>svg:not(.cz-ring){position:relative}
+/* abonnements dans la fiche bateau */
+.pb-subb{display:inline-flex;align-items:center;gap:5px;min-height:28px;padding:0 10px;border-radius:999px;font-size:15px;font-weight:500;flex:none}
+.pb-subb.is-fleet{background:#fff4e0;color:#9a5300}.pb-subb.is-ins{background:#e7f6ec;color:#17693a}.pb-subb.is-none{background:var(--line-2);color:var(--ink-2)}
+.pb-subl{margin:0 0 12px;font-size:17px}.pb-subl span{color:var(--ink-2)}.pb-subl b{font-weight:500;color:var(--ink)}
+.pb-sub .pb-cb{padding-bottom:4px}.pb-subg{width:100%}
