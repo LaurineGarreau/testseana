@@ -2628,3 +2628,5 @@ body.is-prod #explorer svg.xp .vlt{font-size:15px}
 .pd-sa{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.pd-more{margin:0}.pd-in{max-height:300px}
 /* Prod : le tableau de bord défile (le blocage « un écran » vient de l’exploratoire) */
 body.is-prod.is-db #main{overflow-y:auto}
+/* À traiter : une carte de « Mon activité » */
+.pd-tt{margin-bottom:12px;border:1px solid var(--line)}.pd-tt .pd-ch{align-items:center;flex-wrap:wrap}.pd-tt .pd-ih{gap:14px}.pd-tt .pd-cb{padding:12px 18px 14px}

@@ -4413,10 +4413,10 @@ const pdHead=(t,sub,tot)=>`<div class="pd-ch"><div><h3>${t}</h3>${sub?`<span>${s
 const pdBars=(items,max,h,lab)=>`<div class="pd-plot" style="height:${h}px" role="img" aria-label="${esc(lab)} : ${items.map(i=>i.l+' '+i.v).join(', ')}">${items.map(i=>`<div class="pd-col"><i style="height:${i.v?Math.max(4,i.v/max*100):0}%;background:${i.c}${i.thin?';max-width:'+i.thin:''}"></i></div>`).join('')}</div><div class="pd-xl" aria-hidden="true">${items.map(i=>`<span>${i.l}</span>`).join('')}</div>`;
 function pdTraiter(){const A=czAlerts(),n={all:A.length,al:A.filter(a=>a.st==='al').length,wa:A.filter(a=>a.st==='wa').length},L=S.cz.f==='all'?A:A.filter(a=>a.st===S.cz.f);
   const fl=[['all','Tous'],['al','Alerte'],['wa','À surveiller']];
-  return `<section class="pd-sec pd-tt" aria-labelledby="pdtt"><div class="pd-sh"><h2 id="pdtt">${ic('alert',26)} À traiter</h2>
+  return `<section class="pd-c pd-tt" aria-labelledby="pdtt"><div class="pd-ch"><div class="pd-ih">${A.length?`<span class="pd-cnt">${A.length}</span>`:''}<div><h3 id="pdtt">À traiter</h3><span>Capteurs hors seuil, à l’heure actuelle</span></div></div>
     <div class="pd-sa">${L.length>3?`<button class="pb-link pd-more" data-czall aria-expanded="${S.cz.all}">${S.cz.all?'Voir moins':(L.length-3===1?'Voir 1 autre':'Voir les '+(L.length-3)+' autres')}</button>`:''}${A.length?`<div class="seg pd-f" role="group" aria-label="Filtrer par état">${fl.map(([k,l])=>`<button data-czf="${k}" aria-pressed="${S.cz.f===k}">${l} <span class="pd-n">${n[k]}</span></button>`).join('')}</div>`:''}</div></div>
-    ${!A.length?`<p class="pd-none">${ic('check',20)} Aucun capteur à regarder</p>`:!L.length?`<p class="pd-none">Aucun capteur dans cet état</p>`:
-    `<ul class="pd-al">${(S.cz.all?L:L.slice(0,3)).map(a=>`<li><button class="pd-row" data-czgo="${a.b.id}|${a.k}">${czBadge(a.st)}<b>${esc(a.b.name)}</b><span class="pd-cv">${esc(XS[a.k].l)} : ${czVal(a.k,a.v)}</span><span class="pd-since">depuis ${czWhen(a.t0)}</span>${ic('chev',20)}</button></li>`).join('')}</ul>`}</section>`;}
+    <div class="pd-cb">${!A.length?`<p class="pd-none">${ic('check',20)} Aucun capteur à regarder</p>`:!L.length?`<p class="pd-none">Aucun capteur dans cet état</p>`:
+    `<ul class="pd-al">${(S.cz.all?L:L.slice(0,3)).map(a=>`<li><button class="pd-row" data-czgo="${a.b.id}|${a.k}">${czBadge(a.st)}<b>${esc(a.b.name)}</b><span class="pd-cv">${esc(XS[a.k].l)} : ${czVal(a.k,a.v)}</span><span class="pd-since">depuis ${czWhen(a.t0)}</span>${ic('chev',20)}</button></li>`).join('')}</ul>`}</div></section>`;}
 vDashboard=function(){
   const LB='#93c5fd',DK='#1e293b',MD='#3b82f6';
   const ventes=`<section class="pd-c">${pdHead('Mes ventes','A l’heure actuelle',10)}<div class="pd-cb">${pdBars([{l:'Livraison',v:0,c:LB},{l:'Transféré',v:1,c:LB},{l:'Reprises',v:4,c:DK}],4,160,'Mes ventes')}<p class="pd-ft">4 bateaux vendus en 2026</p></div></section>`;
@@ -4432,8 +4432,8 @@ vDashboard=function(){
   const conn=`<section class="pd-c">${pdHead('Ma connectivité','A l’heure actuelle',6)}<div class="pd-cb">${pdBars([{l:'Connectés',v:5,c:LB},{l:'Non activés',v:1,c:'var(--red)'},{l:'Expirés',v:0,c:LB}],8,150,'Ma connectivité')}<p class="pd-ft pd-ftb">16 % abonnements inactifs</p></div></section>`;
   const rate=(t,v,i)=>`<section class="pd-c pd-rate"><div class="pd-ch"><h3>${t}</h3>${info(i)}</div><b>${v}</b></section>`;
   return `<div class="pd"><div class="pd-top"><h1 class="pd-title">Tableau de bord</h1><button class="btn btn-out pd-filt" data-pdtoast="Filtres (démo)">Filtres ${ic('filter',24)}</button></div>
-    <div class="pd-body">${pdTraiter()}
-    <section class="pd-sec"><div class="pd-sh"><h2>${ic('boat',26)} Mon activité</h2></div><div class="pd-g3">${ventes}${stocks}${insp}</div></section>
+    <div class="pd-body">
+    <section class="pd-sec"><div class="pd-sh"><h2>${ic('boat',26)} Mon activité</h2></div>${pdTraiter()}<div class="pd-g3">${ventes}${stocks}${insp}</div></section>
     <section class="pd-sec"><div class="pd-sh"><h2>${ic('wifi',26)} Connectivité</h2></div><div class="pd-g2">${retro}<div class="pd-st">${conn}<div class="pd-g2b">${rate('Taux d’activation','83 %','Bateaux livrés avec le boîtier activé')}${rate('Taux de renouvellement','100 %','Abonnements renouvelés à leur échéance')}</div></div></div></section>
     <section class="pd-sec"><div class="pd-sh"><h2>${ic('user',26)} Clientèle</h2></div><div class="pd-g2b">${rate('Clients rattachés',String(new Set(S.boats.map(b=>(b.owner||'').toLowerCase()).filter(Boolean)).size),'Propriétaires rattachés à vos bateaux')}${rate('Bateaux suivis',String(S.boats.length),'Bateaux de la concession')}</div></section>
     </div></div>`;};
