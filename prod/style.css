@@ -2444,7 +2444,7 @@ body.tb-off #topbar{display:none}
 .seg.phase a[aria-current="page"]{background:var(--panel);color:var(--blue-ink);box-shadow:var(--shadow);font-weight:600}
 
 /* ===== PROD : l'app actuelle, sans les outils exploratoires ===== */
-body.is-prod .gbar,body.is-prod #newscard,body.is-prod .dual-tree,body.is-prod #topbar .tb-user,body.is-prod #topbar .labw,body.is-prod #topbar [data-labs],body.is-prod #topbar .seg[aria-label="Affichage"]{display:none!important}
+body.is-prod #newscard,body.is-prod .dual-tree,body.is-prod #topbar .tb-user,body.is-prod #topbar .labw,body.is-prod #topbar [data-labs],body.is-prod #topbar .seg[aria-label="Affichage"]{display:none!important}
 body.is-prod .mrt,body.is-prod .mwait,body.is-prod .mc-w{display:none!important}
 
 /* ===== PROD : page Bateaux comme l'app actuelle ===== */
@@ -2678,3 +2678,43 @@ body.is-prod .pcol{width:36px}body.is-prod .pfoot .tbtog{width:26px;opacity:.45}
 body.is-prod .side{position:relative}body.is-prod .pfoot .tbtog{position:absolute;top:8px;right:4px;width:36px;height:36px;opacity:.4}
 body.is-prod .pfoot .tbtog:hover,body.is-prod .pfoot .tbtog:focus-visible,body.is-prod .pfoot .tbtog[aria-pressed="true"]{opacity:1}
 body.is-prod .pfoot .tbtog{width:44px;height:44px;top:2px;right:0}
+/* ===== PROD v55 : recherche universelle ===== */
+body.is-prod .gbar.pgbar{display:block;padding:10px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+body.is-prod .pgbar .gwrap{max-width:none}
+body.is-prod .pgbar .gin{min-height:48px;border-radius:10px;font-size:17px}
+body.is-prod .pgbar .gin input{font-size:17px}
+body.is-prod .pgbar .gres{font-size:16px}
+body.is-prod .pgbar .gt{font-size:14px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:#8b95a7}
+body.is-prod .pgbar .gitem{min-height:56px}body.is-prod .pgbar .gh{font-size:17px}body.is-prod .pgbar .gs{font-size:15px}
+body.is-prod .pgbar .gtip{display:flex;gap:10px;align-items:flex-start;font-size:16px;color:var(--ink-2)}
+body.is-prod .pgbar .gempty{font-size:17px;font-weight:500;margin-bottom:8px}
+.gtypes{margin:6px 0 0;padding-left:20px;font-size:16px;color:var(--ink-2);line-height:1.7}
+/* la barre prend 69 px : les pages pleine hauteur en tiennent compte */
+body.is-prod .pb{height:calc(100vh * var(--iz,1) - 69px)}
+body.is-prod .mg{height:calc(100vh * var(--iz,1) - 69px)}
+/* ===== PROD v55 : aperçu d'un bateau ===== */
+.pa{background:var(--panel);border-radius:12px;border:1px solid var(--line);overflow:hidden}
+.pa-in{flex:1;min-height:0;overflow:auto;padding:20px 22px;display:flex;flex-direction:column;gap:18px}
+.pa-h{display:flex;align-items:center;gap:12px}.pa-t{flex:1;min-width:0}.pa-t h2{margin:0;font-size:22px;font-weight:500}.pa-t span{display:block;font-size:17px;color:var(--ink-2);margin-top:2px}
+.pa-f{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0}
+.pa-f>div{border:1px solid var(--line);border-radius:8px;padding:10px 12px}.pa-f dt{font-size:15px;color:var(--ink-2)}.pa-f dd{margin:2px 0 0;display:flex;align-items:center;gap:6px;font-size:17px;min-height:44px}.pa-f dd span{flex:1;min-width:0;overflow-wrap:anywhere}
+.pa-s{display:flex;flex-direction:column;gap:10px}.pa-s h3{margin:0;font-size:19px;font-weight:500;display:flex;align-items:center;gap:8px}
+.pa-n{display:inline-grid;place-items:center;min-width:26px;height:24px;padding:0 7px;border-radius:999px;background:var(--line-2);font-size:14px;font-weight:600}
+.pa-c{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.pa-ct{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.pa-ct b{font-size:17px;font-weight:500}
+.pa-since{font-size:15px;color:var(--ink-2)}.pa-c p{margin:0;font-size:16px;line-height:1.45}
+.pa-cv{align-self:flex-start;min-height:44px;font-size:16px;gap:8px}
+.pa-void,.pa-ok{display:flex;align-items:center;gap:10px;margin:0;padding:14px;border:1px dashed var(--line);border-radius:10px;font-size:17px;color:var(--ink-2)}
+.pa-ok svg{color:#17693a}
+.pa-ft{display:flex;gap:12px;padding:14px 22px;border-top:1px solid var(--line);background:var(--panel)}.pa-ft .btn{flex:1;gap:8px}
+.pa .pb-it{width:100%}
+/* ===== PROD v55 : capteurs en grand ===== */
+.pb-big{grid-template-columns:minmax(0,1fr)}
+.pbg-h{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-radius:12px 12px 0 0}
+.pbg-t{flex:1;min-width:200px}.pbg-t h2{margin:0;font-size:22px;font-weight:500}.pbg-t span{display:block;font-size:17px;color:var(--ink-2)}
+.pb-big .pb-body{padding:12px}
+@media (max-width:900px){.pa-f{grid-template-columns:1fr}.pa-ft{flex-direction:column}}
+body.is-prod .gbar:not(.pgbar){display:none}
+body.is-prod .gbar.pgbar{display:flex;align-items:center;gap:8px}body.is-prod .pgbar .gwrap{flex:1;min-width:0}
+body.is-prod .pgbar .tbtog{position:static;width:44px;height:44px;opacity:.45;margin:0}
+.cz-bd.is-off{background:var(--line-2);color:var(--ink-2)}

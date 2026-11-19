@@ -1,5 +1,10 @@
 [
   {
+    "v": "v55",
+    "date": "2026-11-19",
+    "t": "Prod · parcours Capteurs étape 1 : recherche universelle, À traiter au tableau de bord, page Bateaux avec aperçu et capteurs en grand, courbe avec seuil et zoom, croiser deux capteurs"
+  },
+  {
     "v": "v54",
     "date": "2026-11-19",
     "t": "Prod · parcours Capteurs étape 1 : À traiter au tableau de bord, capteurs par famille, courbe avec seuil et zoom, croiser deux capteurs"
