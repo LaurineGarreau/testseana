@@ -1,5 +1,10 @@
 [
   {
+    "v": "v53",
+    "date": "2026-11-19",
+    "t": "Prod : page Bateaux à l’identique de l’app actuelle : liste (recherche, statut, notifications), fiche (Localisation sur carte, Équipement, Capteurs, Gestion locative, Notifications, Historique, Documents, barre propriétaire, Préparer la mise en service), vue Capteurs avec « Afficher les capteurs » et courbes de la semaine dernière"
+  },
+  {
     "v": "v52",
     "date": "2026-11-19",
     "t": "Espace Prod = l’application proposée aux clients aujourd’hui : menus d’origine, un seul tableau de bord (ventes, stock, inspections, clientèle, connectivité), sans capteurs, recherche globale, essais, IA, guides, délai de réponse, « À régulariser », appel depuis l’alerte ni propositions"
