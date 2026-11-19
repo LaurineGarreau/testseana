@@ -4449,7 +4449,7 @@ function czCap(b){const id=b.id;
   return (S.pb.big?'':head)+(off?`<p class="cz-offb" role="status">${ic('wifioff',20)}<span><b>Boîtier hors ligne</b> · Dernière valeur reçue le ${czAt(czT(id))}</span></p>`:'')
     +F.map(f=>{const open=S.cz.fam===f.n&&S.cz.keys.length;
       return `<section class="pb-c cz-fam"><div class="pb-ch"><h3>${f.n}</h3>${infoFamBtn(CZ_FID[f.n])}<span class="cz-sum ${f.al?'is-al':f.wa?'is-wa':'is-ok'}">${f.al||f.wa?ic('alert',18)+[f.al?f.al+' en alerte':'',f.wa?f.wa+' à surveiller':''].filter(Boolean).join(' · '):ic('check',18)+'tout est normal'}</span></div>
-        <div class="cz-rows">${f.L.map(x=>{const on=open&&S.cz.keys.includes(x.k);return `<button class="cz-row ${on?'on':''}" data-czk="${x.k}" data-czfam="${f.n}" aria-pressed="${!!on}" aria-expanded="${!!on}">${czMark(x.k,x.st,x.v)}<span class="cz-n">${esc(XS[x.k].l)}</span><span class="cz-v">${czVal(x.k,x.v)}</span>${czBadge(x.st)}<span class="cz-chev">${ic(on?'chevup':'chevdown',20)}</span></button>`;}).join('')}</div>
+        <div class="cz-rows">${f.L.map(x=>{const on=open&&S.cz.keys.includes(x.k);return `<div class="cz-rw"><button class="cz-row ${on?'on':''}" data-czk="${x.k}" data-czfam="${f.n}" aria-pressed="${!!on}" aria-expanded="${!!on}">${czMark(x.k,x.st,x.v)}<span class="cz-n">${esc(czLabel(id,x.k))}</span><span class="cz-v">${czVal(x.k,x.v)}</span>${czBadge(x.st)}<span class="cz-chev">${ic(on?'chevup':'chevdown',20)}</span></button>${czActs(id,x.k)}</div>`;}).join('')}</div>
         ${open?`<div id="explorer" class="cz-cv ${off?'cz-off':''}" data-boat="${id}">${czPanel(id)}</div>`:''}</section>`;}).join('');}
 /* panneau courbe(s) sous la famille : reprend le zoom, le survol et les courbes superposées de l'exploratoire */
 function czPanel(id){exNowFor(id);for(const k in XEX)delete XEX[k];S.ex.boat=id;S.ex.show=S.cz.keys.slice();if(czOff(id)&&S.cz.offPer!==id){S.ex.per='mois';S.ex.y=2026;S.ex.m=10;S.cz.offPer=id;}if(S.ex.per!=='mois')S.ex.per='7j';if(S.ex.show.length<2)S.ex.mode='cartes';
@@ -4657,7 +4657,7 @@ function czWord(k,v){if(v==null||isNaN(v))return 'Pas de donnée';
   if(k==='mvt')return v>=.5?'Présence':'Personne';
   return fv(k,v);}
 /* la carte (aperçu, fiche, page Notifications) ou la ligne (À traiter) */
-function czNote(b,a,o){o=o||{};const name=esc(XS[a.k].l),val=czWord(a.k,a.v),since=`depuis ${czWhen(a.t0)}`,bt=`${esc(b.name)}${b.model?' – '+esc(b.model):''}${ptNum(b)?' '+ptNum(b):''}`;
+function czNote(b,a,o){o=o||{};const name=esc(czLabel(b.id,a.k)),val=czWord(a.k,a.v),since=`depuis ${czWhen(a.t0)}`,bt=`${esc(b.name)}${b.model?' – '+esc(b.model):''}${ptNum(b)?' '+ptNum(b):''}`;
   if(o.form==='row')return `<li><button class="pd-row" data-czgo="${b.id}|${a.k}">${czMark(a.k,a.st,a.v)}${czBadge(a.st)}<b>${esc(b.name)}</b><span class="pd-cv">${name} : ${val}</span><span class="pd-since">${since}</span>${ic('chev',20)}</button></li>`;
   return `<article class="czn"><div class="czn-h">${czMark(a.k,a.st,a.v)}<div class="czn-t"><b>${name} <span>(${val})</span></b><span>${since}</span></div>${czBadge(a.st)}</div>
     ${o.boat?`<span class="czn-b">${bt}</span>`:''}<div class="czn-f"><p>${esc(czWhy(b.id,a.k))}</p><button class="btn btn-out btn-icon" data-czgo="${b.id}|${a.k}" title="Voir la courbe" aria-label="Voir la courbe : ${name}">${ic('eye',22)}</button></div></article>`;}
@@ -4721,9 +4721,9 @@ function pbAct(b){const v=V[b.id],A=v?czAlerts().filter(a=>a.b.id===b.id):[],sub
   const alert=`<section class="pb-c pba-c"><div class="pba-ch"><h3>Dernière alerte reçue</h3><span class="pba-cnt">${ic('alert',20)} ${A.length} alerte${A.length>1?'s':''}</span><a class="btn btn-out pba-more" href="#notifications">Voir tout ${ic('chev',18)}</a></div>
     ${!v?`<p class="pa-void">${ic('wifioff',22)} Ce bateau n’envoie pas encore de données</p>`:A.length?czNote(b,A[0]):`<p class="pa-ok">${ic('check',20)} Aucune alerte en cours</p>`}
     <button class="pb-link pba-thr" data-pbtoast="Paramètres des seuils (démo)">Paramètres des seuils ${ic('gear',20)}</button></section>`;
-  const favK=v?czFams(b.id).flatMap(f=>f.L).filter(x=>x.st!=='nd').sort((p,q)=>CZ_R[p.st]-CZ_R[q.st]).slice(0,2):[];
+  const favK=v?czFavs(b.id).map(k=>{const vv=czLast(b.id,k);return {k,v:vv,st:czState(b.id,k,vv)};}):[];
   const fav=`<section class="pb-c pba-c"><div class="pba-ch"><h3>Capteurs favoris</h3>${v?`<button class="btn btn-out pba-more" data-pacap>Tous les capteurs</button>`:''}</div>
-    ${favK.length?`<div class="pba-favs">${favK.map(x=>`<button class="pba-fav" data-czgo="${b.id}|${x.k}" aria-label="${esc(XS[x.k].l)} : ${czWord(x.k,x.v)}, ${CZ_ST[x.st][0]}. Voir la courbe"><span class="pba-fh">${czMark(x.k,x.st,x.v)}<span class="pba-ft"><b>${czWord(x.k,x.v)}</b><span>${esc(XS[x.k].l)}</span></span><span class="pba-bm" aria-hidden="true">${ic('bookmark',22)}</span></span><span class="pba-ff">${czBadge(x.st)}<span>${off?'le '+czAt(czT(b.id)):'il y a 18 min'}</span></span></button>`).join('')}</div>`:`<p class="pa-void">${ic('info',20)} Aucun capteur favori</p>`}</section>`;
+    ${favK.length?`<div class="pba-favs">${favK.map(x=>`<div class="pba-fav"><button class="pba-fmain" data-czgo="${b.id}|${x.k}" aria-label="${esc(czLabel(b.id,x.k))} : ${czWord(x.k,x.v)}, ${CZ_ST[x.st][0]}. Voir la courbe"><span class="pba-fh">${czMark(x.k,x.st,x.v)}<span class="pba-ft"><b>${czWord(x.k,x.v)}</b><span>${esc(czLabel(b.id,x.k))}</span></span></span><span class="pba-ff">${czBadge(x.st)}<span>${off?'le '+czAt(czT(b.id)):'il y a 18 min'}</span></span></button><button class="btn btn-ghost btn-icon pba-bm cz-bm on" data-czfav="${b.id}|${x.k}" aria-pressed="true" title="Retirer des favoris" aria-label="Retirer ${esc(czLabel(b.id,x.k))} des favoris">${ic('bookmark',22)}</button></div>`).join('')}</div>`:`<p class="pa-void">${ic('bmplus',20)} Aucun capteur favori. Ajoutez-en depuis « Tous les capteurs » avec le signet.</p>`}</section>`;
   const trips=`<section class="pb-c pba-c"><div class="pba-ch"><h3>Vos derniers trajets</h3>${v?`<span class="pba-cnt">5 trajets</span><button class="btn btn-out pba-more" data-pbtoast="Tous les trajets (démo)">Voir tout ${ic('chev',18)}</button>`:''}</div>
     ${v?PBA_TRIPS.map((t,i)=>`<article class="pba-trip ${i===0?'on':''}"><div class="pba-tr"><div><b>${esc(town)}</b><span>${t[0]}</span><span>${pbaCo(P.lat+t[8][0],P.lon+t[8][1])}</span></div><div><b>${esc(town)}</b><span>${t[1]}</span><span>${pbaCo(P.lat+t[9][0],P.lon+t[9][1])}</span></div><span class="pba-tag">Trajet total</span></div>
       <dl class="pba-st">${[['hist','Totale',t[2]],['boat','Navigation',t[3]],['compass','Distance',t[4]],['gauge','Vitesse moyenne',t[5]],['gauge','Vitesse max',t[6]],['pin','Étapes',t[7]]].map(([i2,l,x])=>`<div><dt>${ic(i2,16)}${l}</dt><dd>${x}</dd></div>`).join('')}</dl></article>`).join(''):`<p class="pa-void">${ic('info',20)} Aucun trajet enregistré</p>`}</section>`;
@@ -4739,6 +4739,29 @@ function pbAct(b){const v=V[b.id],A=v?czAlerts().filter(a=>a.b.id===b.id):[],sub
   if(docs)docs.insertAdjacentHTML('afterend',card);else{const cols=t.querySelectorAll('.pb-col');if(cols.length)cols[cols.length-1].insertAdjacentHTML('beforeend',card);}
   return t.innerHTML;};}
 window.addEventListener('click',e=>{const t=e.target.closest&&e.target;if(!t)return;if(t.closest('[data-pbact]')){e.stopPropagation();S.pb.view='act';render();}},true);
+
+/* ======================= PROD : capteurs favoris (ajouter / retirer) et modifier un capteur (nom affiché) ======================= */
+I.bmplus='<path d="M19 21L12 16L5 21V5C5 3.9 5.9 3 7 3H17C18.1 3 19 3.9 19 5V21Z"/><path d="M12 7V13M9 10H15"/>';
+S.czFav=lsGet('sp-czfav',{})||{};S.czName=lsGet('sp-czname',{})||{};
+const czLabel=(id,k)=>S.czName[id+'|'+k]||XS[k].l;
+const czFavs=id=>{if(!S.czFav[id]){S.czFav[id]=V[id]?czFams(id).flatMap(f=>f.L).filter(x=>x.st!=='nd').sort((p,q)=>CZ_R[p.st]-CZ_R[q.st]).slice(0,2).map(x=>x.k):[];}return S.czFav[id];};
+const czIsFav=(id,k)=>czFavs(id).includes(k);
+function czActs(id,k){const f=czIsFav(id,k),n=esc(czLabel(id,k));
+  return `<span class="cz-act"><button class="btn btn-ghost btn-icon" data-czedit="${id}|${k}" title="Modifier le capteur" aria-label="Modifier le capteur ${n}">${ic('edit',20)}</button><button class="btn btn-ghost btn-icon cz-bm ${f?'on':''}" data-czfav="${id}|${k}" aria-pressed="${f}" title="${f?'Retirer des favoris':'Ajouter aux favoris'}" aria-label="${f?'Retirer':'Ajouter'} ${n} ${f?'des':'aux'} favoris">${ic(f?'bookmark':'bmplus',22)}</button></span>`;}
+function czEditOpen(id,k){let h=document.getElementById('czdlg');if(!h){h=document.createElement('div');h.id='czdlg';document.body.appendChild(h);}
+  h.innerHTML=`<div class="pb-dim" data-czclose></div><div class="czd" role="dialog" aria-modal="true" aria-labelledby="czdt"><h2 id="czdt">Modifier le capteur</h2>
+    <label class="czd-f"><span>Nom affiché</span><input id="czdn" type="text" value="${esc(czLabel(id,k))}" autocomplete="off"></label>
+    <p class="czd-n">Nom d’origine : ${esc(XS[k].l)} · famille ${esc(czFamOf(k))}</p>
+    <div class="czd-a"><button class="btn btn-out pb-btn" data-czclose>Annuler</button><button class="btn btn-pri pb-btn" data-czsave="${id}|${k}">Enregistrer</button></div></div>`;
+  const i=document.getElementById('czdn');i.focus();i.select();}
+function czEditClose(){const h=document.getElementById('czdlg');if(h)h.innerHTML='';}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target;if(!t)return;let x;
+  if(x=t.closest('[data-czfav]')){e.stopPropagation();const [id,k]=x.dataset.czfav.split('|'),L=czFavs(id),on=L.includes(k);S.czFav[id]=on?L.filter(y=>y!==k):[...L,k];lsSet('sp-czfav',S.czFav);S.cz.keep=true;render();toast(`${czLabel(id,k)} ${on?'retiré des':'ajouté aux'} favoris`);const b=document.querySelector(`[data-czfav="${id}|${k}"]`);if(b)b.focus({preventScroll:true});return;}
+  if(x=t.closest('[data-czedit]')){e.stopPropagation();const [id,k]=x.dataset.czedit.split('|');czEditOpen(id,k);return;}
+  if(t.closest('[data-czclose]')){czEditClose();return;}
+  if(x=t.closest('[data-czsave]')){const [id,k]=x.dataset.czsave.split('|'),v=(document.getElementById('czdn').value||'').trim();if(v&&v!==XS[k].l)S.czName[id+'|'+k]=v;else delete S.czName[id+'|'+k];lsSet('sp-czname',S.czName);czEditClose();S.cz.keep=true;render();toast('Capteur modifié');return;}
+},true);
+document.addEventListener('keydown',e=>{const h=document.getElementById('czdlg');if(!h||!h.innerHTML)return;if(e.key==='Escape'){czEditClose();}else if(e.key==='Enter'&&e.target.id==='czdn'){e.preventDefault();const s=h.querySelector('[data-czsave]');if(s)s.click();}});
 
 document.body.dataset.layout=S.layout;renderTop();render();fbBtn();tourBoot();
 
