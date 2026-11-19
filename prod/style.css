@@ -2630,3 +2630,27 @@ body.is-prod #explorer svg.xp .vlt{font-size:15px}
 body.is-prod.is-db #main{overflow-y:auto}
 /* À traiter : une carte de « Mon activité » */
 .pd-tt{margin-bottom:12px;border:1px solid var(--line)}.pd-tt .pd-ch{align-items:center;flex-wrap:wrap}.pd-tt .pd-ih{gap:14px}.pd-tt .pd-cb{padding:12px 18px 14px}
+
+/* ===== tableau de bord : mêmes tailles et même hiérarchie que l'app actuelle (mesurées sur la capture) ===== */
+.pd-top{gap:20px;padding:22px 20px 20px;border-bottom:0}
+.pd-title{font-size:30px;font-weight:600;padding:12px 12px;border-radius:8px}
+.pd-filt{min-height:52px;font-size:19px;padding:0 20px;gap:20px}
+.pd-body{padding:10px;gap:12px}
+.pd-sec{padding:38px 20px 22px;border-radius:12px}
+.pd-sh{margin-bottom:40px}.pd-sh h2{font-size:28px;font-weight:600;gap:12px}
+.pd-g3{grid-template-columns:minmax(0,2fr) minmax(0,3fr) minmax(0,3fr)}
+.pd-g2{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+.pd-c{border-radius:8px}
+.pd-ch{padding:22px 20px;min-height:106px;box-sizing:border-box;align-items:flex-start}
+.pd-ch h3{font-size:19px;font-weight:500}.pd-ch span{font-size:17px;margin-top:6px}
+.pd-tot{margin:-22px -20px -22px 0;padding:18px 20px;align-self:stretch}.pd-tot span{font-size:17px}.pd-tot b{font-size:30px;font-weight:600}
+.pd-cb{padding:24px 20px 20px}
+.pd-plot{gap:10px}.pd-xl{gap:10px;margin-top:12px}.pd-xl span{font-size:15px}
+.pd-leg{margin-top:28px;font-size:15px}.pd-ft{font-size:17px;padding-top:24px}
+.pd-ih{gap:20px}.pd-ih h3{font-size:19px}
+.pd-in{max-height:430px;padding:10px}.pd-in li{padding:10px 8px 10px 12px;min-height:100px;box-sizing:border-box}.pd-in li>div{font-size:17px}.pd-in span:not(.pd-todo){margin-top:4px}.pd-todo{font-size:15px}
+.pd-rate .pd-ch{min-height:0;padding:22px 20px 6px}.pd-rate>b{font-size:34px;font-weight:500;padding:0 20px 20px}
+/* À traiter : même hiérarchie qu'une carte (titre 19 px, texte 17 px) */
+.pd-tt{margin-bottom:12px}.pd-tt .pd-ch{min-height:0;align-items:center}.pd-tt .pd-cb{padding:14px 20px 16px}
+.pd-row{min-height:56px;padding:6px 14px;font-size:17px}.pd-row b{font-weight:500}.pd-since{font-size:17px}.pd-row .cz-bd{font-size:15px;min-height:30px}
+.pd-f button{min-height:44px;font-size:17px}.pd-more{font-size:17px}
