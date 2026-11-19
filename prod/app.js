@@ -4609,6 +4609,21 @@ function ptPanel(b){const v=V[b.id],off=czOff(b.id),A=v?czAlerts().filter(a=>a.b
   if(S.pb.view==='apercu'||(S.pb.view==='cap'&&!V[b.id])){S.pb.big=false;return `<div class="pt pt-split">${ptList(true)}${ptPanel(b)}</div>`;}
   return vb();};}
 
+/* ======================= PROD : tout tient dans l'écran (hauteur réelle disponible) + fiche bateau en pleine page ======================= */
+function pFit(){const m=document.getElementById('main'),g=document.querySelector('.pgbar');if(!m)return;const h=m.clientHeight-(g?g.offsetHeight:0);if(h>200)document.documentElement.style.setProperty('--ph',h+'px');}
+addEventListener('resize',()=>requestAnimationFrame(pFit));
+{const vb2=vBateaux;vBateaux=function(){const b=S.pb.sel?pbBoat(S.pb.sel):null,html=vb2();
+  if(!b||S.pb.view!=='fiche')return html;
+  const t=document.createElement('div');t.innerHTML=html;const pb=t.querySelector('.pb');if(!pb)return html;
+  const l=pb.querySelector('.pb-l');if(l)l.remove();pb.classList.add('pb-big','pb-fiche');
+  const hdt=pb.querySelector('.pb-hdt');if(hdt)hdt.insertAdjacentHTML('afterbegin',`<button class="btn btn-ghost btn-icon" data-pbback title="Retour à la liste des bateaux" aria-label="Retour à la liste des bateaux">${ic('back',24)}</button>`);
+  return t.innerHTML;};}
+{const r1=render;render=function(){const r=r1.apply(this,arguments);pFit();return r;};}
+pFit();
+
+/* bouton Avis : dans la barre du haut, il ne cache plus les boutons des pages */
+{const f0=fbBtn;fbBtn=function(){f0.apply(this,arguments);const f=document.getElementById('fbbtn'),g=document.querySelector('.pgbar');if(f&&g&&f.parentElement!==g)g.appendChild(f);};}
+
 document.body.dataset.layout=S.layout;renderTop();render();fbBtn();tourBoot();
 
 

@@ -2750,3 +2750,16 @@ body.is-prod .pt{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;heigh
 @media (max-width:1100px){.pt-split{grid-template-columns:minmax(0,1fr)!important}.pt-split .pt-l{display:none}}
 .pt-split>.pt-l{grid-column:1;grid-row:1}.pt-split>.pt-p{grid-column:2;grid-row:1;position:static;width:auto;max-width:none}@media (max-width:1100px){.pt-split>.pt-p{grid-column:1}}
 .pt-kv{flex-wrap:wrap}
+
+/* ===== PROD : pages Bateaux, Clients, Messages à la hauteur réelle de l'écran, sans défilement de la page ===== */
+body.is-prod .pt,body.is-prod .pb,body.is-prod .mg{height:var(--ph,calc(100vh * var(--iz,1) - 69px))}
+body.is-prod .pt{padding:12px 20px;gap:14px}
+.pt-l{padding:16px 22px 10px}.pt-h{margin-bottom:10px}.pt-th{padding:0 14px 6px}
+.pt-li{gap:8px}.pt-row{min-height:56px;padding:6px 14px}.pt-row.on{padding:5px 13px}
+.pt-ph{padding:12px 16px}.pt-pb{padding:12px 16px;gap:8px}.pt-kv{min-height:30px}
+.pt-n{padding:10px 12px;gap:4px}
+.pt-p .pa-ft{padding:12px 16px}
+/* fiche bateau en pleine page */
+.pb-fiche{grid-template-columns:minmax(0,1fr)!important}
+.pb-fiche .pb-hdt{gap:10px}
+body.is-prod .pgbar .fbbtn{position:static;flex:none;width:44px;min-height:44px;height:44px;box-shadow:none;margin:0}
