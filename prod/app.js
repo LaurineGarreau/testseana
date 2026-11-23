@@ -4461,7 +4461,7 @@ function czPanel(id){exNowFor(id);for(const k in XEX)delete XEX[k];S.ex.boat=id;
     ${two?`<div class="seg" role="group" aria-label="Affichage"><button data-ex-mode="cartes" aria-pressed="${cards}">${ic('grid',18)} Séparés</button><button data-ex-mode="ensemble" aria-pressed="${!cards}">${ic('share',18)} Croiser</button></div>`:many?`<span class="cz-hint">${ic('share',18)} Touchez un autre capteur de la famille pour croiser les courbes</span>`:''}</div>
     <div class="cz-sub"><span>${per}${zoomed?` · zoom : ${lblT(z0)} → ${lblT(z1)}`:''}</span>${zoomed?`<button class="btn btn-out cz-reset" data-ex-z="reset">Voir toute la période</button>`:`<span>Glisser sur la courbe pour choisir une période · molette ou clic pour zoomer</span>`}</div>`;
   const ok=keys.filter(k=>czHist(id,k)&&stats(id,k,z0,z1));
-  if(!cards&&ok.length>=2)return bar+`<section class="cz-card"><div class="cz-ch"><div><h4>${czJoin(ok.map(k=>esc(czLabel(id,k))))}</h4><span>Chaque courbe est ramenée entre son minimum et son maximum pour comparer leurs variations</span></div></div>${overlaySVG(id,ok,z0,z1,300)}
+  if(!cards&&ok.length>=2)return bar+`<section class="cz-card"><div class="cz-ch"><div><h4>${czJoin(ok.map(k=>esc(czLabel(id,k))))}</h4><span>Chaque courbe est ramenée entre son minimum et son maximum pour comparer leurs variations</span></div></div>${overlaySVG(id,ok,z0,z1,czH(true))}
       <div class="cz-leg">${ok.map(k=>`<span><i style="background:var(${XS[k].c})"></i>${esc(czLabel(id,k))}</span>`).join('')}</div></section>`;
   return bar+`<div class="cz-cards ${two&&cards&&wide?'cz-two':''}">${keys.map(k=>czCard(id,k,z0,z1,zoomed)).join('')}</div>`;}
 function czCard(id,k,z0,z1,zoomed){const c=XS[k],h=`<h4>${esc(c.l)}</h4><span>${esc(c.sub)}${c.u&&!c.bin?', en '+esc(c.u):''}</span>`;
@@ -4470,7 +4470,7 @@ function czCard(id,k,z0,z1,zoomed){const c=XS[k],h=`<h4>${esc(c.l)}</h4><span>${
   if(!st)return `<section class="cz-card"><div class="cz-ch"><div>${h}</div><div class="cz-now"><small>Dernière valeur</small><b>—</b></div></div><p class="cz-nod">${ic('info',20)} Aucune donnée sur cette période${S.ex.per==='7j'?` <button class="pb-link" data-ex-per="mois">Voir le mois</button>`:''}</p></section>`;
   const off=czOff(id),now=!zoomed&&!off?xval(id,k,XNOW):null,lv=czLast(id,k);
   const top=now!=null?['Maintenant',fv(k,now)]:off&&!zoomed?['Dernière valeur',czVal(k,lv)]:['Moyenne',st.avg];
-  return `<section class="cz-card"><div class="cz-ch"><div>${h}</div><div class="cz-now"><small>${top[0]}</small><b>${top[1]}</b></div></div>${panelSVG(id,k,z0,z1,240)}
+  return `<section class="cz-card"><div class="cz-ch"><div>${h}</div><div class="cz-now"><small>${top[0]}</small><b>${top[1]}</b></div></div>${panelSVG(id,k,z0,z1,czH(false))}
     <p class="cz-note">${c.bin?`Sur la période : « ${esc(c.bin[1].toLowerCase())} » ${st.avg}`:`Sur la période : min <b>${st.min}</b> · moyenne <b>${st.avg}</b> · max <b>${st.max}</b>`}</p>${off?`<p class="cz-note">${ic('wifioff',16)} Dernière valeur reçue le ${czAt(czT(id))}</p>`:''}</section>`;}
 let CZ_INT=false;{const nt0=niceTicks;niceTicks=function(lo,hi){const r=nt0(lo,hi);if(CZ_INT&&r.ticks.length>1&&r.ticks[1]-r.ticks[0]<1&&hi-lo<=8){const a=Math.floor(lo),b=Math.ceil(hi),t=[];for(let v=a;v<=b;v++)t.push(v);return {ticks:t,lo:a,hi:b};}return r;};}
 {const p0=panelSVG;panelSVG=function(id,k){CZ_INT=XS[k].d===0&&!XS[k].bin;try{return p0.apply(this,arguments);}finally{CZ_INT=false;}};}
@@ -4815,3 +4815,14 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;c
 /* Page Capteurs : vue en cartes ou en liste (choix mémorisé) */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cview2]');if(!b)return;S.cview=b.dataset.cview2;try{localStorage.setItem('sp-cview',S.cview)}catch(_){}render();});
 
+
+/* ======================= PROD : les courbes remplissent tout le panneau (largeur et hauteur), surtout en mode agrandi ======================= */
+function czSideEx(){const el=document.getElementById('explorer');return el&&el.closest('.cz-side')?el:null;}
+{const m0=exMeasure;exMeasure=function(cards){const el=czSideEx();if(!el||!el.clientWidth)return m0.apply(this,arguments);
+  let w=el.clientWidth;if(cards&&w>=760&&S.ex.show.length>1)w=(w-14)/2;w-=36;XW=Math.max(300,Math.min(2400,Math.round(w)));XL=XW<480?40:50;};}
+function czH(one){const el=czSideEx(),H=el?el.clientHeight:0;if(!H)return one?300:240;
+  if(one)return Math.max(300,H-250);
+  const n=S.ex.show.length,cols=n>1&&el.clientWidth>=760?2:1,rows=Math.ceil(n/cols);
+  return Math.max(220,Math.round((H-140)/rows)-150);}
+{const r3=render;render=function(){const out=r3.apply(this,arguments);if(czSideEx())renderExplorer();return out;};}
+{let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(czSideEx())renderExplorer();},150);});}
