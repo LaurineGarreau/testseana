@@ -854,13 +854,13 @@ function vCapteursGrid(){
     ${zoom}
     ${S.cview==='carte'?parcMapHTML():`<section class="card"><div class="card-b" style="display:flex;flex-direction:column;gap:12px">
       <div class="cfbar">
-        <div class="seg cfseg" role="group" aria-label="Filtrer par état">${[['all','Tous',B.length+RL.length],['crit','Alerte',cnt('crit')],['warn','À surveiller',cnt('warn')],['ok','OK',cnt('ok')],['sea','En navigation',B.filter(b=>atSea(b.id)).length]].concat(S.pmode==='fondu'&&S.offer>=3?[['pred','Pannes probables',PRED.length]]:[]).map(([id,l,n])=>`<button data-cf="${id}" aria-pressed="${S.cf===id}">${id==='pred'?ic('sparkle',14)+' ':''}${l} <span class="cfn">${n}</span></button>`).join('')}</div>
+        <div class="seg cfseg" role="group" aria-label="Filtrer par état">${[['all','Tous',B.length+RL.length],['crit','Alerte',cnt('crit')],['warn','À surveiller',cnt('warn')],['ok','OK',cnt('ok')],['sea','En navigation',B.filter(b=>atSea(b.id)).length]].concat(S.pmode==='fondu'&&S.offer>=3&&LAB('ia')?[['pred','Pannes probables',PRED.length]]:[]).map(([id,l,n])=>`<button data-cf="${id}" aria-pressed="${S.cf===id}">${id==='pred'?ic('sparkle',14)+' ':''}${l} <span class="cfn">${n}</span></button>`).join('')}</div>
         <label class="cmpsel srtsel"><span class="sr">Trier</span><select id="srtsel"><option value="g" ${S.usort?'':'selected'}>Trier : gravité</option><option value="u" ${S.usort?'selected':''}>Trier : le plus urgent d’abord</option></select></label><label class="cmpsel">${ic('pulse',18)}<span class="sr">Comparer un capteur sur tout le parc</span><select id="cmpsel"><option value="">Comparer un capteur sur le parc…</option>${cols.map(c=>`<option value="${c}" ${c===k?'selected':''}>${esc(DEV.find(d=>d.k===c).n)}</option>`).join('')}</select></label>
       </div>
       ${mx}
       <div class="muted" style="font-size:12.5px">${S.boats.length-B.length} bateaux n’envoient pas de données (stock, mise en service) et ne sont pas affichés.</div>
     </div></section>`}
-    <div class="proto-note">Prototype · essai, prévisions de l’IA : <button class="linkbtn" data-pmode="fondu" aria-pressed="${S.pmode==='fondu'}">dans les bateaux</button> ou <button class="linkbtn" data-pmode="bloc" aria-pressed="${S.pmode==='bloc'}">en bloc</button> · ${S.boats.length} bateaux d’exemple. Le guide des 169 capteurs est dans le bouton ⓘ, en haut de la page.</div>
+    <div class="proto-note">Prototype${LAB('ia')?` · prévisions de l’IA : <button class="linkbtn" data-pmode="fondu" aria-pressed="${S.pmode==='fondu'}">dans les bateaux</button> ou <button class="linkbtn" data-pmode="bloc" aria-pressed="${S.pmode==='bloc'}">en bloc</button>`:''} · ${S.boats.length} bateaux d’exemple. Le guide des 169 capteurs est dans le bouton ⓘ, en haut de la page.</div>
   </div>`;
 }
 
@@ -3231,7 +3231,7 @@ function pmDetail(id){const x=pmData().find(y=>y.b.id===id);if(!x)return '<div c
   const fact=(l,val,st)=>val==null?'':`<li><span>${l}</span><b class="${st?'is-'+st:''}">${esc(String(val))}</b></li>`;
   const ds=k=>{const d=DEV.find(z=>z.k===k);return v[k]!==undefined&&d?[d.main(v),d.st(v)[0]]:[null];};
   const facts=[['Batterie de service',...ds('battS')],['Prise de quai',...ds('quai')],['Eau dans la cale',...ds('cale')],['Boîtier',`${v.gsm}/5 barres · ${v.lastSeen||'—'}`,online(id)?'':'warn'],
-    ['Position',whereTxt(id)+(g.k==='off'?' · GPS non partagé':''),''],P?['Prévu par l’IA',`${P.short} ${pWhen(P)}`,urg(P)]:null].filter(Boolean);
+    ['Position',whereTxt(id)+(g.k==='off'?' · GPS non partagé':''),''],P&&LAB('ia')?['Prévu par l’IA',`${P.short} ${pWhen(P)}`,urg(P)]:null].filter(Boolean);
   const ev=x.bad?`<section class="pmc pmev"><div class="pmc-h">${ic('alert',18)}<span>Ce qui se passe</span><span class="muted">${esc((v.since||{})[x.bad.k]||'récemment')}</span></div>
       <div class="pmev-t"><b>${esc(x.bad.n)} : ${esc(x.bad.main(v))}${ttlTag(id,x.bad.k)}</b>${stChip(x.st==='off'?'warn':x.st)}</div>
       <div class="pmlvl" aria-label="Niveau d’urgence : ${u[1]}"><span class="pmbars" aria-hidden="true">${[1,2,3,4,5].map(i=>`<i class="${i<=u[0]?'on is-'+x.st:''}"></i>`).join('')}</span><span>${u[1]}</span></div>
@@ -3762,7 +3762,7 @@ const LABS=[['chat','Parler au bateau','On écrit ou on dit « Princess 2, ça v
   ['carnet','Carnet de santé','L’historique des capteurs, certifié, pour vendre un bateau d’occasion.'],
   ['auto','Maintenance automatique','L’IA prévoit la panne, réserve la pièce et propose un créneau au client.']];
 const lsGet=(k,d)=>{try{const x=localStorage.getItem(k);return x==null?d:JSON.parse(x)}catch(_){return d}},lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
-S.labs=Object.assign({chat:true,carnet:true,auto:true},lsGet('sp-labs',{}));S.labsOpen=false;
+S.labs=Object.assign({chat:false,carnet:false,auto:false},lsGet('sp-labs2',{}));S.labsOpen=false;
 S.chatMode=lsGet('sp-chatmode','ecrire');S.carMode='vendeur';S.autoMode=lsGet('sp-automode2','valider');
 S.chats={};S.chatId=null;S.AUTO={};
 const LAB=k=>!!S.labs[k];
@@ -3894,7 +3894,7 @@ const labBtns=id=>`${LAB('chat')?`<button class="btn btn-ghost" data-chatgo="${i
 
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let a;
   if(t.closest('[data-labs]')){S.labsOpen=!S.labsOpen;labsBtn();return;}
-  if(a=t.closest('[data-labt]')){const k=a.dataset.labt;S.labs[k]=!S.labs[k];lsSet('sp-labs',S.labs);S.labsOpen=true;labsBtn();render();if(!LAB('chat'))chatClose();toast(`${LABS.find(x=>x[0]===k)[1]} : ${S.labs[k]?'activé':'désactivé'}`);return;}
+  if(a=t.closest('[data-labt]')){const k=a.dataset.labt;S.labs[k]=!S.labs[k];lsSet('sp-labs2',S.labs);S.labsOpen=true;labsBtn();render();if(!LAB('chat'))chatClose();toast(`${LABS.find(x=>x[0]===k)[1]} : ${S.labs[k]?'activé':'désactivé'}`);return;}
   if(S.labsOpen&&!t.closest('.labw')){S.labsOpen=false;labsBtn();}
   if(a=t.closest('[data-chatgo]')){e.preventDefault();e.stopPropagation();chatOpen(a.dataset.chatgo||null);return;}
   if(t.closest('[data-chatx]')){chatClose();return;}
@@ -4129,7 +4129,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest||t.closest(
 /* ======================= Essais : capteurs virtuels (option logicielle) et empreinte du propriétaire ======================= */
 LABS.push(['virt','Capteurs virtuels','De nouveaux capteurs calculés à partir de ceux qui existent, sans matériel : une option logicielle.'],
   ['habits','Empreinte du propriétaire','Les habitudes de chaque client, et une alerte quand il en sort.']);
-['virt','habits'].forEach(k=>{if(S.labs[k]===undefined)S.labs[k]=true;});
+['virt','habits'].forEach(k=>{if(S.labs[k]===undefined)S.labs[k]=false;});
 const ownerName=b=>{const n=capW(b.owner||'');const f=n.split(' ')[0]||'';return /\.$/.test(f)||f.length<2?n:f;};
 /* --- capteurs virtuels --- */
 S.virtOn=new Set(lsGet('sp-virton',null)||fleetB().filter(b=>b.id==='b2'||seedOf(b.id+'|virt')%2===0).map(b=>b.id));
@@ -4164,7 +4164,7 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
 
 /* Essais : « Où trouver le bateau » (plan du port) devient une fonction à l'essai */
 LABS.push(['plan','Plan du port','« Où trouver le bateau » : sa place sur le plan des pontons, dans le détail du bateau.']);
-if(S.labs.plan===undefined)S.labs.plan=true;
+if(S.labs.plan===undefined)S.labs.plan=false;
 {const bb51=berthBanner;berthBanner=function(id){return LAB('plan')?bb51(id):'';};}
 
 /* panneau du tableau de bord : seulement le contenu utile (pas les raccourcis ni les chiffres déjà en haut) */
@@ -4219,3 +4219,11 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;c
 /* Page Capteurs : vue en cartes ou en liste (choix mémorisé) */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cview2]');if(!b)return;S.cview=b.dataset.cview2;try{localStorage.setItem('sp-cview',S.cview)}catch(_){}render();});
 
+
+/* ======================= Essais : les prévisions de l'IA s'activent ou se désactivent dans « Essais » ======================= */
+LABS.push(['ia','Prévisions de l’IA','Les pannes probables, prévues par l’IA à partir des capteurs.']);
+if(S.labs.ia===undefined)S.labs.ia=false;
+{const a=predInline,b=predBoat,c=predSection;
+ predInline=function(){return LAB('ia')?a.apply(this,arguments):'';};
+ predBoat=function(){return LAB('ia')?b.apply(this,arguments):'';};
+ predSection=function(){return LAB('ia')?c.apply(this,arguments):'';};}
