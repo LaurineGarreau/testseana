@@ -3762,7 +3762,7 @@ const LABS=[['chat','Parler au bateau','On écrit ou on dit « Princess 2, ça v
   ['carnet','Carnet de santé','L’historique des capteurs, certifié, pour vendre un bateau d’occasion.'],
   ['auto','Maintenance automatique','L’IA prévoit la panne, réserve la pièce et propose un créneau au client.']];
 const lsGet=(k,d)=>{try{const x=localStorage.getItem(k);return x==null?d:JSON.parse(x)}catch(_){return d}},lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
-S.labs=Object.assign({chat:true,carnet:true,auto:true},lsGet('sp-labs',{}));S.labsOpen=false;
+S.labs=Object.assign({chat:false,carnet:false,auto:false},lsGet('sp-labs2',{}));S.labsOpen=false;
 S.chatMode=lsGet('sp-chatmode','ecrire');S.carMode='vendeur';S.autoMode=lsGet('sp-automode2','valider');
 S.chats={};S.chatId=null;S.AUTO={};
 const LAB=k=>!!S.labs[k];
@@ -3894,7 +3894,7 @@ const labBtns=id=>`${LAB('chat')?`<button class="btn btn-ghost" data-chatgo="${i
 
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let a;
   if(t.closest('[data-labs]')){S.labsOpen=!S.labsOpen;labsBtn();return;}
-  if(a=t.closest('[data-labt]')){const k=a.dataset.labt;S.labs[k]=!S.labs[k];lsSet('sp-labs',S.labs);S.labsOpen=true;labsBtn();render();if(!LAB('chat'))chatClose();toast(`${LABS.find(x=>x[0]===k)[1]} : ${S.labs[k]?'activé':'désactivé'}`);return;}
+  if(a=t.closest('[data-labt]')){const k=a.dataset.labt;S.labs[k]=!S.labs[k];lsSet('sp-labs2',S.labs);S.labsOpen=true;labsBtn();render();if(!LAB('chat'))chatClose();toast(`${LABS.find(x=>x[0]===k)[1]} : ${S.labs[k]?'activé':'désactivé'}`);return;}
   if(S.labsOpen&&!t.closest('.labw')){S.labsOpen=false;labsBtn();}
   if(a=t.closest('[data-chatgo]')){e.preventDefault();e.stopPropagation();chatOpen(a.dataset.chatgo||null);return;}
   if(t.closest('[data-chatx]')){chatClose();return;}
@@ -4129,7 +4129,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest||t.closest(
 /* ======================= Essais : capteurs virtuels (option logicielle) et empreinte du propriétaire ======================= */
 LABS.push(['virt','Capteurs virtuels','De nouveaux capteurs calculés à partir de ceux qui existent, sans matériel : une option logicielle.'],
   ['habits','Empreinte du propriétaire','Les habitudes de chaque client, et une alerte quand il en sort.']);
-['virt','habits'].forEach(k=>{if(S.labs[k]===undefined)S.labs[k]=true;});
+['virt','habits'].forEach(k=>{if(S.labs[k]===undefined)S.labs[k]=false;});
 const ownerName=b=>{const n=capW(b.owner||'');const f=n.split(' ')[0]||'';return /\.$/.test(f)||f.length<2?n:f;};
 /* --- capteurs virtuels --- */
 S.virtOn=new Set(lsGet('sp-virton',null)||fleetB().filter(b=>b.id==='b2'||seedOf(b.id+'|virt')%2===0).map(b=>b.id));
@@ -4164,7 +4164,7 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
 
 /* Essais : « Où trouver le bateau » (plan du port) devient une fonction à l'essai */
 LABS.push(['plan','Plan du port','« Où trouver le bateau » : sa place sur le plan des pontons, dans le détail du bateau.']);
-if(S.labs.plan===undefined)S.labs.plan=true;
+if(S.labs.plan===undefined)S.labs.plan=false;
 {const bb51=berthBanner;berthBanner=function(id){return LAB('plan')?bb51(id):'';};}
 
 /* panneau du tableau de bord : seulement le contenu utile (pas les raccourcis ni les chiffres déjà en haut) */
