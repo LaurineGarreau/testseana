@@ -4461,8 +4461,8 @@ function czPanel(id){exNowFor(id);for(const k in XEX)delete XEX[k];S.ex.boat=id;
     ${two?`<div class="seg" role="group" aria-label="Affichage"><button data-ex-mode="cartes" aria-pressed="${cards}">${ic('grid',18)} Séparés</button><button data-ex-mode="ensemble" aria-pressed="${!cards}">${ic('share',18)} Croiser</button></div>`:many?`<span class="cz-hint">${ic('share',18)} Touchez un autre capteur de la famille pour croiser les courbes</span>`:''}</div>
     <div class="cz-sub"><span>${per}${zoomed?` · zoom : ${lblT(z0)} → ${lblT(z1)}`:''}</span>${zoomed?`<button class="btn btn-out cz-reset" data-ex-z="reset">Voir toute la période</button>`:`<span>Glisser sur la courbe pour choisir une période · molette ou clic pour zoomer</span>`}</div>`;
   const ok=keys.filter(k=>czHist(id,k)&&stats(id,k,z0,z1));
-  if(!cards&&ok.length===2)return bar+`<section class="cz-card"><div class="cz-ch"><div><h4>${keys.map(k=>esc(XS[k].l)).join(' et ')}</h4><span>Chaque courbe est ramenée entre son minimum et son maximum pour comparer leurs variations</span></div></div>${overlaySVG(id,keys,z0,z1,300)}
-      <div class="cz-leg">${keys.map(k=>`<span><i style="background:var(${XS[k].c})"></i>${esc(XS[k].l)}</span>`).join('')}</div></section>`;
+  if(!cards&&ok.length>=2)return bar+`<section class="cz-card"><div class="cz-ch"><div><h4>${czJoin(ok.map(k=>esc(czLabel(id,k))))}</h4><span>Chaque courbe est ramenée entre son minimum et son maximum pour comparer leurs variations</span></div></div>${overlaySVG(id,ok,z0,z1,300)}
+      <div class="cz-leg">${ok.map(k=>`<span><i style="background:var(${XS[k].c})"></i>${esc(czLabel(id,k))}</span>`).join('')}</div></section>`;
   return bar+`<div class="cz-cards ${two&&cards&&wide?'cz-two':''}">${keys.map(k=>czCard(id,k,z0,z1,zoomed)).join('')}</div>`;}
 function czCard(id,k,z0,z1,zoomed){const c=XS[k],h=`<h4>${esc(c.l)}</h4><span>${esc(c.sub)}${c.u&&!c.bin?', en '+esc(c.u):''}</span>`;
   if(!czHist(id,k))return `<section class="cz-card"><div class="cz-ch"><div>${h}</div></div><p class="cz-nod">${ic('info',20)} Pas encore de données pour ce capteur</p></section>`;
@@ -4492,7 +4492,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target;if(!t)r
   if(x=t.closest('[data-czk]')){e.stopPropagation();const k=x.dataset.czk,f=x.dataset.czfam;S.ex.z=null;
     if(S.cz.fam!==f){S.cz.fam=f;S.cz.keys=[k];S.ex.mode='cartes';}
     else if(S.cz.keys.includes(k)){S.cz.keys=S.cz.keys.filter(y=>y!==k);if(!S.cz.keys.length)S.cz.fam=null;}
-    else S.cz.keys=S.cz.keys.length<2?[...S.cz.keys,k]:[S.cz.keys[0],k];
+    else S.cz.keys=[...S.cz.keys,k];
     hideTip();S.cz.keep=true;render();const b=document.querySelector(`[data-czk="${k}"]`);if(b)b.focus({preventScroll:true});}
 },true);
 
@@ -4788,9 +4788,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='czdn'
 /* ======================= PROD : courbes dans un panneau qui arrive par la droite, agrandissable ======================= */
 I.maxi='<path d="M15 3H21V9M9 21H3V15M21 3L14 10M3 21L10 14"/>';I.mini='<path d="M4 14H10V20M20 10H14V4M14 10L21 3M3 21L10 14"/>';
 S.cz.wide=false;S.cz._was=false;
+const czJoin=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' et '+a[a.length-1];
 function czSplit(b){const id=b.id,open=!!(S.cz.fam&&S.cz.keys.length),anim=open&&!S.cz._was;S.cz._was=open;if(!open)S.cz.wide=false;
-  const off=czOff(id),names=S.cz.keys.map(k=>esc(czLabel(id,k))).join(' et ');
-  const side=open?`<aside class="cz-side ${anim?'anim':''}" aria-label="Courbes : ${names}"><div class="cz-sh"><div class="cz-st"><h3>${names}</h3><span>${esc(S.cz.fam)} · ${esc(b.name)}</span></div>
+  const off=czOff(id),names=czJoin(S.cz.keys.map(k=>esc(czLabel(id,k))));
+  const side=open?`<aside class="cz-side ${anim?'anim':''}" aria-label="Courbes : ${names}"><div class="cz-sh"><div class="cz-st"><h3 title="${names}">${names}</h3><span>${esc(S.cz.fam)} · ${esc(b.name)}</span></div>
       <button class="btn btn-out btn-icon" data-czwide aria-pressed="${S.cz.wide}" title="${S.cz.wide?'Réduire le panneau':'Agrandir le panneau'}" aria-label="${S.cz.wide?'Réduire le panneau':'Agrandir le panneau'}">${ic(S.cz.wide?'mini':'maxi',22)}</button>
       <button class="btn btn-ghost btn-icon" data-czshut title="Fermer les courbes" aria-label="Fermer les courbes">${ic('x',24)}</button></div>
     <div id="explorer" class="cz-cv ${off?'cz-off':''}" data-boat="${id}">${czPanel(id)}</div></aside>`:'';
