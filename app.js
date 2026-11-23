@@ -316,7 +316,7 @@ const offline=()=>Object.keys(V).filter(id=>!online(id));
 const NAV=[
   {sec:'Activité'},
   {h:'dashboard',l:'Tableau de bord',i:'grid'},
-  {h:'capteurs',l:'Capteurs',i:'pulse',cnt:()=>alerts().length,nw:true},
+  {h:'capteurs',l:'Insights',i:'pulse',cnt:()=>alerts().length,nw:true},
   {h:'bateaux',l:'Bateaux',i:'boat'},
   {h:'clients',l:'Clients',i:'users'},
   {h:'messages',l:'Messages',i:'msg',cnt:()=>S.convs.filter(c=>c.unread).length},
@@ -847,7 +847,7 @@ function vCapteursGrid(){
         <div style="min-width:0">${barChart({items:dist,max:top,ticks:[0,top/4,top/2,top*3/4,top],fmt:v=>`${v}`,label:'Répartition des bateaux',h:200})}<div class="legend"><span><i style="background:var(--bar-2)"></i>Normal</span><span><i style="background:var(--orange)"></i>Hors seuil</span></div></div>
       </div></section>`;
   }
-  return `<div class="top"><div class="h1">Capteurs</div>${infoBtn()}${roleTabs()}<div class="seg cvseg" role="group" aria-label="Affichage du parc">${[['cartes','grid','Grille'],['liste','list','Liste'],['tableau','board','Tableau'],['carte','pin','Carte'],['suivi','clip','Suivi']].map(([id,i,l])=>`<button data-cview2="${id}" aria-pressed="${(S.cview||'cartes')===id}">${ic(i,16)} ${l}</button>`).join('')}</div></div>
+  return `<div class="top"><div class="h1">Insights</div>${infoBtn()}${roleTabs()}<div class="seg cvseg" role="group" aria-label="Affichage du parc">${[['cartes','grid','Grille'],['liste','list','Liste'],['tableau','board','Tableau'],['carte','pin','Carte'],['suivi','clip','Suivi']].map(([id,i,l])=>`<button data-cview2="${id}" aria-pressed="${(S.cview||'cartes')===id}">${ic(i,16)} ${l}</button>`).join('')}</div></div>
   <div class="wrap">
     <p class="role-intro">${{suivi:'Une colonne par étape de prise en charge : glissez une carte ou utilisez « ⋯ » pour la déplacer.',carte:'Touchez un bateau sur la carte pour voir ses données et quoi faire.',tableau:'Une colonne par état : touchez une carte pour voir les capteurs du bateau.',liste:'Une ligne par bateau, les problèmes en premier : touchez une ligne pour voir ses capteurs.'}[S.cview]||'Une carte par bateau, les problèmes en premier : touchez une carte pour voir ses capteurs.'}</p>
     ${S.pmode==='bloc'?predSection(PRED,true):''}
@@ -1258,7 +1258,7 @@ function pushRecent(q){q=q.trim();if(!q)return;try{const r=[q,...recent().filter
 function pages(){
   const P=[
     {l:'Tableau de bord',k:'accueil dashboard',go:()=>{location.hash='#dashboard'}},
-    {l:'Capteurs',k:'sondes boitier valeurs',go:()=>{location.hash='#capteurs'}},
+    {l:'Insights',k:'capteurs sondes boitier valeurs',go:()=>{location.hash='#capteurs'}},
     {l:'Bateaux',k:'fiche bateau mise en service',go:()=>{location.hash='#bateaux'}},
     {l:'Messages',k:'clients repondre conversation',go:()=>{location.hash='#messages'}},
     {l:'Ma concession',k:'statut concession criteres trimestre',go:()=>{location.hash='#concession'}},
@@ -2269,7 +2269,7 @@ const HTI='https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image
 function fbLoad(){return window.htmlToImage?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement('script');s.src=HTI;s.onload=ok;s.onerror=ko;document.head.appendChild(s);});}
 function fbStore(){try{return JSON.parse(localStorage.getItem('sp-feedback')||'[]')}catch(e){return[]}}
 function fbSave(L){try{localStorage.setItem('sp-feedback',JSON.stringify(L));return true}catch(e){return false}}
-const PAGEN={dashboard:'Tableau de bord',capteurs:'Capteurs',bateaux:'Bateaux',messages:'Messages',concession:'Ma concession',bilan:'Bilan du lundi',stock:'Déclaration de stock',clients:'Clients',fleet:'Fleet',notifications:'Notifications',historique:'Historique',partage:'Stock partagé',services:'Services',parametres:'Paramètres'};
+const PAGEN={dashboard:'Tableau de bord',capteurs:'Insights',bateaux:'Bateaux',messages:'Messages',concession:'Ma concession',bilan:'Bilan du lundi',stock:'Déclaration de stock',clients:'Clients',fleet:'Fleet',notifications:'Notifications',historique:'Historique',partage:'Stock partagé',services:'Services',parametres:'Paramètres'};
 function fbContext(){const r=route();let where=PAGEN[r]||r;
   if(r==='capteurs'&&S.capBoat){const b=boat(S.capBoat);if(b)where+=' › '+b.name;}
   if(r==='bateaux'&&S.sel){const b=sel();if(b)where+=' › '+b.name+(S.listOpen?' (liste)':' (fiche'+(S.btab&&S.btab!=='info'?' · '+S.btab:'')+')');}
@@ -2998,7 +2998,7 @@ function vPilotage(){const F=fleetB(),ev=alerts().slice(0,4),gs=Object.entries(S
   return `<div class="dpil">
     <div class="dpil-l">
       ${aiCard()}
-      <div class="pq">${[['capteurs','pulse','Capteurs','Tout le parc, capteur par capteur'],['capteurs','pin','Carte du parc','Où sont les bateaux'],['guides','book','Guides clients','À envoyer avant d’appeler']].map(([h,i,t,s],j)=>`<a class="pqc" href="#${h}" ${j===1?'data-cview2="carte"':''}><span class="pqi">${ic(i,18)}</span><span><b>${t}</b><span>${s}</span></span>${ic('chev',16)}</a>`).join('')}</div>
+      <div class="pq">${[['capteurs','pulse','Insights','Tout le parc, capteur par capteur'],['capteurs','pin','Carte du parc','Où sont les bateaux'],['guides','book','Guides clients','À envoyer avant d’appeler']].map(([h,i,t,s],j)=>`<a class="pqc" href="#${h}" ${j===1?'data-cview2="carte"':''}><span class="pqi">${ic(i,18)}</span><span><b>${t}</b><span>${s}</span></span>${ic('chev',16)}</a>`).join('')}</div>
       <div class="dch"><h3>En un coup d’œil</h3><span class="muted" style="font-size:14px">Touchez une carte pour ouvrir son graphique</span></div>
       ${kpiCards()}
       ${pzPanel()}
@@ -3888,7 +3888,7 @@ const labBtns=id=>`${LAB('chat')?`<button class="btn btn-ghost" data-chatgo="${i
 {const r46=render;render=function(){r46.apply(this,arguments);
   if(route()!=='capteurs')return;
   if(S.capBoat&&V[S.capBoat]){const hd=document.querySelector('.ctophd');if(hd&&!hd.querySelector('.labb')){const a=hd.querySelector('a[data-go-boat]');if(a)a.insertAdjacentHTML('beforebegin',`<span class="labb">${labBtns(S.capBoat)}</span>`);}}
-  else{const h1=[...document.querySelectorAll('.top .h1')].find(x=>x.textContent.trim()==='Capteurs');if(h1&&LAB('chat')&&!document.querySelector('.top [data-chatgo]')){const t=h1.parentElement;t.insertAdjacentHTML('beforeend',`<button class="btn btn-ghost chtop" data-chatgo="">${ic('msg',16)} Parler à un bateau</button>`);}
+  else{const h1=[...document.querySelectorAll('.top .h1')].find(x=>x.textContent.trim()==='Insights');if(h1&&LAB('chat')&&!document.querySelector('.top [data-chatgo]')){const t=h1.parentElement;t.insertAdjacentHTML('beforeend',`<button class="btn btn-ghost chtop" data-chatgo="">${ic('msg',16)} Parler à un bateau</button>`);}
     const w=document.querySelector('.wrap>.role-intro');if(w&&!document.querySelector('.aust')){const s=autoStrip();if(s)w.insertAdjacentHTML('afterend',s);}}};}
 {const pp46=pmPanel;pmPanel=function(id){const h=pp46(id);if(!h||!(LAB('chat')||LAB('carnet')))return h;return h.replace('<div class="seg pp-tabs"',`<div class="pp-lab">${labBtns(id)}</div><div class="seg pp-tabs"`);};}
 
