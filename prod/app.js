@@ -4450,7 +4450,7 @@ function czCap(b){const id=b.id;
     +F.map(f=>{const open=S.cz.fam===f.n&&S.cz.keys.length;
       return `<section class="pb-c cz-fam"><div class="pb-ch"><h3>${f.n}</h3>${infoFamBtn(CZ_FID[f.n])}<span class="cz-sum ${f.al?'is-al':f.wa?'is-wa':'is-ok'}">${f.al||f.wa?ic('alert',18)+[f.al?f.al+' en alerte':'',f.wa?f.wa+' à surveiller':''].filter(Boolean).join(' · '):ic('check',18)+'tout est normal'}</span></div>
         <div class="cz-rows">${f.L.map(x=>{const on=open&&S.cz.keys.includes(x.k);return `<div class="cz-rw"><button class="cz-row ${on?'on':''}" data-czk="${x.k}" data-czfam="${f.n}" aria-pressed="${!!on}" aria-expanded="${!!on}">${czMark(x.k,x.st,x.v)}<span class="cz-n">${esc(czLabel(id,x.k))}</span><span class="cz-v">${czVal(x.k,x.v)}</span>${czBadge(x.st)}<span class="cz-chev">${ic(on?'chevup':'chevdown',20)}</span></button>${czActs(id,x.k)}</div>`;}).join('')}</div>
-        ${open?`<div id="explorer" class="cz-cv ${off?'cz-off':''}" data-boat="${id}">${czPanel(id)}</div>`:''}</section>`;}).join('');}
+        </section>`;}).join('');}
 /* panneau courbe(s) sous la famille : reprend le zoom, le survol et les courbes superposées de l'exploratoire */
 function czPanel(id){exNowFor(id);for(const k in XEX)delete XEX[k];S.ex.boat=id;S.ex.show=S.cz.keys.slice();if(czOff(id)&&S.cz.offPer!==id){S.ex.per='mois';S.ex.y=2026;S.ex.m=10;S.cz.offPer=id;}if(S.ex.per!=='mois')S.ex.per='7j';if(S.ex.show.length<2)S.ex.mode='cartes';
   const keys=S.ex.show,two=keys.length>1,cards=S.ex.mode==='cartes',ex0=document.getElementById('explorer'),wide=!!ex0&&ex0.clientWidth>=760;exMeasure(cards);
@@ -4479,7 +4479,7 @@ pbCap=czCap;pbDrawer=function(){return '';};
 renderExplorer=function(){const el=document.getElementById('explorer');if(!el)return;el.innerHTML=czPanel(el.dataset.boat);bindExplorer();};
 /* axe du temps : chaque libellé une seule fois */
 {const tl=tickLbl,seen=new Set();tickLbl=function(t,st,first){if(first)seen.clear();const l=tl(t,st,first);if(seen.has(l))return '';seen.add(l);return l;};}
-{const r0=render;render=function(){const pbb=document.getElementById('pbbody'),sc=S.cz.keep&&pbb?pbb.scrollTop:null;S.cz.keep=false;const r=r0.apply(this,arguments);if(sc!=null){const nb=document.getElementById('pbbody');if(nb)nb.scrollTop=sc;}if(route()==='bateaux'&&document.getElementById('explorer')){renderExplorer();if(S.cz.scroll){S.cz.scroll=false;document.getElementById('explorer').closest('.cz-fam').scrollIntoView({block:'start'});}}return r;};}
+{const r0=render;render=function(){const pbb=document.getElementById('pbbody'),sc=S.cz.keep&&pbb?pbb.scrollTop:null;S.cz.keep=false;const r=r0.apply(this,arguments);if(sc!=null){const nb=document.getElementById('pbbody');if(nb)nb.scrollTop=sc;}if(route()==='bateaux'&&document.getElementById('explorer')){renderExplorer();if(S.cz.scroll){S.cz.scroll=false;{const r=document.querySelector('.cz-row.on');if(r)r.scrollIntoView({block:'center'});}}}return r;};}
 /* clics : avant ceux de la page Bateaux (phase de capture sur window) */
 window.addEventListener('click',e=>{const t=e.target.closest&&e.target;if(!t)return;
   if(t.closest('[data-pbcap],[data-pbsel],[data-pbdesel]')){S.cz.fam=null;S.cz.keys=[];S.ex.z=null;}
@@ -4559,7 +4559,7 @@ function paView(b){const v=V[b.id],off=czOff(b.id),A=v?czAlerts().filter(a=>a.b.
 /* ---------- vue capteurs en grand ---------- */
 function pbBig(b){const F=czFams(b.id),w=czOff(b.id)?'off':F.some(f=>f.al)?'al':F.some(f=>f.wa)?'wa':'ok';
   return `<div class="pb pb-big"><div class="pb-r"><header class="pb-hd pbg-h"><button class="btn btn-ghost btn-icon" data-pbback title="Retour à la liste" aria-label="Retour à la liste des bateaux">${ic('back',24)}</button>${pbLogo(b)}<div class="pbg-t"><h2>${esc(b.name)} · Capteurs</h2><span>${esc(b.owner||'Aucun client')} · ${esc(b.model||'Modèle non renseigné')}</span></div>${czBadge(w)}<button class="btn btn-out pb-btn" data-pafiche>${ic('boat',20)} Voir la fiche bateau</button></header>
-    <div class="pb-body" id="pbbody">${czCap(b)}</div></div></div>`;}
+    ${czSplit(b)}</div></div>`;}
 {const vb=vBateaux;vBateaux=function(){const b=S.pb.sel?pbBoat(S.pb.sel):null;S.pb.big=false;
   if(b&&S.pb.view==='cap'&&V[b.id]){S.pb.big=true;return pbBig(b);}
   if(b&&(S.pb.view==='apercu'||(S.pb.view==='cap'&&!V[b.id]))){const t=document.createElement('div');t.innerHTML=vb();const l=t.querySelector('.pb-l');return `<div class="pb">${l?l.outerHTML:''}${paView(b)}</div>`;}
@@ -4784,6 +4784,24 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target;if(!t)r
     S.cz.keys=S.cz.keys.filter(y=>y!==k);if(!S.cz.keys.length)S.cz.fam=null;czEditClose();S.cz.keep=true;render();toast(`${n} supprimé`);return;}
 },true);
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='czdn'){const s=document.querySelector('[data-czsave2]');if(s){e.preventDefault();e.stopPropagation();s.click();}}},true);
+
+/* ======================= PROD : courbes dans un panneau qui arrive par la droite, agrandissable ======================= */
+I.maxi='<path d="M15 3H21V9M9 21H3V15M21 3L14 10M3 21L10 14"/>';I.mini='<path d="M4 14H10V20M20 10H14V4M14 10L21 3M3 21L10 14"/>';
+S.cz.wide=false;S.cz._was=false;
+function czSplit(b){const id=b.id,open=!!(S.cz.fam&&S.cz.keys.length),anim=open&&!S.cz._was;S.cz._was=open;if(!open)S.cz.wide=false;
+  const off=czOff(id),names=S.cz.keys.map(k=>esc(czLabel(id,k))).join(' et ');
+  const side=open?`<aside class="cz-side ${anim?'anim':''}" aria-label="Courbes : ${names}"><div class="cz-sh"><div class="cz-st"><h3>${names}</h3><span>${esc(S.cz.fam)} · ${esc(b.name)}</span></div>
+      <button class="btn btn-out btn-icon" data-czwide aria-pressed="${S.cz.wide}" title="${S.cz.wide?'Réduire le panneau':'Agrandir le panneau'}" aria-label="${S.cz.wide?'Réduire le panneau':'Agrandir le panneau'}">${ic(S.cz.wide?'mini':'maxi',22)}</button>
+      <button class="btn btn-ghost btn-icon" data-czshut title="Fermer les courbes" aria-label="Fermer les courbes">${ic('x',24)}</button></div>
+    <div id="explorer" class="cz-cv ${off?'cz-off':''}" data-boat="${id}">${czPanel(id)}</div></aside>`:'';
+  return `<div class="cz-split ${open?'open':''} ${S.cz.wide?'wide':''}"><div class="pb-body cz-list" id="pbbody">${czCap(b)}</div>${side}</div>`;}
+function czShut(){const k=S.cz.keys[0];S.cz.keys=[];S.cz.fam=null;S.cz.wide=false;S.ex.z=null;hideTip();S.cz.keep=true;render();const r=k&&document.querySelector(`[data-czk="${k}"]`);if(r)r.focus({preventScroll:true});}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target;if(!t)return;
+  if(t.closest('[data-czwide]')){e.stopPropagation();S.cz.wide=!S.cz.wide;S.cz.keep=true;render();const w=document.querySelector('[data-czwide]');if(w)w.focus({preventScroll:true});return;}
+  if(t.closest('[data-czshut]')){e.stopPropagation();czShut();return;}
+},true);
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||route()!=='bateaux'||!S.cz.keys.length||S.pb.view!=='cap')return;const d=document.getElementById('czdlg');if(d&&d.innerHTML)return;if(S.cz.wide){S.cz.wide=false;S.cz.keep=true;render();}else czShut();});
+{const r2=render;render=function(){if(!(route()==='bateaux'&&S.pb.view==='cap'))S.cz._was=false;return r2.apply(this,arguments);};}
 
 document.body.dataset.layout=S.layout;renderTop();render();fbBtn();tourBoot();
 

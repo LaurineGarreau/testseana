@@ -2929,3 +2929,18 @@ body.is-prod #tip{font-size:15px}body.is-prod #tip>span{font-size:14px}body.is-p
 .czd-ro{background:var(--line-2)!important;border-color:transparent!important;color:var(--ink-2)!important}
 .czd-b{display:flex;flex-direction:column;gap:10px;margin-top:22px}.czd-b .btn{min-height:52px;font-size:19px;width:100%;justify-content:center}
 .czd-del{border:1px solid #b42323;color:#b42323;background:var(--panel)}.czd-del:hover{background:#fdeeee}.czd-del.confirm{background:#b42323;color:#fff}
+
+/* ===== PROD : panneau des courbes à droite ===== */
+.cz-split{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:12px 0 0}
+.cz-split.open{grid-template-columns:minmax(360px,.85fr) minmax(0,1.3fr)}
+.cz-split .cz-list{min-height:0;overflow:auto;padding:0 4px 12px 0}
+.cz-split.wide{grid-template-columns:minmax(0,1fr)}.cz-split.wide .cz-list{display:none}
+.cz-side{min-height:0;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:-8px 0 24px rgba(15,23,42,.10);overflow:hidden}
+.cz-side.anim{animation:czIn .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes czIn{from{transform:translateX(80px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.cz-side.anim{animation:none}}
+.cz-sh{display:flex;align-items:center;gap:8px;padding:12px 14px 12px 18px;border-bottom:1px solid var(--line)}
+.cz-st{flex:1;min-width:0}.cz-st h3{margin:0;font-size:19px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cz-st span{font-size:15px;color:var(--ink-2)}
+.cz-side #explorer{flex:1;min-height:0;overflow:auto;margin:0;border-radius:0}
+.cz-split.open .cz-row{gap:10px}
+@media (max-width:1100px){.cz-split.open{grid-template-columns:minmax(0,1fr)}.cz-split.open .cz-list{display:none}}
