@@ -4932,3 +4932,73 @@ insCard=function(b){const id=b.id,L=insSens(id),ck=S.ins.cmp&&czHas(id,S.ins.cmp
 {const n=NAV.find(x=>x.h==='notifications');if(n)n.cnt=()=>'99+';const i=NAV.find(x=>x.h==='capteurs');if(i)i.cnt=()=>insBoats().reduce((a,b)=>a+insSens(b.id).filter(x=>x.st==='al'||x.st==='wa').length,0);}
 {const rn2=renderNav;renderNav=function(){rn2.apply(this,arguments);const b=document.querySelector('#me .pme b');if(b)b.textContent='Killian H.';};}
 renderNav();
+
+/* ======================= PROD v58 : repartir du design system Figma (Navigation, Chips, Dropdown, DataCard/Insights, Insights/SensorStatus) ======================= */
+const DSA='assets/ins/';
+const dsImg=(n,w,h,alt='')=>`<img src="${DSA}${n}.svg" width="${w}" height="${h||w}" alt="${alt}"${alt?'':' aria-hidden="true"'}>`;
+const DS_NAV={dashboard:'nav-dashboard',capteurs:'nav-insights',bateaux:'nav-bateaux',clients:'nav-clients',messages:'nav-message',fleet:'nav-fleet',notifications:'nav-notifications',stock:'nav-stock',historique:'nav-historique',partage:'nav-partage',services:'nav-services',parametres:'nav-parametres',aide:'nav-aide'};
+/* Navigation : logo, trois sections, profil et bouton replier */
+renderNav=function(){const side=document.getElementById('side');if(!side)return;side.classList.add('dsn');
+  const r=route();let html='',open=false;
+  NAV.forEach(n=>{if(n.sec){html+=`${open?'</div>':''}<div class="dsn-sec"><p class="dsn-h">${n.sec}</p>`;open=true;return;}
+    const c=n.cnt?n.cnt():0,on=r===n.h||(r==='bilan'&&n.h==='dashboard')||(r==='bateaux'&&n.h==='capteurs'&&S.pbFrom==='capteurs'),on2=on&&!(n.h==='bateaux'&&S.pbFrom==='capteurs');
+    html+=`<a href="#${n.h}" class="dsn-i ${on2?'on':''}" ${on2?'aria-current="page"':''}>${dsImg(DS_NAV[n.h]||'nav-dashboard',20)}<span class="dsn-l">${n.l}</span>${c?`<span class="dsn-b">${c}</span>`:''}</a>`;});
+  html+=open?'</div>':'';
+  side.innerHTML=`<div class="dsn-logo"><span class="dsn-lg" role="img" aria-label="Pro.seanapps"><span class="dsn-pro">Pro.</span>${dsImg('logo-seanapps',68.2,13.8)}</span></div>
+    <nav class="dsn-c" id="nav" aria-label="Menu principal">${html}</nav>
+    <div class="dsn-f" id="me"><button class="dsn-p" type="button" data-pdtoast="Compte (démo)">${dsImg('nav-user',20)}<span>Killian H.</span></button><button class="dsn-col" type="button" data-pdtoast="Replier le menu (démo)" title="Replier le menu" aria-label="Replier le menu">${dsImg('arrow-left-to-line',16)}</button></div>`;
+  if(typeof tbBtn==='function')tbBtn();};
+tbBtn=function(){const l=document.querySelector('.dsn-logo');if(l&&!l.querySelector('[data-tbtog]')){const b=document.createElement('button');b.className='tbtog';b.type='button';b.dataset.tbtog='';l.appendChild(b);}if(typeof tbApply==='function')tbApply();};
+
+/* Logos de marque : fichiers du design system */
+const DS_BRAND=b=>{const m=(b.model||'').toLowerCase(),n=b.name;
+  if(/princess 2|marée haute|princess 1/i.test(n))return 'prestige';
+  if(/lagoon/.test(m))return 'lagoon';if(/prestige/.test(m))return 'prestige';if(/excess|nc 1095/.test(m))return 'excess';
+  if(/sun odyssey|merry fisher|cap camarat|leader/.test(m))return 'jeanneau';if(/flyer|first 27|swift/.test(m))return 'fourwinns';
+  if(/first|oceanis|antares|gran turismo/.test(m))return 'beneteau';return 'wellcraft';};
+const dsLogo=b=>dsImg('logo-'+DS_BRAND(b),32);
+
+/* Rond capteur (Insights/SensorStatus) : icône du design system, anneau d'état, infobulle au survol */
+const DS_SIC={batt:'s-batt',battM:'s-batt',hubB:'s-batt',quai:'s-quai',cale:'s-cale',hum:'s-hum',eau:'s-hum',noires:'s-hum',sig:'s-sig',carb:'s-carb',pres:'s-carb',eh:'s-carb'};
+const DS_TXT={al:'Alerte',wa:'À surveiller',ok:'OK',nd:'Sans donnée'};
+insCard=function(b){const id=b.id,L=insSens(id),ck=S.ins.cmp&&czHas(id,S.ins.cmp)?S.ins.cmp:'';
+  const pick=[];if(ck)pick.push(L.find(x=>x.k===ck));
+  L.filter(x=>x.st==='al'||x.st==='wa').forEach(x=>{if(!pick.includes(x))pick.push(x);});
+  INS_KEY.forEach(k=>{const x=L.find(y=>y.k===k);if(x&&!pick.includes(x))pick.push(x);});
+  L.forEach(x=>{if(!pick.includes(x))pick.push(x);});
+  const shown=pick.slice(0,5),more=L.length-shown.length;
+  const dot=(x,i)=>{const n=czLabel(id,x.k),v=czVal(x.k,x.v),s=DS_TXT[x.st]||'',l1=x.st==='ok'?`OK · ${v}`:`${s} · ${v}`,l2=`${b.name} · ${n}`;
+    return `<button class="dss ${'is-'+x.st}" style="z-index:${6-i}" data-insk="${id}|${x.k}" aria-label="${esc(n)} : ${esc(v)}, ${s}" data-dstip="${esc(l1)}|${esc(l2)}">${dsImg(DS_SIC[x.k]||'s-sig',18)}</button>`;};
+  const cv=ck?L.find(x=>x.k===ck):null;
+  return `<article class="dsc" data-insb="${id}">
+    <div class="dsc-h">${dsLogo(b)}<button class="dsc-n" data-insb="${id}">${esc(b.name)}</button></div>
+    <div class="dsc-d"></div>
+    <div class="dsc-o">${dsImg('user',16)}<span>${esc(INS_OWN[b.name]||b.owner||'Aucun client')}</span></div>
+    ${cv?`<p class="dsc-cv">${esc(czLabel(id,ck))} : <b>${czVal(ck,cv.v)}</b></p>`:''}
+    <div class="dsc-s">${shown.map(dot).join('')}${more>0?`<span class="dsm" style="z-index:0" aria-label="${more} autres capteurs">+${more}</span>`:''}</div></article>`;};
+
+/* Page Insights : titre, filtres (Chips), menus (Dropdown), grille */
+vCapteurs=function(){const B=insBoats(),f=S.ins.f;let R=B.filter(b=>insIn(b,f));
+  const pb=b=>insSens(b.id).filter(x=>x.st==='al'||x.st==='wa').length,ck=S.ins.cmp;
+  if(S.ins.sort==='nom')R.sort((p,q)=>p.name.localeCompare(q.name,'fr'));
+  else R.sort((p,q)=>{if(ck){const a=(insSens(p.id).find(x=>x.k===ck)||{st:'nd'}).st,c=(insSens(q.id).find(x=>x.k===ck)||{st:'nd'}).st;if(a!==c)return CZ_R[a]-CZ_R[c];}
+    return CZ_R[insW(p.id)]-CZ_R[insW(q.id)]||pb(q)-pb(p)||p.name.localeCompare(q.name,'fr');});
+  const chips=INS_F.map(([k,l])=>{const n=B.filter(b=>insIn(b,k)).length;return `<button class="dsch ${f===k?'on':''}" data-insf="${k}" aria-pressed="${f===k}">${l} · ${n}</button>`;}).join('');
+  const opts=insCmpKeys().map(k=>`<option value="${k}" ${ck===k?'selected':''}>${esc(XS[k].l)}</option>`).join('');
+  return `<div class="dsp">
+    <div class="dsp-t"><h1 class="dsp-h">Insights</h1><button class="dsp-i" data-info title="Guide des capteurs" aria-label="Guide des capteurs">${dsImg('info-page',20)}</button></div>
+    <div class="dsf"><div class="dsf-s" role="group" aria-label="Filtrer les bateaux">${chips}</div>
+      <div class="dsf-m"><label class="dsd" style="width:200px"><span class="sr">Trier</span><select data-inssort><option value="grav" ${S.ins.sort==='grav'?'selected':''}>Trier : gravité</option><option value="nom" ${S.ins.sort==='nom'?'selected':''}>Trier : nom</option></select>${dsImg('chevron-down',16)}</label>
+      <label class="dsd" style="width:300px"><span class="sr">Comparer un capteur sur le parc</span><select data-inscmp class="${ck?'set':''}"><option value="">Comparer un capteur sur le parc</option>${opts}</select>${dsImg('chevron-down',16)}</label></div></div>
+    ${R.length?`<div class="dsg">${R.map(insCard).join('')}</div>`:`<p class="dsg-e">Aucun bateau dans ce filtre.</p>`}</div>`;};
+
+/* Infobulle (Tooltip de la Library) : au-dessus du rond, jamais dessus, 150 ms */
+{let tt=null,tm=null;const show=el=>{const [a,b]=(el.dataset.dstip||'').split('|');if(!tt){tt=document.createElement('div');tt.className='dstt';tt.setAttribute('role','tooltip');document.body.appendChild(tt);}
+  tt.innerHTML=`<div class="dstt-b"><p>${a}</p><p>${b}</p></div><img class="dstt-p" src="${DSA}pointer.svg" width="16" height="8" alt="" aria-hidden="true">`;
+  const r=el.getBoundingClientRect(),z=parseFloat(document.body.style.zoom)||1;tt.style.left=(r.left/z+1.5)+'px';tt.style.top=(r.top/z-8)+'px';tt.classList.add('on');};
+ const hide=()=>{clearTimeout(tm);if(tt)tt.classList.remove('on');};
+ document.addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.closest('[data-dstip]');if(!el)return;clearTimeout(tm);tm=setTimeout(()=>show(el),150);});
+ document.addEventListener('mouseout',e=>{const el=e.target.closest&&e.target.closest('[data-dstip]');if(el&&!el.contains(e.relatedTarget))hide();});
+ document.addEventListener('focusin',e=>{const el=e.target.closest&&e.target.closest('[data-dstip]');if(el)show(el);else hide();});
+ addEventListener('hashchange',hide);addEventListener('scroll',hide,true);}
+renderNav();
