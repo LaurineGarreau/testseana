@@ -366,3 +366,4 @@ body.nav-col .nav-i img{width:22px;height:22px}
 .nav-i.on .nav-ic{background:var(--accent)}
 body.nav-col .nav-ic{width:22px;height:22px}
 .bl-r,.bl-h{column-gap:16px}
+.nav-c{scrollbar-width:none}.nav-c::-webkit-scrollbar{display:none}

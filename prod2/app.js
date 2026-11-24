@@ -397,7 +397,7 @@ function bindBrush(){const svgs=[...document.querySelectorAll('.p2s svg.ch')];if
 /* les cartes suivent les seuils : bas et haut affichés dans l'aide de chaque courbe */
 
 /* ======================= Page Bateaux (liste de la maquette) + menu repliable ======================= */
-S.route=(location.hash||'').slice(1)==='bateaux'?'bateaux':'insights';S.bq='';S.from='insights';S.navColPref=lsGet('sp2-navcol',null);S.navCol=S.navColPref!=null?!!S.navColPref:S.route==='bateaux';
+S.route=(location.hash||'').slice(1)==='bateaux'?'bateaux':'insights';S.bq='';S.from='insights';S.navColPref=lsGet('sp2-navcol2',null);S.navCol=!!S.navColPref;
 const ICO={search:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20L16.65 16.65"/></svg>',
   filter:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 3H2L10 12.46V19L14 21V12.46L22 3Z"/></svg>',
   boatAdd:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3V15M12 3L5 15H12M12 5L18 15H12"/><path d="M3 18C5 20 7 20 9 18C11 20 13 20 15 18C17 20 19 20 21 18"/><path d="M18 3V7M16 5H20"/></svg>'};
@@ -414,10 +414,10 @@ function boatsView(){const q=S.bq.trim().toLowerCase(),L=FLEET.filter(f=>!q||[f.
 {const r2=render;render=function(){document.body.classList.toggle('nav-col',S.navCol);if(S.route==='bateaux'&&S.open==null){document.getElementById('page').innerHTML=boatsView();return;}r2();};}
 {const rn=renderNav;renderNav=function(){rn();document.querySelectorAll('.nav-i').forEach(a=>{const k=a.getAttribute('href').slice(1),on=k===S.route;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');if(k==='bateaux'||k==='insights')a.removeAttribute('data-soon');a.title=a.querySelector('.nav-l').textContent;});
   const p=document.querySelector('.prof span');if(p)p.dataset.ini='KH';const c=document.querySelector('.nav-f .col');if(c){c.removeAttribute('data-soon');c.dataset.navcol='';c.title=c.ariaLabel=S.navCol?'Déplier le menu':'Replier le menu';c.setAttribute('aria-expanded',String(!S.navCol));}};}
-function go(r){S.route=r;if(S.navColPref==null)S.navCol=r==='bateaux';S.open=null;selReset&&selReset();history.replaceState(null,'','#'+r);renderNav();render();document.getElementById('page').scrollTop=0;}
+function go(r){S.route=r;S.open=null;selReset&&selReset();history.replaceState(null,'','#'+r);renderNav();render();document.getElementById('page').scrollTop=0;}
 window.addEventListener('click',e=>{const t=e.target.closest&&e.target;if(!t)return;let x;
   if(x=t.closest('.nav-i[href="#bateaux"],.nav-i[href="#insights"]')){e.preventDefault();e.stopImmediatePropagation();go(x.getAttribute('href').slice(1));return;}
-  if(t.closest('[data-navcol]')){e.stopImmediatePropagation();S.navCol=!S.navCol;S.navColPref=S.navCol;lsSet('sp2-navcol',S.navCol);renderNav();render();return;}
+  if(t.closest('[data-navcol]')){e.stopImmediatePropagation();S.navCol=!S.navCol;S.navColPref=S.navCol;lsSet('sp2-navcol2',S.navCol);renderNav();render();return;}
   if(x=t.closest('[data-boat]')){e.stopImmediatePropagation();S.from='bateaux';show(+x.dataset.boat);return;}
   if(t.closest('[data-back]')&&S.from==='bateaux'){e.stopImmediatePropagation();S.from='insights';selReset();go('bateaux');return;}
 },true);
