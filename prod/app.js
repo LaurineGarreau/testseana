@@ -4906,3 +4906,29 @@ window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('
 {const r4=render;render=function(){const o=r4.apply(this,arguments);if(S.pbFrom==='capteurs'){const b=document.querySelector('.pb-big [data-pbback]');if(b){b.title='Retour à Insights';b.setAttribute('aria-label','Retour à Insights');}}return o;};}
 /* bateau d'Insights sans fiche dans « Mes bateaux » : pas de bouton « Voir la fiche bateau » */
 {const r5=render;render=function(){const o=r5.apply(this,arguments);if(route()==='bateaux'&&S.pb.view==='cap'&&S.pb.sel&&!pbBoat(S.pb.sel))document.querySelectorAll('.pb-big .pbg-h button, .pb-big .pbg-h a').forEach(b=>{if(b.textContent.includes('Voir la fiche'))b.remove();});return o;};}
+
+/* ======================= PROD : Insights exactement comme la maquette (pictos, capteurs clés, noms, menu) ======================= */
+I.insbat='<rect x="2.5" y="7" width="17" height="10" rx="2"/><path d="M21.5 10.5V13.5"/><path d="M11 9.5V12.6"/><circle cx="11" cy="14.6" r=".4" fill="currentColor"/><path d="M7.6 9.5C6.6 10.9 6.6 13.1 7.6 14.5M14.4 9.5C15.4 10.9 15.4 13.1 14.4 14.5"/>';
+I.insplug='<path d="M9 3V7.5M15 3V7.5"/><path d="M6.5 7.5H17.5V11C17.5 14 15 16.5 12 16.5S6.5 14 6.5 11V7.5Z"/><path d="M12 16.5V21"/>';
+I.inssig='<circle cx="5" cy="19" r=".6" fill="currentColor"/><path d="M9 19V16M13 19V12.5M17 19V9M21 19V5.5"/>';
+const INS_IC={batt:'insbat',battM:'insbat',hubB:'insbat',quai:'insplug',sig:'inssig',cale:'waves',hum:'droplet',eau:'droplet',noires:'droplet',pres:'gauge',eh:'gauge'};
+const INS_KEY=['batt','quai','cale','hum','sig'];
+const INS_OWN={'Princess 2':'Sophie Lambert','Ulysse':'Marc Guérin','Brise':'Claire Dubois','Fastkiti':'Nathalie Fabre','Test Boat':'Jean Morel','Farniente':'Pierre Lemoine','Fleur de Sel':'Hugo Bernard','Goéland':'Isabelle Roux','Hirondelle':'Thomas Garnier','Marée Haute':'Camille Petit','Mate (Simulation 22)':'Compte démo','Nausicaa':'Laurent Chevalier'};
+insCard=function(b){const id=b.id,L=insSens(id),ck=S.ins.cmp&&czHas(id,S.ins.cmp)?S.ins.cmp:'';
+  const bad=L.filter(x=>x.st==='al'||x.st==='wa'),pick=[];
+  if(ck)pick.push(L.find(x=>x.k===ck));
+  bad.forEach(x=>{if(!pick.includes(x))pick.push(x);});
+  INS_KEY.forEach(k=>{const x=L.find(y=>y.k===k);if(x&&!pick.includes(x))pick.push(x);});
+  L.forEach(x=>{if(!pick.includes(x))pick.push(x);});
+  const shown=pick.slice(0,5),more=L.length-shown.length;
+  const dot=x=>{const n=czLabel(id,x.k),v=czVal(x.k,x.v),s=CZ_ST[x.st]?CZ_ST[x.st][0]:'';return `<button class="ins-k is-${x.st} ${x.k===ck?'is-cmp':''}" data-insk="${id}|${x.k}" title="${esc(n)} : ${esc(v)} · ${s}" aria-label="${esc(n)} : ${esc(v)}, ${s}"><span>${ic(INS_IC[x.k]||CZ_IC[x.k]||'pulse',20)}</span></button>`;};
+  const cv=ck?L.find(x=>x.k===ck):null;
+  return `<article class="ins-c" data-insb="${id}">
+    <div class="ins-h">${insLogo(b)}<button class="ins-n" data-insb="${id}">${esc(b.name)}</button></div>
+    <div class="ins-o">${ic('user',18)}<span>${esc(INS_OWN[b.name]||b.owner||'Aucun client')}</span></div>
+    ${cv?`<p class="ins-cv">${esc(czLabel(id,ck))} : <b>${czVal(ck,cv.v)}</b> · ${CZ_ST[cv.st][0]}</p>`:''}
+    <div class="ins-s">${shown.map(dot).join('')}${more>0?`<span class="ins-more" title="${more} autres capteurs" aria-label="${more} autres capteurs">+${more}</span>`:''}</div></article>`;};
+/* menu : notifications « 99+ », Insights compte les alertes du parc, utilisateur Killian H. */
+{const n=NAV.find(x=>x.h==='notifications');if(n)n.cnt=()=>'99+';const i=NAV.find(x=>x.h==='capteurs');if(i)i.cnt=()=>insBoats().reduce((a,b)=>a+insSens(b.id).filter(x=>x.st==='al'||x.st==='wa').length,0);}
+{const rn2=renderNav;renderNav=function(){rn2.apply(this,arguments);const b=document.querySelector('#me .pme b');if(b)b.textContent='Killian H.';};}
+renderNav();
