@@ -506,12 +506,55 @@ const FAVK=[['batt','Tension batterie'],['noires','Niveau eaux noires'],['battM'
 function favTiles(f){const b=f.b;return FAVK.map(([k,l],i)=>{const x=b.list.find(y=>y.k===k),fb=P2FAM.flatMap(q=>q[2]).find(s=>s[0]===k),st=x?x.st:'ok',v=x?x.v:(fb?fb[2]:'—'),bt=i>=2;
   return `<button class="fv is-${st}" data-sc2="${f.i}|${k}"><span class="fv-h"><b>${esc(l)}</b>${SV(IC2.batt2,'#475569',16)}${SV(IC2.bars,'#475569',16)}${bt?'<span class="fv-bt">BT</span>':''}${st!=='ok'?`<span class="fv-w is-${st}" aria-label="${st==='al'?'Alerte':'À surveiller'}">${SV(IC2.warn,st==='al'?'#d32f2f':'#f08623',14)}</span>`:''}<span class="fv-sp"></span><span class="fv-e" aria-hidden="true">${SV(IC2.edit,'#475569',14)}</span><span class="fv-bm" aria-label="Favori">${SV(IC2.bm,'#fff',14)}</span></span>
     <span class="fv-b"><span class="fv-v">${esc(v)}</span><span class="fv-t">${['12h30','12h30','23/11/2026','hier 20h30'][i]}</span></span></button>`;}).join('');}
-function miniChart(f){const s=series(f.b,S.gk,'mois'),N=s.N,pts=s.pts.filter(p=>p[0]>=N-15*24),W=640,H=170,L=34,R=8,T=10,B=24,vs=pts.map(p=>p[1]),sp=s.sp;
-  let lo=Math.min(...vs),hi=Math.max(...vs);if(sp.bin){lo=0;hi=1;}const tk=niceTicks(Math.max(0,lo-(hi-lo)*.2),hi+(hi-lo)*.2||1,5),a=tk[0],c=tk[tk.length-1];
-  const x=t=>L+(W-L-R)*(t-(N-15*24))/(15*24),y=v=>T+(H-T-B)*(1-(v-a)/((c-a)||1));const step=Math.max(1,Math.round(pts.length/60)),P=pts.filter((p,i)=>i%step===0);
-  const d=P.map((p,i)=>`${i?'L':'M'}${x(p[0]).toFixed(1)} ${y(p[1]).toFixed(1)}`).join(' '),mk=P[Math.floor(P.length*.7)];
-  return `<svg class="mc" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(sName(S.gk))} sur 15 jours">${tk.map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" class="mc-g"/><text x="${L-6}" y="${(y(v)+4).toFixed(1)}" text-anchor="end" class="mc-a">${FR(v,tk[1]-tk[0]<1?1:0)}${sp.u==='V'?' V':sp.u==='%'?' %':''}</text>`).join('')}
-    ${Array.from({length:14},(_,i)=>`<text x="${x((N-15*24)+(i+1)*24).toFixed(1)}" y="${H-6}" text-anchor="middle" class="mc-a">${i+2}</text>`).join('')}<path d="${d}" class="mc-l"/><circle cx="${x(mk[0]).toFixed(1)}" cy="${y(mk[1]).toFixed(1)}" r="4" fill="#d32f2f"/></svg>`;}
+/* Graphique 15 jours réaliste : données toutes les 30 min, sorties en mer, plein, seuil, survol */
+const MC_OUT=[[new Date(2026,10,14,10),new Date(2026,10,14,16,30)],[new Date(2026,10,22,12,30),new Date(2026,10,22,15,54)]],MC_T0=new Date(END-15*864e5),MC_FILL=new Date(2026,10,15,10);
+const MC_U={batt:'V',battM:'V',temp:'°C',carb:'%'},MC_D={batt:2,battM:2,temp:1,carb:0},MC_MS={V:1.2,'°C':8,'%':25};
+function mcData(b,k){const r=hashN('mc|'+b.n+'|'+k),H=15*24,pts=[],ph=[r()*6.3,r()*6.3];let w=0;
+  for(let t=0;t<=H;t+=.5){const d=new Date(+MC_T0+t*36e5),h=d.getHours()+d.getMinutes()/60,o=MC_OUT.findIndex(([a,c])=>d>=a&&d<=c),since=Math.min(...MC_OUT.map(([a,c])=>d>c?(d-c)/36e5:1e9)),day=t/24;
+    w=w*.9+(r()-.5)*.1;let v;
+    if(k==='batt'){v=12.74-.02*day+w*.08;if(h<7||h>21)v-=.06*Math.min(1,((h+3)%24)/4);if(o>=0)v=14.15+w*.06;else if(since<14)v+=.5*Math.exp(-since/3);}
+    else if(k==='battM'){v=12.78-.008*day+w*.04;if(o>=0){const a=(d-MC_OUT[o][0])/36e5;v=a<.5?10.9:14.32+w*.05;}else if(since<10)v+=.4*Math.exp(-since/2.5);}
+    else if(k==='temp'){v=11.5+2.2*Math.sin(day/3.1+ph[0])+1.2*Math.sin(day/1.3+ph[1])+2.6*Math.sin(2*Math.PI*(h-9)/24)+w*.6;}
+    else{/* carburant : 1re sortie -22 %, plein le lendemain, 2e sortie -17 % */
+      if(d<MC_OUT[0][0])v=78;else if(d<=MC_OUT[0][1])v=78-22*(d-MC_OUT[0][0])/(MC_OUT[0][1]-MC_OUT[0][0]);else if(d<MC_FILL)v=56;
+      else if(d<MC_OUT[1][0])v=95;else if(d<=MC_OUT[1][1])v=95-17*(d-MC_OUT[1][0])/(MC_OUT[1][1]-MC_OUT[1][0]);else v=78;v+=w*1.2;}
+    pts.push([t,v]);}
+  const cur=parseNum(nowVal(b,k));if(cur!=null&&isFinite(cur)){const off=cur-pts[pts.length-1][1],ramp=k==='batt'||k==='battM';
+    pts.forEach(p=>{const d=+MC_T0+p[0]*36e5,o=MC_OUT.some(([a,c])=>d>=a&&d<=c);p[1]+=ramp?(o?0:off*Math.min(1,Math.max(0,(p[0]-(H-96))/96))):off;});}
+  if(k==='carb')pts.forEach(p=>p[1]=Math.max(0,Math.min(100,p[1])));return pts;}
+S.mch=null;
+function miniChart(f){const k=S.gk,pts=mcData(f.b,k),H=15*24,u=MC_U[k],dg=MC_D[k],th=(THR[k]||[null,null]),W=640,HH=210,L=50,R=12,T=20,B=28;
+  const vs=pts.map(p=>p[1]);let lo=Math.min(...vs),hi=Math.max(...vs);const span=hi-lo,ms=MC_MS[u]||1;
+  th.forEach(v=>{if(v!=null&&v>lo-Math.max(span,ms)*1.2&&v<hi+Math.max(span,ms)*1.2){lo=Math.min(lo,v);hi=Math.max(hi,v);}});
+  const pad=Math.max((hi-lo)*.12,(ms-(hi-lo))/2,0);let tk=niceTicks(lo-pad,hi+pad,4);if(u==='%'){tk=tk.filter(v=>v>=0&&v<=100);}const a=tk[0],c=tk[tk.length-1];
+  const x=t=>L+(W-L-R)*t/H,y=v=>T+(HH-T-B)*(1-(v-a)/((c-a)||1)),fx=v=>FR(v,dg)+' '+u;
+  const line=pts.map((p,i)=>`${i?'L':'M'}${x(p[0]).toFixed(1)} ${y(p[1]).toFixed(1)}`).join('');
+  const ths=th.map((v,i)=>v!=null&&v>=a&&v<=c?`<line x1="${L}" x2="${W-R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" class="mc-th"/><text x="${L+6}" y="${(y(v)+(i?-6:15)).toFixed(1)}" class="mc-tt">Seuil ${i?'haut':'bas'} · ${fx(v)}</text>`:'').join('');
+  const bad=p=>(th[0]!=null&&p[1]<th[0])||(th[1]!=null&&p[1]>th[1]);
+  const outs=MC_OUT.map(([s,e])=>{const a1=(s-MC_T0)/36e5,b1=(e-MC_T0)/36e5;return `<rect x="${x(a1).toFixed(1)}" y="${T}" width="${(x(b1)-x(a1)).toFixed(1)}" height="${HH-T-B}" class="mc-o"/><text x="${((x(a1)+x(b1))/2).toFixed(1)}" y="${T-6}" text-anchor="middle" class="mc-ot">Sortie</text>`;}).join('');
+  const mids=[];{const d0=new Date(+MC_T0);d0.setHours(24,0,0,0);for(let d=+d0;d<+END;d+=864e5)mids.push((d-MC_T0)/36e5);}
+  const xl=mids.map((t,i)=>{const d=new Date(+MC_T0+t*36e5);return `<line x1="${x(t).toFixed(1)}" x2="${x(t).toFixed(1)}" y1="${T}" y2="${HH-B}" class="mc-v"/>${(mids.length-1-i)%2===0?`<text x="${x(t).toFixed(1)}" y="${HH-8}" text-anchor="middle" class="mc-a">${dayLab(d)}</text>`:''}`;}).join('');
+  const lp=pts[pts.length-1],mn=pts.reduce((m,p)=>p[1]<m[1]?p:m),mx=pts.reduce((m,p)=>p[1]>m[1]?p:m),red=pts.filter(bad);
+  const sum=`${sName(k)} sur 15 jours : de ${fx(mn[1])} à ${fx(mx[1])}, ${fx(lp[1])} maintenant.${red.length?' Passage hors seuil.':''}`;
+  S.mcp={pts,x,y,fx,L,R,T,B,W,HH,H};S.mch=null;
+  return `<div class="mc-w"><svg class="mc" viewBox="0 0 ${W} ${HH}" role="img" tabindex="0" aria-label="${esc(sum)} Flèches gauche et droite pour lire les valeurs.">
+    <defs><linearGradient id="mcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#65a30d" stop-opacity=".22"/><stop offset="1" stop-color="#65a30d" stop-opacity="0"/></linearGradient><clipPath id="mcc"><rect x="${L}" y="${T}" width="${W-L-R}" height="${HH-T-B}"/></clipPath></defs>
+    ${outs}${tk.map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" class="mc-g"/><text x="${L-8}" y="${(y(v)+4).toFixed(1)}" text-anchor="end" class="mc-a">${FR(v,(tk[1]-tk[0])<1?1:0)} ${u}</text>`).join('')}${xl}${ths}
+    <g clip-path="url(#mcc)"><path d="${line}L${x(lp[0]).toFixed(1)} ${HH-B}L${L} ${HH-B}Z" fill="url(#mcg)"/><path d="${line}" class="mc-l"/></g>
+    ${red.length?`<circle cx="${x(red[0][0]).toFixed(1)}" cy="${y(red[0][1]).toFixed(1)}" r="4.5" class="mc-r"/>`:''}
+    <circle cx="${x(lp[0]).toFixed(1)}" cy="${y(lp[1]).toFixed(1)}" r="4.5" class="mc-p"/>
+    <g class="mc-h" style="display:none"><line class="mc-hl" y1="${T}" y2="${HH-B}"/><circle r="4.5" class="mc-p"/><g class="mc-pill"><rect rx="6" height="44" width="140"/><text class="mc-pv" x="10" y="19"></text><text class="mc-pd" x="10" y="36"></text></g></g></svg>
+    <p class="mc-k"><span><i class="mc-kl"></i>${esc(sName(k))}</span><span><i class="mc-ko"></i>Sortie en mer</span>${th.some(v=>v!=null&&v>=a&&v<=c)?'<span><i class="mc-kt"></i>Seuil</span>':''}<b>Maintenant : ${fx(lp[1])}</b></p></div>`;}
+function mcShow(svg,i){const P=S.mcp;if(!P)return;const g=svg.querySelector('.mc-h');if(i==null){g.style.display='none';return;}i=Math.max(0,Math.min(P.pts.length-1,i));S.mch=i;const p=P.pts[i],X=P.x(p[0]),Y=P.y(p[1]),d=new Date(+MC_T0+p[0]*36e5);
+  g.style.display='';const hl=g.querySelector('.mc-hl');hl.setAttribute('x1',X);hl.setAttribute('x2',X);const c=g.querySelector('circle');c.setAttribute('cx',X);c.setAttribute('cy',Y);
+  const px=X+152>P.W-P.R?X-152:X+12,py=Math.max(P.T,Math.min(P.HH-P.B-44,Y-54));g.querySelector('.mc-pill').setAttribute('transform',`translate(${px.toFixed(1)} ${py.toFixed(1)})`);
+  g.querySelector('.mc-pv').textContent=P.fx(p[1]);g.querySelector('.mc-pd').textContent=`${dayLab(d)} nov. · ${String(d.getHours()).padStart(2,'0')}h${String(d.getMinutes()).padStart(2,'0')}`;}
+document.addEventListener('mousemove',e=>{const svg=e.target.closest&&e.target.closest('svg.mc');if(!svg||!S.mcp)return;const r=svg.getBoundingClientRect(),P=S.mcp,vx=(e.clientX-r.left)*P.W/r.width;if(vx<P.L||vx>P.W-P.R){mcShow(svg,null);return;}mcShow(svg,Math.round((vx-P.L)/(P.W-P.L-P.R)*P.H*2));});
+document.addEventListener('mouseout',e=>{const svg=e.target.closest&&e.target.closest('svg.mc');if(svg&&!svg.contains(e.relatedTarget)&&document.activeElement!==svg)mcShow(svg,null);});
+window.addEventListener('keydown',e=>{const svg=e.target.closest&&e.target.closest('svg.mc');if(!svg||!S.mcp)return;const n=S.mcp.pts.length;let i=S.mch==null?n-1:S.mch;
+  if(e.key==='ArrowLeft')i-=e.shiftKey?48:6;else if(e.key==='ArrowRight')i+=e.shiftKey?48:6;else if(e.key==='Home')i=0;else if(e.key==='End')i=n-1;else if(e.key==='Escape'){if(S.mch!=null){e.stopImmediatePropagation();mcShow(svg,null);S.mch=null;}return;}else return;e.preventDefault();mcShow(svg,i);},true);
+document.addEventListener('focusout',e=>{if(e.target.matches&&e.target.matches('svg.mc')){mcShow(e.target,null);S.mch=null;}});
+
 function mapSVG(){return `<svg class="mp" viewBox="0 0 680 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="680" height="250" fill="#a9cfd8"/>
   <path d="M420 0H680V250H560C540 230 520 215 500 200C480 190 470 170 455 160C440 150 430 135 440 120C455 100 430 80 420 60Z" fill="#ece6d6"/>
   <path d="M150 105C180 90 215 92 245 100C275 108 300 112 325 118C345 123 365 130 380 140C395 152 388 166 370 168C345 170 320 160 300 152C275 142 250 136 225 132C200 128 175 126 160 120C148 116 140 110 150 105Z" fill="#efe9d9"/>
