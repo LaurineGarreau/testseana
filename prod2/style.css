@@ -449,3 +449,43 @@ body.nav-col .nav-ic{width:22px;height:22px}
 .fi-actv{max-width:760px}
 .fi-tab:focus-visible,.fi-ib:focus-visible,.fi-sw:focus-visible,.fi-more:focus-visible,.fi-ah:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (max-width:1000px){.fi-cols{grid-template-columns:minmax(0,1fr)}}
+/* ===== Fiche : onglet Activités ===== */
+.fi-t .bl-st{font-size:13px;padding:3px 10px}
+.fv-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fv{display:flex;flex-direction:column;gap:12px;padding:10px 12px;border:1px solid var(--bl);border-radius:8px;background:var(--s1);font:inherit;text-align:left;cursor:pointer;min-width:0}
+.fv:hover{border-color:var(--accent)}
+.fv.is-al{border:2px solid #e05252;background:#fdf2f2;padding:9px 11px}.fv.is-wa{border:2px solid var(--warn);background:#fffaf0;padding:9px 11px}
+.fv-h{display:flex;align-items:center;gap:6px;min-width:0}
+.fv-h b{font-size:14px;font-weight:500;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.fv-bt{font-size:9px;padding:2px 5px;border:1px solid var(--bm);border-radius:8px;color:var(--s400)}
+.fv-w{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#ffe9e7;flex:none}.fv-w.is-wa{background:#fff1dd}
+.fv-sp{flex:1}
+.fv-e{display:grid;place-items:center;width:28px;height:28px;border:1px solid var(--bl);border-radius:50%;flex:none;background:#fff}
+.fv-bm{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent);flex:none}
+.fv-b{display:flex;align-items:baseline;gap:8px}
+.fv-v{flex:1;font-size:20px;font-weight:400;color:var(--lab)}
+.fv-t{font-size:12px;font-weight:300;color:var(--t2)}
+.tr{display:flex;flex-direction:column;gap:10px;padding:10px 12px;border:1px solid var(--bl);border-radius:8px}
+.tr-h{display:flex;align-items:center;gap:16px}
+.tr-h>div{display:flex;flex-direction:column;gap:2px}.tr-h>div b{font-size:15px;font-weight:500}.tr-h small{font-size:12px;font-weight:300;color:var(--t2)}.tr-h small b{font-size:12px;font-weight:600;color:var(--lab)}
+.tr-a{margin-left:auto;align-self:flex-start;display:flex;align-items:center;gap:4px;padding:2px 8px;border-radius:12px;background:#ffe9e7;color:var(--alert);font-size:13px}
+.tr-st{display:flex;flex-wrap:wrap;gap:6px 18px;padding:8px 10px;border-radius:8px;background:var(--s2)}
+.tr-s{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:300;color:var(--t2)}.tr-s b{font-weight:500;color:var(--t1)}
+.mc{width:100%;height:auto;display:block}
+.mc-g{stroke:#e2e8f0}.mc-a{font:300 11px Poppins,sans-serif;fill:#94a3b8}.mc-l{fill:none;stroke:#84cc16;stroke-width:1.6;stroke-linejoin:round}
+.pc2-g{display:flex;flex-wrap:wrap;gap:8px}
+.pc2{padding:6px 10px;border:1px solid var(--bm);border-radius:8px;background:var(--s1);font:inherit;font-size:14px;font-weight:400;color:var(--lab);cursor:pointer}
+.pc2.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.mpc{position:relative;padding:0;height:250px;overflow:hidden}
+.mp{position:absolute;inset:0;width:100%;height:100%}
+.mp-geo{position:absolute;left:8px;top:8px;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;background:#fff;box-shadow:0 2px 8px rgba(15,23,42,.12)}
+.mp-geo div{display:flex;flex-direction:column}.mp-geo b{font-size:14px;font-weight:500}.mp-geo small{font-size:12px;font-weight:300;color:var(--t2)}
+.mp-pos{position:absolute;right:8px;top:8px;display:flex;gap:8px}
+.mp-pos span{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:8px;background:#fff;font-size:13px;font-weight:300;color:var(--lab);box-shadow:0 2px 8px rgba(15,23,42,.12)}.mp-pos b{font-weight:600}
+.mp-z{position:absolute;right:8px;bottom:8px;display:flex;gap:6px}
+.mp-b{display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:8px;background:#fff;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,.12)}
+.bk{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bk div{display:flex;justify-content:space-between;gap:8px;padding:10px 8px;border:1px solid var(--bl);border-radius:8px;background:var(--s2);font-size:14px}
+.bk span{font-weight:300;color:var(--t2)}.bk b{font-weight:500;color:var(--lab)}
+.fv:focus-visible,.pc2:focus-visible,.mp-b:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:1250px){.mp-pos span:last-child{display:none}}

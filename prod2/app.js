@@ -495,3 +495,55 @@ window.addEventListener('click',e=>{const t=e.target.closest&&e.target;if(!t||S.
 },true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.fiche!=null&&S.open==null){e.stopPropagation();const i=S.fiche;S.fiche=null;render();const r=document.querySelector(`[data-boat="${i}"]`);if(r)r.focus();}},true);
 {const g0=go;go=function(r){S.fiche=null;return g0(r);};}
+
+/* ======================= Fiche bateau : onglet Activités (maquette) ======================= */
+S.gk='batt';S.geo=lsGet('sp2-geo',{})||{};
+Object.assign(IC2,{bm:'<path d="M6 3H18V21L12 16.5L6 21Z" fill="#fff"/>',batt2:'<rect x="2.5" y="7" width="17" height="10" rx="2"/><path d="M21.5 10.5V13.5M6 10V14M9.5 10V14"/>',bars:'<path d="M5 19V17M9 19V14M13 19V11M17 19V8M21 19V5"/>',
+  clock:'<path d="M6 3H18M6 21H18M7 3C7 9 17 9 17 12S7 15 7 21M17 3C17 9 7 9 7 12S17 15 17 21"/>',fuel:'<path d="M4 21V5C4 3.9 4.9 3 6 3H12C13.1 3 14 3.9 14 5V21M3 21H15M14 10H16C17.1 10 18 10.9 18 12V17C18 18.1 19 18.5 19.5 18S20 17 20 16.5V8L17 5"/>',
+  dist:'<path d="M4 19L20 5M8 19H4V15M16 5H20V9"/>',speed:'<path d="M3.5 17A9 9 0 1 1 20.5 17"/><path d="M12 13L16 9"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10H21M8 3V7M16 3V7"/>',
+  layers:'<path d="M12 3L2 8L12 13L22 8Z"/><path d="M2 16L12 21L22 16M2 12L12 17L22 12"/>',zin:'<circle cx="11" cy="11" r="7"/><path d="M20 20L16.6 16.6M8 11H14M11 8V14"/>',zout:'<circle cx="11" cy="11" r="7"/><path d="M20 20L16.6 16.6M8 11H14"/>',full:'<path d="M4 9V4H9M20 9V4H15M4 15V20H9M20 15V20H15"/>'});
+const FAVK=[['batt','Tension batterie'],['noires','Niveau eaux noires'],['battM','Batterie moteur'],['temp','Température']];
+function favTiles(f){const b=f.b;return FAVK.map(([k,l],i)=>{const x=b.list.find(y=>y.k===k),fb=P2FAM.flatMap(q=>q[2]).find(s=>s[0]===k),st=x?x.st:'ok',v=x?x.v:(fb?fb[2]:'—'),bt=i>=2;
+  return `<button class="fv is-${st}" data-sc2="${f.i}|${k}"><span class="fv-h"><b>${esc(l)}</b>${SV(IC2.batt2,'#475569',16)}${SV(IC2.bars,'#475569',16)}${bt?'<span class="fv-bt">BT</span>':''}${st!=='ok'?`<span class="fv-w is-${st}" aria-label="${st==='al'?'Alerte':'À surveiller'}">${SV(IC2.warn,st==='al'?'#d32f2f':'#f08623',14)}</span>`:''}<span class="fv-sp"></span><span class="fv-e" aria-hidden="true">${SV(IC2.edit,'#475569',14)}</span><span class="fv-bm" aria-label="Favori">${SV(IC2.bm,'#fff',14)}</span></span>
+    <span class="fv-b"><span class="fv-v">${esc(v)}</span><span class="fv-t">${['12h30','12h30','23/11/2026','hier 20h30'][i]}</span></span></button>`;}).join('');}
+function miniChart(f){const s=series(f.b,S.gk,'mois'),N=s.N,pts=s.pts.filter(p=>p[0]>=N-15*24),W=640,H=170,L=34,R=8,T=10,B=24,vs=pts.map(p=>p[1]),sp=s.sp;
+  let lo=Math.min(...vs),hi=Math.max(...vs);if(sp.bin){lo=0;hi=1;}const tk=niceTicks(Math.max(0,lo-(hi-lo)*.2),hi+(hi-lo)*.2||1,5),a=tk[0],c=tk[tk.length-1];
+  const x=t=>L+(W-L-R)*(t-(N-15*24))/(15*24),y=v=>T+(H-T-B)*(1-(v-a)/((c-a)||1));const step=Math.max(1,Math.round(pts.length/60)),P=pts.filter((p,i)=>i%step===0);
+  const d=P.map((p,i)=>`${i?'L':'M'}${x(p[0]).toFixed(1)} ${y(p[1]).toFixed(1)}`).join(' '),mk=P[Math.floor(P.length*.7)];
+  return `<svg class="mc" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(sName(S.gk))} sur 15 jours">${tk.map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" class="mc-g"/><text x="${L-6}" y="${(y(v)+4).toFixed(1)}" text-anchor="end" class="mc-a">${FR(v,tk[1]-tk[0]<1?1:0)}${sp.u==='V'?' V':sp.u==='%'?' %':''}</text>`).join('')}
+    ${Array.from({length:14},(_,i)=>`<text x="${x((N-15*24)+(i+1)*24).toFixed(1)}" y="${H-6}" text-anchor="middle" class="mc-a">${i+2}</text>`).join('')}<path d="${d}" class="mc-l"/><circle cx="${x(mk[0]).toFixed(1)}" cy="${y(mk[1]).toFixed(1)}" r="4" fill="#d32f2f"/></svg>`;}
+function mapSVG(){return `<svg class="mp" viewBox="0 0 680 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="680" height="250" fill="#a9cfd8"/>
+  <path d="M420 0H680V250H560C540 230 520 215 500 200C480 190 470 170 455 160C440 150 430 135 440 120C455 100 430 80 420 60Z" fill="#ece6d6"/>
+  <path d="M150 105C180 90 215 92 245 100C275 108 300 112 325 118C345 123 365 130 380 140C395 152 388 166 370 168C345 170 320 160 300 152C275 142 250 136 225 132C200 128 175 126 160 120C148 116 140 110 150 105Z" fill="#efe9d9"/>
+  <path d="M520 0L560 250M600 0L585 250M470 40L680 90M450 150L680 190" stroke="#f6c8a8" stroke-width="2"/><path d="M500 60L680 70M480 110L680 130" stroke="#fff" stroke-width="2.5"/>
+  <circle cx="545" cy="200" r="6" fill="#d34a8a"/><circle cx="440" cy="190" r="4" fill="#d34a8a"/><text x="560" y="203" font-size="9" fill="#475569" font-family="Poppins">La Rochelle</text><text x="190" y="118" font-size="8" fill="#475569" font-family="Poppins">Île de Ré</text>
+  <circle cx="345" cy="140" r="26" fill="#2869f0" fill-opacity=".25" stroke="#2869f0" stroke-dasharray="3 3"/><path d="M335 152L355 128L349 150Z" fill="#2869f0"/>
+  <path d="M255 85C285 80 310 90 330 112M372 145C385 150 395 158 400 170" fill="none" stroke="#334155" stroke-width="2.5" stroke-dasharray="8 6"/>
+  <path d="M258 70C258 64 252 60 247 60C242 60 236 64 236 70C236 78 247 88 247 88S258 78 258 70Z" fill="#2869f0"/><text x="247" y="74" text-anchor="middle" font-size="10" font-weight="600" fill="#fff" font-family="Poppins">A</text></svg>`;}
+function activityView(f){const b=f.b,nt=b.list.filter(x=>x.st!=='ok'),on=S.geo[b.n]!==false,city=b.port.split(', ').pop();
+  const notes=nt.length?nt.slice(0,2).map((x,i)=>{const s=SENS[x.k];return `<article class="pv-n is-${x.st}"><div class="pv-n1"><p><b>${esc(s[1])}</b> (${esc(x.v)})</p><span class="pv-t">il y a ${2+i*7} min</span><span class="pv-w">${SV(IC2.warn,x.st==='al'?'#d32f2f':'#f08623',16)}</span></div><p class="pv-b">${esc(b.n)} · ${esc(f.model)} ${f.hull}</p><div class="pv-n3"><p>${esc(x.tip)}</p><button class="pv-ib" data-sc2="${f.i}|${x.k}" title="Voir la courbe" aria-label="Voir la courbe">${SV(IC2.eye,'#64748b',16)}</button><button class="pv-ib" data-soon="Archiver la notification" title="Archiver" aria-label="Archiver">${SV(IC2.archive,'#64748b',16)}</button><button class="pv-ib" data-soon="Modifier la notification" title="Modifier" aria-label="Modifier">${SV(IC2.edit,'#64748b',16)}</button></div></article>`;}).join(''):`<p class="pv-none">Aucune alerte</p>`;
+  const more=l=>`<button class="fi-more" data-soon="${l}">Voir tout ${SV(IC2.chevR,'#2869f0',14)}</button>`;
+  const stat=(ic,l,v)=>`<span class="tr-s">${SV(IC2[ic],'#475569',14)}<span>${l}</span><b>${v}</b></span>`;
+  const chips=[['batt','Tension batterie'],['battM','Batterie moteur'],['temp','Température'],['carb','Carburant']].map(([k,l])=>`<button class="pc2 ${S.gk===k?'on':''}" data-gk="${k}" aria-pressed="${S.gk===k}">${l}</button>`).join('');
+  return `<div class="fi-cols ac"><div class="fi-col">
+    <section class="fi-card"><div class="fi-ch"><h3>Informations du bateau</h3>${more('Toutes les informations')}</div><div class="fi-row"><span class="fi-l">Port d’attache</span><span class="fi-v">${esc(b.port.split(',')[0])}, ${esc(city)}</span>${ib('edit','Modifier le port d’attache')}</div></section>
+    <section class="fi-card"><div class="fi-ch">${nt.length?`<span class="fi-nb">${nt.length}</span>`:''}<h3>Dernières alertes</h3>${more('Toutes les alertes')}</div>${notes}</section>
+    <section class="fi-card"><div class="fi-ch"><h3>Capteurs favoris</h3>${more('Tous les capteurs')}</div><div class="fv-g">${favTiles(f)}</div></section>
+    <section class="fi-card"><div class="fi-ch"><h3>Derniers trajets</h3>${more('Tous les trajets')}</div>
+      <article class="tr"><div class="tr-h"><div><b>Port-Jacquet</b><small>22 nov. 2026 à 12h30</small><small><b>N</b> 48° 51.079′ · <b>W</b> 3° 25.355′</small></div>${SV(IC2.chevR,'#94a3b8',16)}<div><b>${esc(b.port.split(',')[0])}</b><small>22 nov. 2026 à 15h54</small><small><b>N</b> 46° 09.212′ · <b>W</b> 1° 09.840′</small></div><span class="tr-a">${SV(IC2.warn,'#d32f2f',14)}${nt.length||0}</span></div>
+      <div class="tr-st">${stat('clock','Durée','3 h 24')}${stat('fuel','Carburant','38 L')}${stat('dist','Distance','21 nm')}${stat('speed','Vit. moy.','6,2 nd')}${stat('speed','Vit. max','11,8 nd')}</div></article></section></div>
+  <div class="fi-col">
+    <section class="fi-card"><div class="fi-ch">${nt.length?`<span class="fi-nb">${nt.length}</span>`:''}<h3>Graphique</h3>${more('Toutes les courbes')}</div>${miniChart(f)}<div class="pc2-g">${chips}</div></section>
+    <section class="fi-card mpc">${mapSVG()}
+      <div class="mp-geo"><div><b>Géofence</b><small>Automatique · 100 m</small></div>${ib('edit','Modifier la géofence')}<button class="fi-sw ${on?'on':''}" role="switch" aria-checked="${on}" data-geo aria-label="Géofence"><i></i></button></div>
+      <div class="mp-pos"><span><b>N</b> 46° 09.212′ · <b>W</b> 1° 09.840′</span><span>${SV(IC2.cal,'#475569',14)}12h30 · 24/11/2026</span></div>
+      <div class="mp-z">${['layers','zout','zin','full'].map(k=>`<button class="mp-b" data-soon="Carte" aria-label="${{layers:'Couches',zout:'Dézoomer',zin:'Zoomer',full:'Plein écran'}[k]}">${SV(IC2[k],'#334155',16)}</button>`).join('')}</div></section>
+    <section class="fi-card"><div class="fi-ch"><h3>Réservation</h3><span class="fi-chip is-ok">En cours</span>${more('Toutes les réservations')}</div>
+      <div class="bk">${[['Arrivée','9 juin · 16h15'],['Départ','11 juin · 09h30'],['Client','Martin Dupont'],['Arrivée estimée','1 h 20']].map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join('')}</div></section></div></div>`;}
+/* l'onglet Activités et le statut dans l'en-tête */
+{const fv=ficheView;ficheView=function(f){let h=fv(f);if(S.ftab==='act'){const a=h.indexOf('<section class="fi-card fi-actv">');if(a>0)h=h.slice(0,a)+activityView(f)+'</div>';}
+  return h.replace(/(<h2>[^]*?<\/h2>)/,`$1<span class="bl-st ${STATUS[f.st][1]}">${STATUS[f.st][0]}</span>`);};}
+window.addEventListener('click',e=>{const t=e.target.closest&&e.target;if(!t||S.fiche==null)return;let x;
+  if(x=t.closest('[data-gk]')){e.stopImmediatePropagation();S.gk=x.dataset.gk;render();document.querySelector(`[data-gk="${S.gk}"]`).focus();return;}
+  if(t.closest('[data-geo]')){e.stopImmediatePropagation();const f=FLEET.find(y=>y.i===S.fiche);S.geo[f.b.n]=S.geo[f.b.n]===false;lsSet('sp2-geo',S.geo);render();document.querySelector('[data-geo]').focus();toast(S.geo[f.b.n]!==false?'Géofence activée':'Géofence désactivée');return;}
+},true);
