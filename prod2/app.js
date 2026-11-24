@@ -288,7 +288,7 @@ function curvePanel(b){const K=S.sel.keys,one=K.length===1,fam=S.sel.fam,cross=!
     <div class="g-ch" data-chart="${K.join(',')}" data-norm="1" data-big="${big?1:''}" style="height:${big?460:280}px"></div></section>`;}
   else body=K.map(k=>graphCard(b,k,big&&one)).join('');
   return `<section class="cp ${big?'wide':''}">${head}${bar}${dates}${big&&one?note:''}${body}${!big&&one?note:''}</section>`;}
-function sideFams(b){const sub=hasSub(b);return [...P2FAM].sort((p,q)=>(q[0]===S.sel.fam)-(p[0]===S.sel.fam)).map(([t,d,L])=>{const cards=L.map(s=>p2scard(b,s,sub)).filter(Boolean).map(h=>{const m=h.match(/data-sc="\d+\|([^"]*)"/);return m&&S.sel.keys.includes(m[1])?h.replace('class="d-sc','class="d-sc on'):h;});
+function sideFams(b){const sub=hasSub(b);return P2FAM.map(([t,d,L])=>{const cards=L.map(s=>p2scard(b,s,sub)).filter(Boolean).map(h=>{const m=h.match(/data-sc="\d+\|([^"]*)"/);return m&&S.sel.keys.includes(m[1])?h.replace('class="d-sc','class="d-sc on'):h;});
   const bad=L.map(s=>p2sens(b,s[0])).filter(x=>x&&x.st!=='ok'),al=bad.filter(x=>x.st==='al').length,wa=bad.length-al;
   const right=al?`<p class="sf-r is-al">${al} en alerte</p>`:wa?`<p class="sf-r is-wa">${wa} à surveiller</p>`:`<p class="sf-r">tout est normal</p>`;
   return `<section class="sf"><div class="sf-h"><h2>${t}</h2><button class="d-fi" data-soon="Guide des capteurs" aria-label="Guide des capteurs : ${t}">${img('d-info',16)}</button><span class="sp"></span>${right}</div><div class="sf-c">${cards.join('')}</div></section>`;}).join('');}
@@ -300,10 +300,10 @@ function drawCharts(){document.querySelectorAll('.g-ch[data-chart]').forEach(el=
 addEventListener('resize',()=>{if(S.sel.keys.length)drawCharts();});
 /* sélectionner des capteurs */
 function famOf(k){const f=P2FAM.find(f=>f[2].some(s=>s[0]===k));return f?f[0]:'';}
-function pick(k){const f=famOf(k),scroll=document.querySelector('.cs-l')?document.querySelector('.cs-l').scrollTop:null;
+function pick(k){const f=famOf(k),old=document.querySelector(`[data-sc$="|${k}"]`),y0=old?old.getBoundingClientRect().top:null;
   if(S.sel.fam===f){S.sel.keys=S.sel.keys.includes(k)?S.sel.keys.filter(x=>x!==k):[...S.sel.keys,k];if(!S.sel.keys.length){selReset();}}
   else{S.sel.fam=f;S.sel.keys=[k];S.sel.mode='sep';}S.sel.zoom=null;render();
-  const l=document.querySelector('.cs-l');if(l&&scroll!=null)l.scrollTop=scroll;else if(l){const on=l.querySelector('.d-sc.on');if(on)on.scrollIntoView({block:'center'});}
+  const l=document.querySelector('.cs-l'),nw=l&&l.querySelector(`[data-sc$="|${k}"]`);if(l&&nw&&y0!=null){l.scrollTop+=nw.getBoundingClientRect().top-y0;}
   const c=document.querySelector(`[data-sc$="|${k}"]`);if(c)c.focus({preventScroll:true});}
 window.addEventListener('click',e=>{const t=e.target.closest&&e.target;if(!t||S.open==null)return;let x;
   if(x=t.closest('[data-sc]')){e.stopImmediatePropagation();const k=x.dataset.sc.split('|')[1];pick(k);return;}
