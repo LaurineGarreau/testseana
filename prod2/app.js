@@ -162,7 +162,7 @@ function p2scard(b,s,sub){const [k,name,val0,icon,gauge,promise,bt]=s,virt=k.sta
   const ring=pct!=null?`<span class="d-r d-r-g">${p2gauge(pct,st)}${img(icon,18)}</span>`:`<span class="d-r is-${st}">${img(icon,18)}</span>`;
   const l2=virt?`<span class="d-tag">${img('d-virtuel',12)}Virtuel</span><span class="d-t">il y a 6 min</span>`
     :`<span class="d-t">il y a 6 min</span>${bt?`<span class="d-bt">${img('d-pile',14)}${bt[0]}</span><span class="d-bt">${img('d-signal',14)}${bt[1]}</span>`:''}${st!=='ok'?`<span class="d-sp"></span><span class="d-st">${P2D_ST[st]}</span>`:''}`;
-  return `<button class="d-sc ${virt?'d-virt':''} is-${st}" data-sc="${b.i}|${virt?'':k}"><span class="d-cap">${ring}</span><span class="d-c"><span class="d-l1"><b>${esc(name)}</b><span class="d-v">${esc(val)}</span></span><span class="d-l2">${l2}</span></span></button>`;}
+  return `<button class="d-sc ${virt?'d-virt':''} is-${st}" data-sc="${b.i}|${k}"><span class="d-cap">${ring}</span><span class="d-c"><span class="d-l1"><b>${esc(name)}</b><span class="d-v">${esc(val)}</span></span><span class="d-l2">${l2}</span></span></button>`;}
 function p2detail(b){const sub=hasSub(b),pb=b.list.filter(x=>x.st!=='ok'),model=({prestige:'Prestige 520',jeanneau:'Sun Odyssey 410',beneteau:'Oceanis 30.1',fourwinns:'Four Winns H2',lagoon:'Lagoon 42',excess:'Excess 11',wellcraft:'Wellcraft 355'}[b.brand]);
   const first=b.owner.split(' ')[0],harbour=b.port.split(',')[0],P2PORT={'Port Olona':['Les Sables-d’Olonne','Capitainerie de Port Olona'],'Port des Minimes':['La Rochelle','Capitainerie des Minimes'],'Port de Saint-Gilles-Croix-de-Vie':['Les Sables-d’Olonne','Capitainerie de Saint-Gilles'],'Port de Pornic':['Pornic','Capitainerie de Pornic'],'Port-Haliguen':['Quiberon','Capitainerie de Port-Haliguen'],'Port du Crouesty':['Arzon','Capitainerie du Crouesty']},pp=P2PORT[harbour]||[b.port.split(', ').pop(),'Capitainerie du port'],city=pp[0];
   const fams=P2FAM.map(([t,d,L])=>{const cards=L.map(s=>p2scard(b,s,sub)).filter(Boolean),phys=L.filter(s=>!s[0].startsWith('v:')&&(s[0]!=='noires'||p2sens(b,'noires'))).length,virt=L.filter(s=>s[0].startsWith('v:')).length;
@@ -188,7 +188,6 @@ window.addEventListener('click',e=>{const t=e.target.closest&&e.target;if(!t)ret
   if(x=t.closest('[data-calm]')){e.stopPropagation();setCalm(!S.calm);x.setAttribute('aria-pressed',String(S.calm));S.open=null;render();toast(S.calm?'Démo : aucun capteur en alerte':'Démo : alertes affichées');return;}
   if(t.closest('[data-back]')){e.stopPropagation();const i=S.open;S.open=null;render();const c=document.querySelector(`[data-card="${i}"] .card-h`);if(c){c.scrollIntoView({block:'center'});c.focus({preventScroll:true});}return;}
   if(x=t.closest('[data-unlock]')){e.stopPropagation();const b=BOATS[+x.dataset.unlock];S.sub[b.n]=1;lsSet('sp2-sub',S.sub);render();toast('Abonnement Insight activé pour '+b.n+' (démo)');return;}
-  if(x=t.closest('[data-sc]')){e.stopPropagation();toast('Courbe du capteur : pas encore dans Prod 2');return;}
   if(t.closest('.nav-i.on')){e.preventDefault();e.stopPropagation();if(S.open!=null){S.open=null;render();}return;}
   if(t.closest('.ap')){const v=t.closest('[data-soon="Voir les capteurs"]');if(v){e.stopPropagation();show(+v.closest('.card').dataset.card);}return;}
   if(x=t.closest('.card')){e.stopPropagation();show(+x.dataset.card);}
@@ -196,3 +195,130 @@ window.addEventListener('click',e=>{const t=e.target.closest&&e.target;if(!t)ret
 document.addEventListener('keydown',e=>{const h=e.target.closest&&e.target.closest('.card-h');if(h&&e.key==='Enter'){e.preventDefault();e.stopPropagation();show(+h.closest('.card').dataset.card);}},true);
 render();
 renderNav();
+
+/* ======================= Courbes d'un bateau (maquettes « Capteur sélectionné », « Séparés », « Croiser », « Courbe plein écran ») ======================= */
+S.sel={fam:null,keys:[],mode:'sep',per:'7j',wide:false,zoom:null};
+const selReset=()=>{S.sel={fam:null,keys:[],mode:'sep',per:S.sel.per,wide:false,zoom:null};};
+/* séries : unité, sous-titre, décimales, base, amplitude du jour, tendance par jour, seuil, valeurs oui/non */
+const SER={batt:{u:'V',s:'Tension, en V',d:1,b:12.85,a:.12,tr:-.05,thr:12.0,ev:-.18,note:'La tension baisse d’environ 0,05 V par jour : la batterie vieillit. Rien d’urgent, à prévoir avant la saison.'},
+  battM:{u:'V',s:'Tension, en V',d:1,b:12.75,a:.02,spike:14.1,note:'La batterie moteur se recharge pendant les sorties : elle est en bonne santé.'},
+  quai:{u:'V',s:'Tension reçue du ponton, en V',d:0,b:230,a:1.2,note:'Le bateau est branché au ponton.'},
+  sig:{u:'barres',s:'Barres de réseau, sur 5',d:0,b:3.4,a:.9,note:'Le boîtier capte correctement.'},
+  boitier:{u:'%',s:'Charge, en %',d:0,b:95,a:1.5,note:'Le boîtier est alimenté.'},
+  gps:{u:'satellites',s:'Satellites captés',d:0,b:8,a:1.2,note:'La position est précise.'},
+  porte:{bin:['Fermée','Ouverte'],s:'Fermée ou ouverte',note:'Une ouverture samedi à 10 h 39 : le propriétaire était à bord.'},
+  mvt:{bin:['Aucun','Mouvement'],s:'Présence à bord',note:'Aucun mouvement en dehors des visites du propriétaire.'},
+  cale:{bin:['Sec','Eau'],s:'Sec ou eau détectée',note:'La cale est restée sèche.'},
+  hum:{u:'%',s:'Humidité de l’air, en %',d:0,b:58,a:6,thr:75,note:'L’air de la cabine reste sain.'},
+  temp:{u:'°C',s:'Température de l’air, en °C',d:0,b:15,a:3,note:'Température normale pour la saison.'},
+  pres:{u:'hPa',s:'Pression, en hPa',d:0,b:1011,a:3,tr:-.4,note:'Pression stable : pas de coup de vent annoncé.'},
+  eh:{u:'h',s:'Compteur, en heures',d:0,cum:[1236,1240],note:'3 h 24 de moteur pendant la sortie de dimanche.'},
+  carb:{u:'%',s:'Niveau du réservoir, en %',d:0,b:68,a:.3,thr:20,drop:-3,note:'Assez de carburant pour la prochaine sortie.'},
+  eau:{u:'L',s:'Compteur, en litres',d:0,cum:[30,42],note:'Consommation normale.'},
+  noires:{u:'%',s:'Niveau de la cuve, en %',d:0,b:40,a:.5,tr:6,thr:80,note:'La cuve se remplit : prévoir une vidange.'},
+  'v:autonomie':{u:'jours',s:'Temps restant sur batterie, en jours',d:0,b:3.4,a:.2,tr:-.05,note:'Calculé à partir des batteries et de la consommation.'},
+  'v:weekend':{bin:['Non','Oui'],inv:1,s:'Prêt à sortir en mer',note:'Batteries, carburant et cale au vert.'},
+  'v:geofence':{bin:['Dans la zone','Hors zone'],s:'Position par rapport à sa zone',note:'Le bateau n’a pas quitté sa zone.'},
+  'v:gel':{u:'%',s:'Risque de gel, en %',d:0,b:8,a:6,note:'Faible : pas de gel prévu cette semaine.'}};
+const FR=(v,d)=>v.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const DAYS=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
+const END=new Date(2026,10,24,15);/* mar. 24 novembre, 15 h */
+const EVT=new Date(2026,10,22,16);/* dim. 22, 16 h : sortie en mer */
+function hashN(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return ()=>{h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return (h>>>0)/4294967296;};}
+function spec(k){return SER[k]||{u:'',s:'',d:0,b:1,a:.1};}
+function nowVal(b,k){const s=P2FAM.flatMap(f=>f[2]).find(x=>x[0]===k),x=b.list.find(y=>y.k===k);return x&&(x.st!=='ok'||k==='batt')?x.v:(s?s[2]:'—');}
+function parseNum(t){const m=String(t).replace(/\s/g,'').match(/-?\d+(,\d+)?/);return m?parseFloat(m[0].replace(',','.')):null;}
+/* points : [heure depuis le début, valeur] */
+function series(b,k,per){const sp=spec(k),days=per==='mois'?30:7,step=per==='mois'?3:1,N=Math.round(days*24-(24-15)),rnd=hashN(b.n+'|'+k),evt=(EVT-END)/36e5+N,pts=[];
+  for(let t=0;t<=N;t+=step){let v;
+    if(sp.bin){v=0;if(k==='porte'&&Math.abs(t-(N-3*24-4.4))<1)v=1;if(k==='mvt'&&Math.abs(t-(N-3*24-4))<2)v=1;if(sp.inv)v=1;const x=b.list.find(y=>y.k===k);if(x&&x.st!=='ok'&&t>N-30)v=1;}
+    else if(sp.cum){v=sp.cum[0]+(t>evt?(sp.cum[1]-sp.cum[0]):(sp.cum[1]-sp.cum[0])*0.15*t/N);}
+    else{v=sp.b+(sp.tr||0)*t/24+sp.a*Math.sin(2*Math.PI*(t-6)/24)+sp.a*.25*(rnd()-.5);
+      if(sp.spike&&t>evt-1&&t<evt+4)v=sp.spike-.1*rnd();if(sp.ev&&Math.abs(t-evt)<2)v+=sp.ev;if(sp.drop&&t>evt)v+=sp.drop;}
+    pts.push([t,v]);}
+  const cur=parseNum(nowVal(b,k));if(!sp.bin&&!sp.cum&&cur!=null){const off=cur-pts[pts.length-1][1];pts.forEach(p=>p[1]+=off*Math.min(1,p[0]/N*1.5));pts[pts.length-1][1]=cur;}
+  return {pts,N,evt,sp};}
+function niceTicks(lo,hi,n){const span=hi-lo||1,raw=span/n,mag=Math.pow(10,Math.floor(Math.log10(raw))),st=[1,2,2.5,5,10].map(x=>x*mag).find(x=>x>=raw);const a=Math.floor(lo/st)*st,out=[];for(let v=a;v<=hi+st*.01;v+=st)out.push(+v.toFixed(6));return out;}
+const dayLab=d=>`${DAYS[d.getDay()]} ${d.getDate()}`;
+/* une courbe dans un SVG à la largeur réelle du conteneur */
+function chartSVG(b,keys,W,H,opt){const per=S.sel.per,SS=keys.map(k=>series(b,k,per)),N=SS[0].N,evt=SS[0].evt,z=S.sel.zoom||[0,N],L=44,R=8,T=opt.big?24:20,B=26,pw=W-L-R,ph=H-T-B;
+  const x=t=>L+pw*(t-z[0])/(z[1]-z[0]);let ys,ticks,fmtY;
+  if(opt.norm){ys=SS.map(s=>{const vs=s.pts.filter(p=>p[0]>=z[0]&&p[0]<=z[1]).map(p=>p[1]),lo=Math.min(...vs),hi=Math.max(...vs)||1;return v=>T+ph*(1-(v-lo)/((hi-lo)||1));});ticks=[0,50,100];fmtY=v=>v+' %';}
+  else{const s=SS[0],sp=s.sp;if(sp.bin){ys=[v=>T+ph*(1-(v*.7+.15))];ticks=null;}
+    else{const vs=s.pts.filter(p=>p[0]>=z[0]&&p[0]<=z[1]).map(p=>p[1]);let lo=Math.min(...vs),hi=Math.max(...vs);if(sp.thr!=null){lo=Math.min(lo,sp.thr);hi=Math.max(hi,sp.thr);}const pad=(hi-lo)*.15||1;ticks=niceTicks(lo-pad,hi+pad,opt.big?4:2);const a=ticks[0],c=ticks[ticks.length-1];ys=[v=>T+ph*(1-(v-a)/((c-a)||1))];const stp=ticks.length>1?ticks[1]-ticks[0]:1,dec=Math.max(sp.d||0,stp<.1?2:stp<1?(Math.abs(stp*10-Math.round(stp*10))>1e-6?2:1):0);fmtY=v=>FR(v,dec);}}
+  const grid=opt.norm?[0,50,100].map(v=>[ys[0]&&T+ph*(1-v/100),v+' %']):ticks?ticks.map(v=>[ys[0](v),fmtY(v)]):[[ys[0](1),SS[0].sp.bin[1]],[ys[0](0),SS[0].sp.bin[0]]];
+  /* graduations du temps */
+  const start=new Date(END.getTime()-N*36e5),xt=[];const stepH=per==='mois'?(opt.big?72:120):(opt.big?12:24);
+  for(let h=Math.ceil((start.getHours()?24-start.getHours():0)/1)%24;h<=N;h+=stepH){const t=h,d=new Date(start.getTime()+t*36e5);if(t<z[0]||t>z[1])continue;xt.push([x(t),d.getHours()===12?'12 h':(per==='mois'?`${d.getDate()} ${['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'][d.getMonth()]}`:dayLab(d))]);}
+  const smooth=(pts,y)=>{const P=pts.filter(p=>p[0]>=z[0]-2&&p[0]<=z[1]+2).map(p=>[x(p[0]),y(p[1])]);if(!P.length)return '';let d=`M${P[0][0].toFixed(1)} ${P[0][1].toFixed(1)}`;for(let i=1;i<P.length;i++){const p0=P[i-2]||P[i-1],p1=P[i-1],p2=P[i],p3=P[i+1]||p2;d+=` C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)} ${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)} ${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;}return d;};
+  const step=(pts,y)=>{const P=pts.filter(p=>p[0]>=z[0]&&p[0]<=z[1]);let d='';P.forEach((p,i)=>{d+=i?` H${x(p[0]).toFixed(1)} V${y(p[1]).toFixed(1)}`:`M${x(p[0]).toFixed(1)} ${y(p[1]).toFixed(1)}`;});return d;};
+  const COL=['#2869f0','#083f90','#60a5fa','#0f766e','#7c3aed'],DASH=['', '5 4','2 3','8 3 2 3',''];
+  let lines='',area='';SS.forEach((s,i)=>{const y=ys[opt.norm?i:0],d=s.sp.bin&&!opt.norm?step(s.pts,y):smooth(s.pts,y);if(!opt.norm&&i===0)area=`<path d="${d} L${x(Math.min(z[1],s.pts[s.pts.length-1][0])).toFixed(1)} ${T+ph} L${x(Math.max(z[0],0)).toFixed(1)} ${T+ph} Z" fill="#2869f0" fill-opacity=".1"/>`;
+    lines+=`<path d="${d}" fill="none" stroke="${COL[i%5]}" stroke-width="2" stroke-dasharray="${opt.norm?DASH[i%5]:''}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    const lp=s.pts[s.pts.length-1];if(lp[0]<=z[1])lines+=`<circle cx="${x(lp[0]).toFixed(1)}" cy="${y(lp[1]).toFixed(1)}" r="4" fill="${COL[i%5]}"/>`;});
+  const sp=SS[0].sp,thr=!opt.norm&&sp.thr!=null?`<line x1="${L}" x2="${W-R}" y1="${ys[0](sp.thr).toFixed(1)}" y2="${ys[0](sp.thr).toFixed(1)}" stroke="#d32f2f" stroke-dasharray="4 3"/><text x="${L+6}" y="${(ys[0](sp.thr)-5).toFixed(1)}" class="ch-thr">Seuil d’alerte ${FR(sp.thr,sp.d||0)}${sp.u==='%'?' %':' '+sp.u}</text>`:'';
+  const ev=evt>=z[0]&&evt<=z[1]?`<line x1="${x(evt).toFixed(1)}" x2="${x(evt).toFixed(1)}" y1="${T-12}" y2="${T+ph}" stroke="#94a3b8" stroke-dasharray="3 3"/><text x="${(x(evt)+5).toFixed(1)}" y="${T-3}" class="ch-ax">${opt.big?'Sortie en mer · 3 h 24 de moteur':'Sortie en mer'}</text>`:'';
+  return `<svg class="ch" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(keys.map(k=>(P2FAM.flatMap(f=>f[2]).find(s=>s[0]===k)||[k,k])[1]).join(', '))} : courbe ${per==='mois'?'du mois':'des 7 derniers jours'}" data-ch="${keys.join(',')}">
+    ${grid.map(([y,l])=>`<line x1="${L}" x2="${W-R}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#e2e8f0"/><text x="${L-8}" y="${(y+4).toFixed(1)}" text-anchor="end" class="ch-ax">${l}</text>`).join('')}
+    ${opt.big?xt.map(([xx])=>`<line x1="${xx.toFixed(1)}" x2="${xx.toFixed(1)}" y1="${T}" y2="${T+ph}" stroke="#f1f5f9"/>`).join(''):''}
+    ${area}${thr}${ev}${lines}
+    ${xt.map(([xx,l])=>`<text x="${xx.toFixed(1)}" y="${H-6}" text-anchor="middle" class="ch-ax">${l}</text>`).join('')}
+    <rect class="ch-hit" x="${L}" y="${T}" width="${pw}" height="${ph}" fill="transparent"/><rect class="ch-brush" x="0" y="${T}" width="0" height="${ph}" fill="#2869f0" fill-opacity=".12" visibility="hidden"/></svg>`;}
+function stats(b,k){const s=series(b,k,S.sel.per),z=S.sel.zoom||[0,s.N],vs=s.pts.filter(p=>p[0]>=z[0]&&p[0]<=z[1]).map(p=>p[1]),sp=s.sp;
+  if(sp.bin){const on=vs.filter(v=>v>=.5).length;return on?`« ${sp.bin[1].toLowerCase()} » ${Math.max(1,Math.round(on*100/vs.length))} % du temps`:`« ${sp.bin[0].toLowerCase()} » sur toute la période`;}
+  const f=v=>`${FR(v,sp.d==null?1:sp.d)}${sp.u==='%'?' %':' '+sp.u}`;return `min ${f(Math.min(...vs))} · moyenne ${f(vs.reduce((a,c)=>a+c,0)/vs.length)} · max ${f(Math.max(...vs))}`;}
+const sName=k=>(P2FAM.flatMap(f=>f[2]).find(s=>s[0]===k)||[k,k])[1];
+function periodTxt(){if(S.sel.zoom){const s0=new Date(END.getTime()-(series(BOATS[S.open],S.sel.keys[0],S.sel.per).N-S.sel.zoom[0])*36e5),s1=new Date(END.getTime()-(series(BOATS[S.open],S.sel.keys[0],S.sel.per).N-S.sel.zoom[1])*36e5);return `Du ${dayLab(s0)} ${s0.getHours()} h au ${dayLab(s1)} ${s1.getHours()} h`;}return S.sel.per==='mois'?'Du dim. 25 octobre au mar. 24 novembre':'Du mer. 18 au mar. 24 novembre';}
+function graphCard(b,k,big){const sp=spec(k);return `<section class="g-card ${big?'big':''}"><div class="g-h"><div><p class="g-n">${esc(sName(k))}</p><p class="g-s">${esc(sp.s)}</p></div><div class="g-now"><p>Maintenant</p><p>${esc(nowVal(b,k))}</p></div></div>
+  <div class="g-ch" data-chart="${k}" data-big="${big?1:''}" style="height:${big?440:(S.sel.keys.length>1?170:250)}px"></div><p class="g-st">${S.sel.keys.length>1?'':'Sur la période : '}${esc(stats(b,k))}</p></section>`;}
+function curvePanel(b){const K=S.sel.keys,one=K.length===1,fam=S.sel.fam,cross=!one&&S.sel.mode==='cross',big=S.sel.wide;
+  const chips=(L,cur,attr)=>L.map(([v,l])=>`<button class="pc ${cur===v?'on':''}" ${attr}="${v}" aria-pressed="${cur===v}">${l}</button>`).join('');
+  const per=chips([['7j','7 jours'],['mois','Mois']],S.sel.per,'data-per'),reset=S.sel.zoom?`<button class="pc" data-zoomreset>Voir toute la période</button>`:'';
+  const head=`<div class="cp-h"><div class="cp-t"><h2>${one?esc(sName(K[0])):`${K.length} capteurs comparés`}</h2><p>${esc(fam)} · ${esc(b.n)}</p></div>
+    <button class="ib" data-wide title="${big?'Réduire':'Agrandir'}" aria-label="${big?'Réduire le panneau':'Agrandir le panneau'}" aria-pressed="${big}">${img(big?'c-minimize':'c-maximize',16)}</button><button class="ib" data-shut title="Fermer" aria-label="Fermer les courbes">${img('c-x',16)}</button></div>`;
+  const bar=one?`<div class="cp-b">${per}${reset}<span class="sp"></span><span class="cp-hint">${img('c-compare',14)}Touchez un autre capteur de la famille pour croiser les courbes</span></div>`
+    :`<div class="cp-b">${chips([['sep','Séparés'],['cross','Croiser']],S.sel.mode,'data-mode')}<span class="sp"></span>${reset}${per}</div>`;
+  const dates=`<div class="cp-d"><p>${periodTxt()}</p><span class="sp"></span><p class="cp-hint2">${one?'Glisser sur la courbe pour choisir une période · molette pour zoomer':'Glisser sur une courbe pour choisir une période'}</p></div>`;
+  const note=one?`<p class="cp-note">${esc(spec(K[0]).note||'')}</p>`:'';
+  let body;
+  if(cross){const COL=['#2869f0','#083f90','#60a5fa','#0f766e','#7c3aed'],DASH=['solid','dashed','dotted','dashed','solid'];
+    body=`<section class="g-card"><div class="g-h"><div><p class="g-n">Variations comparées</p><p class="g-s">Chaque courbe ramenée de 0 % (son minimum) à 100 % (son maximum) sur la période</p></div></div>
+    <div class="g-leg">${K.map((k,i)=>`<span><i style="border-top:3px ${DASH[i%5]} ${COL[i%5]}"></i>${esc(sName(k))} <b>${esc(nowVal(b,k))}</b></span>`).join('')}</div>
+    <div class="g-ch" data-chart="${K.join(',')}" data-norm="1" data-big="${big?1:''}" style="height:${big?460:280}px"></div></section>`;}
+  else body=K.map(k=>graphCard(b,k,big&&one)).join('');
+  return `<section class="cp ${big?'wide':''}">${head}${bar}${dates}${big&&one?note:''}${body}${!big&&one?note:''}</section>`;}
+function sideFams(b){const sub=hasSub(b);return [...P2FAM].sort((p,q)=>(q[0]===S.sel.fam)-(p[0]===S.sel.fam)).map(([t,d,L])=>{const cards=L.map(s=>p2scard(b,s,sub)).filter(Boolean).map(h=>{const m=h.match(/data-sc="\d+\|([^"]*)"/);return m&&S.sel.keys.includes(m[1])?h.replace('class="d-sc','class="d-sc on'):h;});
+  const bad=L.map(s=>p2sens(b,s[0])).filter(x=>x&&x.st!=='ok'),al=bad.filter(x=>x.st==='al').length,wa=bad.length-al;
+  const right=al?`<p class="sf-r is-al">${al} en alerte</p>`:wa?`<p class="sf-r is-wa">${wa} à surveiller</p>`:`<p class="sf-r">tout est normal</p>`;
+  return `<section class="sf"><div class="sf-h"><h2>${t}</h2><button class="d-fi" data-soon="Guide des capteurs" aria-label="Guide des capteurs : ${t}">${img('d-info',16)}</button><span class="sp"></span>${right}</div><div class="sf-c">${cards.join('')}</div></section>`;}).join('');}
+function splitView(b){const full=p2detail(b),hd=full.slice(full.indexOf('<div class="d-hd">'),full.indexOf('<section class="d-bref">'));
+  return `<div class="p2d p2s ${S.sel.wide?'is-wide':''}">${hd}<div class="cs"><div class="cs-l" aria-label="Capteurs du bateau">${sideFams(b)}</div>${curvePanel(b)}</div></div>`;}
+function drawCharts(){document.querySelectorAll('.g-ch[data-chart]').forEach(el=>{const b=BOATS[S.open];if(!b)return;const W=Math.max(260,el.clientWidth),H=el.clientHeight;el.innerHTML=chartSVG(b,el.dataset.chart.split(','),W,H,{norm:!!el.dataset.norm,big:!!el.dataset.big});});bindBrush();}
+{const r1=render;render=function(){if(S.open!=null&&BOATS[S.open]&&S.sel.keys.length){document.getElementById('page').innerHTML=splitView(BOATS[S.open]);drawCharts();return;}r1();};}
+addEventListener('resize',()=>{if(S.sel.keys.length)drawCharts();});
+/* sélectionner des capteurs */
+function famOf(k){const f=P2FAM.find(f=>f[2].some(s=>s[0]===k));return f?f[0]:'';}
+function pick(k){const f=famOf(k),scroll=document.querySelector('.cs-l')?document.querySelector('.cs-l').scrollTop:null;
+  if(S.sel.fam===f){S.sel.keys=S.sel.keys.includes(k)?S.sel.keys.filter(x=>x!==k):[...S.sel.keys,k];if(!S.sel.keys.length){selReset();}}
+  else{S.sel.fam=f;S.sel.keys=[k];S.sel.mode='sep';}S.sel.zoom=null;render();
+  const l=document.querySelector('.cs-l');if(l&&scroll!=null)l.scrollTop=scroll;else if(l){const on=l.querySelector('.d-sc.on');if(on)on.scrollIntoView({block:'center'});}
+  const c=document.querySelector(`[data-sc$="|${k}"]`);if(c)c.focus({preventScroll:true});}
+window.addEventListener('click',e=>{const t=e.target.closest&&e.target;if(!t||S.open==null)return;let x;
+  if(x=t.closest('[data-sc]')){e.stopImmediatePropagation();const k=x.dataset.sc.split('|')[1];pick(k);return;}
+  if(x=t.closest('[data-per]')){e.stopImmediatePropagation();S.sel.per=x.dataset.per;S.sel.zoom=null;render();return;}
+  if(x=t.closest('[data-mode]')){e.stopImmediatePropagation();S.sel.mode=x.dataset.mode;render();return;}
+  if(t.closest('[data-zoomreset]')){e.stopImmediatePropagation();S.sel.zoom=null;render();return;}
+  if(t.closest('[data-wide]')){e.stopImmediatePropagation();S.sel.wide=!S.sel.wide;render();const w=document.querySelector('[data-wide]');if(w)w.focus();return;}
+  if(t.closest('[data-shut]')){e.stopImmediatePropagation();const k=S.sel.keys[0];selReset();render();const c=document.querySelector(`[data-sc$="|${k}"]`);if(c){c.scrollIntoView({block:'center'});c.focus({preventScroll:true});}return;}
+  if(t.closest('[data-back]')){selReset();}
+},true);
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!S.sel.keys.length)return;if(S.sel.wide)S.sel.wide=false;else selReset();render();});
+/* zoom : glisser sur la courbe, ou molette */
+function bindBrush(){document.querySelectorAll('.g-ch svg.ch').forEach(svg=>{const hit=svg.querySelector('.ch-hit'),br=svg.querySelector('.ch-brush');if(!hit)return;
+  const L=+hit.getAttribute('x'),pw=+hit.getAttribute('width'),N=series(BOATS[S.open],S.sel.keys[0],S.sel.per).N,z=S.sel.zoom||[0,N],toT=px=>z[0]+(z[1]-z[0])*Math.max(0,Math.min(1,(px-L)/pw));
+  const px=e=>{const r=svg.getBoundingClientRect();return (e.clientX-r.left)*(svg.viewBox.baseVal.width/r.width);};let a=null;
+  hit.addEventListener('mousedown',e=>{a=px(e);br.setAttribute('x',a);br.setAttribute('width',0);br.setAttribute('visibility','visible');e.preventDefault();});
+  svg.addEventListener('mousemove',e=>{if(a==null)return;const c=px(e);br.setAttribute('x',Math.min(a,c));br.setAttribute('width',Math.abs(c-a));});
+  const up=e=>{if(a==null)return;const c=px(e),t0=toT(Math.min(a,c)),t1=toT(Math.max(a,c));a=null;br.setAttribute('visibility','hidden');if(t1-t0>3){S.sel.zoom=[t0,t1];render();}};
+  svg.addEventListener('mouseup',up);svg.addEventListener('mouseleave',up);
+  svg.addEventListener('wheel',e=>{e.preventDefault();const c=toT(px(e)),k=e.deltaY<0?.7:1/.7,span=Math.min(N,Math.max(6,(z[1]-z[0])*k));let s0=c-(c-z[0])*span/(z[1]-z[0]);s0=Math.max(0,Math.min(N-span,s0));S.sel.zoom=span>=N?null:[s0,s0+span];render();},{passive:false});});}

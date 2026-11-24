@@ -200,3 +200,56 @@ img{display:block;flex:none}
 .calm{display:inline-flex;align-items:center;gap:8px;margin:0 0 16px;padding:8px 12px;border-radius:8px;background:#f0fdf4;font-size:14px;font-weight:400;color:var(--t1)}
 .proto-b{margin:4px 0 0;padding:6px 8px;border:1px solid var(--bl);border-radius:8px;background:var(--s1);font-size:14px;font-weight:300;color:var(--lab);text-align:left;cursor:pointer}
 .proto-b[aria-pressed="true"]{background:#f0fdf4;border-color:#bbf7d0;color:#166534}
+
+/* ===== Courbes d'un bateau (maquettes Figma) ===== */
+.p2s{height:calc(100% + 18px);min-height:0}
+.p2s .cs{flex:1;min-height:0;display:flex;gap:16px}
+.p2s .cs-l{width:520px;flex:none;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.p2s.is-wide .cs-l{display:none}
+.p2s .sf{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:12px;background:var(--s2)}
+.p2s .sf-h{display:flex;align-items:center;gap:8px;padding:0 4px;min-height:24px}
+.p2s .sf-h h2{font-size:16px;font-weight:500}
+.p2s .sp{flex:1}
+.p2s .sf-r{font-size:13px;font-weight:300;color:var(--t2);white-space:nowrap}
+.p2s .sf-r.is-wa{color:var(--warn)}.p2s .sf-r.is-al{color:var(--alert)}
+.p2s .sf-c{display:flex;flex-direction:column;gap:8px}
+.p2s .sf-c .d-sc,.p2s .sf-c .d-sc.d-virt,.p2s .sf-c .d-sc.d-lock{flex:none;width:100%;max-width:none;min-width:0}
+.p2s .d-sc.on{border:2px solid var(--accent);background:var(--sa);padding:11px 15px}
+.p2s .cp{flex:1;min-width:0;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:12px;background:var(--s2)}
+.p2s .cp-h{display:flex;align-items:center;gap:8px}
+.p2s .cp-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.p2s .cp-t h2{font-size:18px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p2s .cp-t p{font-size:13px;font-weight:300;color:var(--t2)}
+.p2s .ib{display:flex;padding:8px;border:1px solid var(--bl);border-radius:12px;background:var(--s1)}
+.p2s .ib:hover{background:var(--s2)}
+.p2s .cp-b{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.p2s .pc{padding:6px 8px;border:1px solid var(--bm);border-radius:12px;background:var(--s1);font-size:14px;font-weight:500;color:var(--t2)!important;white-space:nowrap}
+.p2s .pc:hover{background:var(--s2)}
+.p2s .pc.on{background:var(--accent);border-color:#fff;color:#f1f5f9!important}
+.p2s .cp-hint{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:300;color:var(--t2)}
+.p2s .cp-d{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.p2s .cp-d p:first-child{font-size:13px;font-weight:400}
+.p2s .cp-hint2{font-size:12px;font-weight:300;color:var(--t2)}
+.p2s .cp-note{font-size:13px;font-weight:300;color:var(--t2)}
+.p2s .g-card{display:flex;flex-direction:column;gap:8px;padding:16px;border:1px solid var(--bl);border-radius:12px;background:var(--s1)}
+.p2s .g-card.big{padding:20px}
+.p2s .g-h{display:flex;align-items:flex-start;gap:8px}
+.p2s .g-h>div:first-child{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.p2s .g-n{font-size:15px;font-weight:500}.p2s .g-card.big .g-n{font-size:16px}
+.p2s .g-s{font-size:12px;font-weight:300;color:var(--t2)}
+.p2s .g-now{display:flex;flex-direction:column;align-items:flex-end}
+.p2s .g-now p:first-child{font-size:12px;font-weight:300;color:var(--t2)}
+.p2s .g-now p:last-child{font-size:20px;font-weight:600}
+.p2s .g-card:only-of-type .g-now p:last-child,.p2s .g-card.big .g-now p:last-child{font-size:24px}
+.p2s .g-st{font-size:13px;font-weight:400}
+.p2s .g-ch{position:relative;width:100%}
+.p2s .g-leg{display:flex;flex-wrap:wrap;gap:0 16px}
+.p2s .g-leg span{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:400}
+.p2s .g-leg i{display:block;width:16px;height:0}
+.p2s .g-leg b{font-weight:500}
+.p2s .ch{display:block;overflow:visible}
+.p2s .ch-ax{font-family:Poppins,sans-serif;font-size:11px;font-weight:300;fill:#475569}
+.p2s .ch-thr{font-family:Poppins,sans-serif;font-size:11px;font-weight:300;fill:#d32f2f}
+.p2s .ch-hit{cursor:crosshair}
+.p2s .ib:focus-visible,.p2s .pc:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:1100px){.p2s .cs{flex-direction:column}.p2s .cs-l{width:auto;max-height:40vh}}
