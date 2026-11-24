@@ -418,8 +418,37 @@ function go(r){S.route=r;S.open=null;selReset&&selReset();history.replaceState(n
 window.addEventListener('click',e=>{const t=e.target.closest&&e.target;if(!t)return;let x;
   if(x=t.closest('.nav-i[href="#bateaux"],.nav-i[href="#insights"]')){e.preventDefault();e.stopImmediatePropagation();go(x.getAttribute('href').slice(1));return;}
   if(t.closest('[data-navcol]')){e.stopImmediatePropagation();S.navCol=!S.navCol;S.navColPref=S.navCol;lsSet('sp2-navcol2',S.navCol);renderNav();render();return;}
-  if(x=t.closest('[data-boat]')){e.stopImmediatePropagation();S.from='bateaux';show(+x.dataset.boat);return;}
+
   if(t.closest('[data-back]')&&S.from==='bateaux'){e.stopImmediatePropagation();S.from='insights';selReset();go('bateaux');return;}
 },true);
 document.addEventListener('input',e=>{if(e.target.id==='bq'){S.bq=e.target.value;const p=e.target.selectionStart;render();const i=document.getElementById('bq');i.focus();i.setSelectionRange(p,p);}});
 renderNav();render();
+
+/* ======================= Bateaux : aperçu à droite au clic sur un bateau (maquette) ======================= */
+S.prev=null;
+const SV=(p,c='#64748b',w=18)=>`<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const IC2={x:'<path d="M18 6L6 18M6 6L18 18"/>',eye:'<path d="M2 12C4.5 7 8 5 12 5S19.5 7 22 12C19.5 17 16 19 12 19S4.5 17 2 12Z"/><circle cx="12" cy="12" r="3"/>',archive:'<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8V19C5 19.6 5.4 20 6 20H18C18.6 20 19 19.6 19 19V8M10 12H14"/>',
+  dl:'<path d="M12 4V15M7 10L12 15L17 10M5 20H19"/>',truck:'<path d="M3 6H14V16H3ZM14 9H18L21 12V16H14"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',warn:'<path d="M10.3 3.9L2.4 17.5C1.6 18.8 2.6 20.5 4.1 20.5H19.9C21.4 20.5 22.4 18.8 21.6 17.5L13.7 3.9C12.9 2.6 11.1 2.6 10.3 3.9Z"/><path d="M12 9V13M12 17H12.01"/>'};
+const CTA={sold:'Contacter le client',hand:'Préparer la remise',ship:'Suivre la livraison',stock:'Déclarer la vente'};
+const LASTUP={sold:['Remise au client','12 novembre 2026'],hand:['Arrivée à la concession','18 novembre 2026'],ship:['Départ du chantier','20 novembre 2026'],stock:['Réception en stock','30 octobre 2026']};
+const LASTDOC={sold:['Certificat de livraison','12/11/2026'],hand:['Bon de transport','18/11/2026'],ship:['Bon de transport','20/11/2026'],stock:['Bon de réception','30/10/2026']};
+function prevPanel(f){const b=f.b,r=hashN('h'+b.n),hin=`FR-${b.brand.slice(0,3).toUpperCase()}${String(Math.floor(r()*9e6)+1e6)}`,order=String(15000000+Math.floor(r()*899999)),nt=b.list.filter(x=>x.st!=='ok');
+  const notes=nt.length?nt.map((x,i)=>{const s=SENS[x.k];return `<article class="pv-n is-${x.st}"><div class="pv-n1"><p><b>${esc(s[1])}</b> (${esc(x.v)})</p><span class="pv-t">il y a ${2+i*7} min</span><span class="pv-w" aria-label="${x.st==='al'?'Alerte':'À surveiller'}">${SV(IC2.warn,x.st==='al'?'#d32f2f':'#f08623',16)}</span></div>
+      <p class="pv-b">${esc(b.n)} · ${esc(f.model)} ${f.hull}</p><div class="pv-n3"><p>${esc(x.tip)}</p><button class="pv-ib" data-sc2="${f.i}|${x.k}" title="Voir la courbe" aria-label="Voir la courbe de ${esc(s[1])}">${SV(IC2.eye,'#64748b',16)}</button><button class="pv-ib" data-soon="Archiver la notification" title="Archiver" aria-label="Archiver la notification">${SV(IC2.archive,'#64748b',16)}</button></div></article>`;}).join(''):`<p class="pv-none">Aucune notification</p>`;
+  const [u1,u2]=LASTUP[f.st],[d1,d2]=LASTDOC[f.st];
+  return `<aside class="pv" aria-label="Aperçu de ${esc(b.n)}"><header class="pv-h">${img('logo-'+b.brand,26)}<h2 title="${esc(b.n)} - ${esc(f.model)}">${esc(b.n)} - ${esc(f.model)}</h2><span class="bl-st ${STATUS[f.st][1]}">${STATUS[f.st][0]}</span><button class="pv-x" data-prevclose title="Fermer" aria-label="Fermer l’aperçu">${SV(IC2.x,'#475569',16)}</button></header>
+    <div class="pv-c"><p class="pv-id">N° de coque (HIN) : <b>${hin}</b></p><p class="pv-id">N° de commande : <b>${order}</b></p>
+      <h3>Notifications :</h3>${notes}
+      <h3>Dernière mise à jour :</h3><div class="pv-box"><div class="pv-n1"><p><b>${u1}</b></p><span class="pv-t">${u2}</span></div><p class="pv-b">RC Marine Saint-Gilles-Croix-de-Vie</p></div>
+      <h3>Dernier document :</h3><div class="pv-box pv-doc">${SV(IC2.truck,'#64748b',22)}<div><p><b>${d1}</b></p><p class="pv-t">${d2}</p></div><button class="pv-ib" data-soon="Télécharger le document" title="Télécharger" aria-label="Télécharger ${d1}">${SV(IC2.dl,'#64748b',16)}</button></div></div>
+    <footer class="pv-f"><button class="pv-out" data-boatfull="${f.i}">Fiche bateau</button><button class="pv-pri" data-soon="${CTA[f.st]}">${CTA[f.st]}</button></footer></aside>`;}
+{const bv=boatsView;boatsView=function(){let h=bv();if(S.prev==null)return h;const f=FLEET.find(x=>x.i===S.prev);if(!f)return h;h=h.replace(`data-boat="${f.i}"`,`data-boat="${f.i}" aria-current="true"`).replace(/class="bl-r"( data-boat="\d+" aria-current)/,'class="bl-r on"$1');return `<div class="bl-split">${h}${prevPanel(f)}</div>`;};}
+{const r3=render;render=function(){r3();const p=document.getElementById('page');p.classList.toggle('pg-split',S.route==='bateaux'&&S.open==null&&S.prev!=null);};}
+window.addEventListener('click',e=>{const t=e.target.closest&&e.target;if(!t||S.route!=='bateaux')return;let x;
+  if(x=t.closest('[data-boat]')){e.stopImmediatePropagation();const i=+x.dataset.boat,sc=document.querySelector('.bl')?document.querySelector('.bl').scrollTop:0;S.prev=S.prev===i?null:i;render();const l=document.querySelector('.bl');if(l)l.scrollTop=sc;const r=document.querySelector(`[data-boat="${i}"]`);if(r)r.focus({preventScroll:true});return;}
+  if(t.closest('[data-prevclose]')){e.stopImmediatePropagation();const i=S.prev;S.prev=null;render();const r=document.querySelector(`[data-boat="${i}"]`);if(r)r.focus();return;}
+  if(x=t.closest('[data-boatfull]')){e.stopImmediatePropagation();S.from='bateaux';show(+x.dataset.boatfull);return;}
+  if(x=t.closest('[data-sc2]')){e.stopImmediatePropagation();const [i,k]=x.dataset.sc2.split('|');S.from='bateaux';show(+i);pick(k);return;}
+},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.route==='bateaux'&&S.prev!=null&&S.open==null){S.prev=null;render();}});
+render();
