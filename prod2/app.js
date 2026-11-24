@@ -395,3 +395,31 @@ function bindBrush(){const svgs=[...document.querySelectorAll('.p2s svg.ch')];if
     svg.addEventListener('blur',hideAll);
     svg.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sel.zoom){e.stopPropagation();S.sel.zoom=null;render();}});});}
 /* les cartes suivent les seuils : bas et haut affichés dans l'aide de chaque courbe */
+
+/* ======================= Page Bateaux (liste de la maquette) + menu repliable ======================= */
+S.route=(location.hash||'').slice(1)==='bateaux'?'bateaux':'insights';S.bq='';S.from='insights';S.navCol=!!lsGet('sp2-navcol',false);
+const ICO={search:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20L16.65 16.65"/></svg>',
+  filter:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 3H2L10 12.46V19L14 21V12.46L22 3Z"/></svg>',
+  boatAdd:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3V15M12 3L5 15H12M12 5L18 15H12"/><path d="M3 18C5 20 7 20 9 18C11 20 13 20 15 18C17 20 19 20 21 18"/><path d="M18 3V7M16 5H20"/></svg>'};
+const MODELS={prestige:['P 500','P 420','P 520'],beneteau:['Oc 40.1','F 24','ST 35','Oc 46.1','Oc 51.1','Oc 30.1'],excess:['E 11','E 15','E 9','E 12','E 14'],fourwinns:['FW H290','FW TH36'],jeanneau:['SO 349','SO 410','MF 795','NC 1095'],lagoon:['L 42','L 46','L 55'],wellcraft:['W 355','W 223']};
+const STATUS={sold:['Vendu','st-sold'],ship:['En livraison','st-out'],hand:['À remettre','st-hand'],stock:['En stock','st-out']};
+const FLEET=BOATS.map((b,i)=>{const M=MODELS[b.brand]||['—'],r=hashN('f'+b.n),st=i%9===2?'hand':i%11===1?'ship':i%7===5?'stock':'sold',noClient=st==='ship'||st==='stock';
+  const pb=b.list.filter(x=>x.st!=='ok').length;return {i,b,model:M[Math.floor(r()*M.length)],hull:'#'+String(1+Math.floor(r()*40)).padStart(3,'0'),st,client:noClient?'':b.owner,pb};});
+function boatsView(){const q=S.bq.trim().toLowerCase(),L=FLEET.filter(f=>!q||[f.b.n,f.model,f.hull,f.client].join(' ').toLowerCase().includes(q)).sort((a,c)=>c.pb-a.pb||a.i-c.i);
+  return `<div class="bl"><div class="bl-top"><label class="bl-s">${ICO.search}<span class="sr">Chercher un bateau</span><input id="bq" type="search" placeholder="Chercher" value="${esc(S.bq)}" autocomplete="off"><button type="button" class="bl-f" data-soon="Filtres" title="Filtrer" aria-label="Filtrer la liste">${ICO.filter}</button></label>
+    <button type="button" class="bl-add" data-soon="Ajouter un bateau" title="Ajouter un bateau" aria-label="Ajouter un bateau">${ICO.boatAdd}</button></div>
+  <div class="bl-h" aria-hidden="true"><span>Nom du bateau</span><span>Client</span><span>Statut</span><span></span></div>
+  <ul class="bl-l" aria-label="${L.length} bateaux">${L.map(f=>`<li><button class="bl-r" data-boat="${f.i}"><span class="bl-n">${img('logo-'+f.b.brand,20)}<b>${esc(f.b.n)}</b><span class="bl-m">${esc(f.model)}</span><span class="bl-h2">${f.hull}</span></span><span class="bl-c">${f.client?esc(f.client):'—'}</span><span class="bl-st ${STATUS[f.st][1]}">${STATUS[f.st][0]}</span><span class="bl-b">${f.pb?`<span class="bl-cnt" aria-label="${f.pb} capteur${f.pb>1?'s':''} à regarder">${f.pb}</span>`:''}</span></button></li>`).join('')}</ul>
+  ${L.length?'':`<p class="vide">Aucun bateau pour « ${esc(S.bq)} ».</p>`}</div>`;}
+{const r2=render;render=function(){document.body.classList.toggle('nav-col',S.navCol);if(S.route==='bateaux'&&S.open==null){document.getElementById('page').innerHTML=boatsView();return;}r2();};}
+{const rn=renderNav;renderNav=function(){rn();document.querySelectorAll('.nav-i').forEach(a=>{const k=a.getAttribute('href').slice(1),on=k===S.route;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');if(k==='bateaux'||k==='insights')a.removeAttribute('data-soon');a.title=a.querySelector('.nav-l').textContent;});
+  const p=document.querySelector('.prof span');if(p)p.dataset.ini='KH';const c=document.querySelector('.nav-f .col');if(c){c.removeAttribute('data-soon');c.dataset.navcol='';c.title=c.ariaLabel=S.navCol?'Déplier le menu':'Replier le menu';c.setAttribute('aria-expanded',String(!S.navCol));}};}
+function go(r){S.route=r;S.open=null;selReset&&selReset();history.replaceState(null,'','#'+r);renderNav();render();document.getElementById('page').scrollTop=0;}
+window.addEventListener('click',e=>{const t=e.target.closest&&e.target;if(!t)return;let x;
+  if(x=t.closest('.nav-i[href="#bateaux"],.nav-i[href="#insights"]')){e.preventDefault();e.stopImmediatePropagation();go(x.getAttribute('href').slice(1));return;}
+  if(t.closest('[data-navcol]')){e.stopImmediatePropagation();S.navCol=!S.navCol;lsSet('sp2-navcol',S.navCol);renderNav();render();return;}
+  if(x=t.closest('[data-boat]')){e.stopImmediatePropagation();S.from='bateaux';show(+x.dataset.boat);return;}
+  if(t.closest('[data-back]')&&S.from==='bateaux'){e.stopImmediatePropagation();S.from='insights';selReset();go('bateaux');return;}
+},true);
+document.addEventListener('input',e=>{if(e.target.id==='bq'){S.bq=e.target.value;const p=e.target.selectionStart;render();const i=document.getElementById('bq');i.focus();i.setSelectionRange(p,p);}});
+renderNav();render();
