@@ -361,3 +361,8 @@ body.nav-col .nav-c{gap:6px}
 body.nav-col .nav-s{gap:5px}
 body.nav-col .nav-i{min-height:32px}
 body.nav-col .nav-i img{width:22px;height:22px}
+/* icônes du menu : bleues sur la page choisie, grises sinon */
+.nav-ic{width:20px;height:20px;flex:none;background:#334155;-webkit-mask:no-repeat center/contain;mask:no-repeat center/contain}
+.nav-i.on .nav-ic{background:var(--accent)}
+body.nav-col .nav-ic{width:22px;height:22px}
+.bl-r,.bl-h{column-gap:16px}
