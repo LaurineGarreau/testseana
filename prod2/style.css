@@ -333,3 +333,31 @@ body.nav-col .nav-s{gap:4px}
 body.nav-col .nav-i{min-height:30px;padding:5px 0}
 body.nav-col .nav-logo{height:44px}
 .bl-cnt{padding:0 5px;background:var(--alert);color:#fff;font-weight:400;text-align:center}
+/* Bateaux : mesures de la maquette */
+.bl{margin:-17px;padding:0}
+.bl-top{margin:0 0 4px;padding:8px;border-radius:8px 8px 0 0;box-shadow:0 4px 12px rgba(40,105,240,.10)}
+.bl-s{width:320px;height:40px;padding:0 10px;border-radius:8px}
+.bl-s input{font-size:15px}
+.bl-add{width:40px;height:40px}
+.bl-add svg{width:22px;height:22px}
+.bl-h{grid-template-columns:minmax(0,1.05fr) minmax(0,1.05fr) minmax(0,1.3fr) 44px;padding:14px 16px 8px;font-size:14px;font-weight:300;color:#94a3b8}
+.bl-l{gap:8px;padding:0 8px 12px}
+.bl-r{grid-template-columns:minmax(0,1.05fr) minmax(0,1.05fr) minmax(0,1.3fr) 44px;min-height:48px;padding:0 8px 0 12px;border-radius:8px}
+.bl-n{gap:10px}
+.bl-n b{font-size:16px;font-weight:400;color:#334155}
+.bl-m{font-size:16px;font-weight:500;color:#334155}
+.bl-h2{font-size:16px;font-weight:300;color:#64748b}
+.bl-c{font-size:15px;font-weight:300;color:#475569}
+.bl-st{padding:4px 12px;border-radius:14px;font-size:15px}
+.st-sold{background:#ecfdf3;color:#16a34a}
+.st-hand{background:#fff1dd;color:#f08623}
+.st-out{border-color:#cbd5e1;color:#94a3b8}
+.bl-cnt{height:24px;min-width:24px;line-height:24px;font-size:14px;border-radius:12px}
+.bl-top{top:-17px}
+body.nav-col .app{grid-template-columns:56px minmax(0,1fr)}
+body.nav-col .nav-logo{height:54px}
+body.nav-col .logo,body.nav-col .nav-logo .logo::before{width:30px;height:30px;border-radius:7px;background-size:20px}
+body.nav-col .nav-c{gap:6px}
+body.nav-col .nav-s{gap:5px}
+body.nav-col .nav-i{min-height:32px}
+body.nav-col .nav-i img{width:22px;height:22px}
