@@ -277,3 +277,6 @@ img{display:block;flex:none}
 .ctt.on{opacity:1}.ctt b{font-weight:500}
 .ctt span{display:flex;align-items:center;gap:6px}.ctt i{width:10px;height:3px;border-radius:2px}.ctt em{font-style:normal;font-weight:500;margin-left:auto;padding-left:12px}
 .p2s svg.ch .thf{font-size:11px;fill:#b42323}
+/* curseur loupe avec un plus : on peut zoomer */
+.p2s svg.ch,.p2s svg.ch .ch-hit{cursor:zoom-in}
+.p2s svg.ch.zmax,.p2s svg.ch.zmax .ch-hit{cursor:crosshair}
