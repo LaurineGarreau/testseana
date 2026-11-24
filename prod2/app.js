@@ -238,14 +238,14 @@ function series(b,k,per){const sp=spec(k),days=per==='mois'?30:7,step=per==='moi
     pts.push([t,v]);}
   const cur=parseNum(nowVal(b,k));if(!sp.bin&&!sp.cum&&cur!=null){const off=cur-pts[pts.length-1][1];pts.forEach(p=>p[1]+=off*Math.min(1,p[0]/N*1.5));pts[pts.length-1][1]=cur;}
   return {pts,N,evt,sp};}
-function niceTicks(lo,hi,n){const span=hi-lo||1,raw=span/n,mag=Math.pow(10,Math.floor(Math.log10(raw))),st=[1,2,2.5,5,10].map(x=>x*mag).find(x=>x>=raw);const a=Math.floor(lo/st)*st,out=[];for(let v=a;v<=hi+st*.01;v+=st)out.push(+v.toFixed(6));return out;}
+function niceTicks(lo,hi,n){const span=hi-lo||1,raw=span/n,mag=Math.pow(10,Math.floor(Math.log10(raw))),st=[1,2,2.5,5,10].map(x=>x*mag).find(x=>x>=raw);const a=Math.floor(lo/st+1e-9)*st,out=[];let v=a;out.push(+v.toFixed(6));while(v<hi-1e-9){v+=st;out.push(+v.toFixed(6));}return out;}
 const dayLab=d=>`${DAYS[d.getDay()]} ${d.getDate()}`;
 /* une courbe dans un SVG à la largeur réelle du conteneur */
 function chartSVG(b,keys,W,H,opt){const per=S.sel.per,SS=keys.map(k=>series(b,k,per)),N=SS[0].N,evt=SS[0].evt,z=S.sel.zoom||[0,N],L=44,R=8,T=opt.big?24:20,B=26,pw=W-L-R,ph=H-T-B;
   const x=t=>L+pw*(t-z[0])/(z[1]-z[0]);let ys,ticks,fmtY;
   if(opt.norm){ys=SS.map(s=>{const vs=s.pts.filter(p=>p[0]>=z[0]&&p[0]<=z[1]).map(p=>p[1]),lo=Math.min(...vs),hi=Math.max(...vs)||1;return v=>T+ph*(1-(v-lo)/((hi-lo)||1));});ticks=[0,50,100];fmtY=v=>v+' %';}
   else{const s=SS[0],sp=s.sp;if(sp.bin){ys=[v=>T+ph*(1-(v*.7+.15))];ticks=null;}
-    else{const vs=s.pts.filter(p=>p[0]>=z[0]&&p[0]<=z[1]).map(p=>p[1]);let lo=Math.min(...vs),hi=Math.max(...vs);if(sp.thr!=null){lo=Math.min(lo,sp.thr);hi=Math.max(hi,sp.thr);}const pad=(hi-lo)*.15||1;ticks=niceTicks(lo-pad,hi+pad,opt.big?4:2);const a=ticks[0],c=ticks[ticks.length-1];ys=[v=>T+ph*(1-(v-a)/((c-a)||1))];const stp=ticks.length>1?ticks[1]-ticks[0]:1,dec=Math.max(sp.d||0,stp<.1?2:stp<1?(Math.abs(stp*10-Math.round(stp*10))>1e-6?2:1):0);fmtY=v=>FR(v,dec);}}
+    else{const vs=s.pts.filter(p=>p[0]>=z[0]&&p[0]<=z[1]).map(p=>p[1]);let lo=Math.min(...vs),hi=Math.max(...vs);if(sp.thr!=null){lo=Math.min(lo,sp.thr);hi=Math.max(hi,sp.thr);}const pad=(hi-lo)*.15||1;ticks=niceTicks(lo-pad,hi+pad,opt.big?4:3);const a=ticks[0],c=ticks[ticks.length-1];ys=[v=>T+ph*(1-(v-a)/((c-a)||1))];const stp=ticks.length>1?ticks[1]-ticks[0]:1,dec=Math.max(sp.d||0,stp<.1?2:stp<1?(Math.abs(stp*10-Math.round(stp*10))>1e-6?2:1):0);fmtY=v=>FR(v,dec);}}
   const grid=opt.norm?[0,50,100].map(v=>[ys[0]&&T+ph*(1-v/100),v+' %']):ticks?ticks.map(v=>[ys[0](v),fmtY(v)]):[[ys[0](1),SS[0].sp.bin[1]],[ys[0](0),SS[0].sp.bin[0]]];
   /* graduations du temps */
   const start=new Date(END.getTime()-N*36e5),xt=[];const stepH=per==='mois'?(opt.big?72:120):(opt.big?12:24);
@@ -261,7 +261,7 @@ function chartSVG(b,keys,W,H,opt){const per=S.sel.per,SS=keys.map(k=>series(b,k,
   return `<svg class="ch" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(keys.map(k=>(P2FAM.flatMap(f=>f[2]).find(s=>s[0]===k)||[k,k])[1]).join(', '))} : courbe ${per==='mois'?'du mois':'des 7 derniers jours'}" data-ch="${keys.join(',')}">
     ${grid.map(([y,l])=>`<line x1="${L}" x2="${W-R}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#e2e8f0"/><text x="${L-8}" y="${(y+4).toFixed(1)}" text-anchor="end" class="ch-ax">${l}</text>`).join('')}
     ${opt.big?xt.map(([xx])=>`<line x1="${xx.toFixed(1)}" x2="${xx.toFixed(1)}" y1="${T}" y2="${T+ph}" stroke="#f1f5f9"/>`).join(''):''}
-    ${area}${thr}${ev}${lines}
+    <defs><clipPath id="cp${W}${H}${keys.join("").replace(/[^a-z0-9]/gi,"")}"><rect x="${L}" y="${T-2}" width="${pw+6}" height="${ph+4}"/></clipPath></defs>${thr}${ev}<g clip-path="url(#cp${W}${H}${keys.join("").replace(/[^a-z0-9]/gi,"")})">${area}${lines}</g>
     ${xt.map(([xx,l])=>`<text x="${xx.toFixed(1)}" y="${H-6}" text-anchor="middle" class="ch-ax">${l}</text>`).join('')}
     <rect class="ch-hit" x="${L}" y="${T}" width="${pw}" height="${ph}" fill="transparent"/><rect class="ch-brush" x="0" y="${T}" width="0" height="${ph}" fill="#2869f0" fill-opacity=".12" visibility="hidden"/></svg>`;}
 function stats(b,k){const s=series(b,k,S.sel.per),z=S.sel.zoom||[0,s.N],vs=s.pts.filter(p=>p[0]>=z[0]&&p[0]<=z[1]).map(p=>p[1]),sp=s.sp;
