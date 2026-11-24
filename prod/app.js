@@ -5004,3 +5004,104 @@ vCapteurs=function(){const B=insBoats(),f=S.ins.f;let R=B.filter(b=>insIn(b,f));
 renderNav();
 /* espace Prod 2 dans le sélecteur de phase */
 {const rt2=renderTop;renderTop=function(){rt2.apply(this,arguments);const s=document.querySelector('#topbar .phase');if(s&&!s.querySelector('[data-prod2]'))s.insertAdjacentHTML('beforeend',`<a href="${verBase()}prod2/index.html" data-prod2 title="Écran Insights repris du design system Figma">Prod 2</a>`);};if(typeof renderTop==='function')renderTop();}
+
+/* ======================= PROD : la page Insights devient l’écran Prod 2 (maquette Figma, données de la maquette) ======================= */
+/* ---------- capteurs : icône, nom, valeur quand tout va bien ---------- */
+const P2S={batt:['s-batt','Batterie service','OK · 12,8 V','Batterie'],quai:['s-quai','Prise de quai','Branché · 230 V','Prise de quai'],cale:['s-cale','Pompe de cale','Cale sèche','Cale'],
+  hum:['s-hum','Humidité cabine','OK · 54 %','Humidité'],sig:['s-sig','Connexion boîtier','Connecté','Connexion'],carb:['s-carb','Carburant','OK · 64 %','Carburant'],noires:['s-noires','Eaux noires','OK · 30 %','Eaux noires']};
+const P2K=['batt','quai','cale','hum','sig'];
+const P2T={al:'Alerte',wa:'À surveiller',ok:'OK'};
+const P2R={al:0,wa:1,ok:2};
+
+/* ---------- 46 bateaux d'exemple, dans l'ordre de la maquette ---------- */
+/* [nom, marque, client, problèmes {capteur:[état, infobulle, valeur courte]}, +N, en navigation, port, à faire] */
+const P2P=['Port Olona, Les Sables-d’Olonne','Port des Minimes, La Rochelle','Port de Saint-Gilles-Croix-de-Vie','Port de Pornic','Port-Haliguen, Quiberon','Port du Crouesty'];
+const P2RAW=[
+ ['Princess 2','prestige','Sophie Lambert',{batt:['al','Batterie faible · 11,6 V : risque de ne pas démarrer','11,6 V'],quai:['al','Débranché · Courant du port coupé : les batteries se vident','Débranché']},2,0,0,'À faire : rebrancher la prise de quai, la batterie se vide.'],
+ ['Ulysse','jeanneau','Marc Guérin',{cale:['al','Eau dans la cale · pompe active depuis 2 h','Eau détectée']},3,0,1,'À faire : vérifier la coque, la pompe tourne depuis 2 h.'],
+ ['Brise','beneteau','Claire Dubois',{noires:['al','Cuve eaux noires pleine · 95 %','95 %']},4,0,1,'À faire : vidanger la cuve des eaux noires.'],
+ ['Fastkiti','fourwinns','Nathalie Fabre',{carb:['wa','Carburant · 22 %','22 %'],sig:['wa','Signal faible · dernière donnée il y a 6 h','Faible']},2,0,2,'À surveiller : prévoir le plein, le signal est faible.'],
+ ['Test Boat','beneteau','Jean Morel',{batt:['wa','Batterie à surveiller · 12,1 V','12,1 V']},3,0,2,'À surveiller : la batterie baisse depuis 3 jours.'],
+ ['Farniente','lagoon','Pierre Lemoine',{quai:['wa','Débranché depuis hier · batteries à 80 %','Débranché']},4,0,0,'À surveiller : la prise de quai est débranchée depuis hier.'],
+ ['Fleur de Sel','jeanneau','Hugo Bernard',{batt:['wa','Batterie à surveiller · 12,2 V','12,2 V']},2,0,3,'À surveiller : la batterie baisse lentement.'],
+ ['Goéland','beneteau','Isabelle Roux',{hum:['wa','Humidité élevée · 72 %','72 %']},3,0,1,'À surveiller : aérer la cabine, l’humidité monte.'],
+ ['Hirondelle','jeanneau','Thomas Garnier',{hum:['wa','Humidité élevée · 70 %','70 %']},4,0,4,'À surveiller : aérer la cabine, l’humidité monte.'],
+ ['Marée Haute','prestige','Camille Petit',{carb:['wa','Carburant · 25 %','25 %']},2,0,1,'À surveiller : prévoir le plein avant la prochaine sortie.'],
+ ['Mate (Simulation 22)','beneteau','Compte démo',{carb:['wa','Carburant · 24 %','24 %']},3,0,0,'À surveiller : prévoir le plein avant la prochaine sortie.'],
+ ['Nausicaa','excess','Laurent Chevalier',{quai:['wa','Débranché depuis ce matin','Débranché']},4,0,5,'À surveiller : la prise de quai est débranchée depuis ce matin.'],
+ ['Princess 1','prestige','Édouard Gatouillat',{hum:['wa','Humidité élevée · 79 %','79 %']},3,0,0,'À surveiller : aérer la cabine, l’humidité monte.'],
+ ['Ressac','wellcraft','Margaux Michel',{batt:['wa','Batterie à surveiller · 12,0 V','12,0 V']},2,0,2,'À surveiller : la batterie baisse depuis 2 jours.'],
+ ['Tramontane','lagoon','Paul Petit',{sig:['wa','Signal faible · dernière donnée il y a 4 h','Faible']},3,0,3,'À surveiller : le boîtier capte mal.'],
+ ['Yole','wellcraft','Florence Bernard',{quai:['wa','Débranché depuis 2 jours','Débranché']},2,0,1,'À surveiller : la prise de quai est débranchée.'],
+ ['Xora','excess','Éric David',{hum:['wa','Humidité élevée · 68 %','68 %']},3,0,4,'À surveiller : aérer la cabine.'],
+ ['Zéphyr','jeanneau','Julie Moreau',{carb:['wa','Carburant · 28 %','28 %']},2,0,5,'À surveiller : prévoir le plein.'],
+];
+const P2OK=[['Albatros','beneteau','Lucas Bertrand'],['Alizé','lagoon','Anne Martin'],['Bora','beneteau','Claude Durand'],['Cormoran','fourwinns','Nicolas Simon'],['Dauphin','lagoon','Paul Roux'],['Dune','beneteau','Élise David'],
+ ['Écume','fourwinns','François Bernard'],['Embrun','beneteau','Sophie Thomas'],['Gwenn','jeanneau','Chloé Vincent'],['Héol','jeanneau','Manon Dubois'],['Île Verte','prestige','Fabien Lefebvre'],['Iroise','jeanneau','Nathan Simon'],
+ ['Jade','jeanneau','Pauline Roux'],['Joséphine','jeanneau','Jules Fournier'],['Kalinda','lagoon','Sarah Thomas'],['Korrigan','excess','Louis Richard'],['Lagon','jeanneau','Alice Laurent'],['Libeccio','beneteau','Marc Michel'],
+ ['Mouette','lagoon','Noémie Girard'],['Noroît','fourwinns','Hélène Morel'],['Océane','fourwinns','Victor Leroy'],['Orque','beneteau','Félix Lefebvre'],['Perle','lagoon','Julia Fournier'],['Quiétude','beneteau','Léa Richard'],
+ ['Sillage','beneteau','Nina Girard'],['Sirène','beneteau','Théo Faure'],['Vent d’Ouest','beneteau','Adrien Martin'],['Wahoo','prestige','Camille Durand']];
+const P2SEA=new Set(['Albatros','Écume','Héol','Kalinda','Noroît','Sillage']);
+const P2B=[...P2RAW,...P2OK.map(([n,b,o],i)=>[n,b,o,{},2+(i%3),P2SEA.has(n),i%P2P.length,''])].map(([n,brand,owner,pb,more,sea,port,todo],i)=>{
+  const keys=Object.keys(pb),sens=[...keys,...P2K.filter(k=>!keys.includes(k))].slice(0,Math.max(5,keys.length));
+  const list=sens.map(k=>pb[k]?{k,st:pb[k][0],tip:pb[k][1],v:pb[k][2]}:{k,st:'ok',tip:P2S[k][2],v:P2S[k][2].replace(/^OK · /,'')});
+  const st=keys.some(k=>pb[k][0]==='al')?'al':keys.length?'wa':'ok';
+  return {i,n,brand,owner,list,more,sea:!!sea,port:P2P[port],st,todo:todo||'Rien à faire : tout est normal.'};});
+
+S.p2=Object.assign({f:'all',sort:'grav',cmp:''},lsGet('sp-p2',{}));
+const p2save=()=>lsSet('sp-p2',S.p2);
+const P2F=[['all','Tous'],['al','Alerte'],['wa','À surveiller'],['ok','OK'],['sea','En navigation']];
+const p2in=(b,f)=>f==='all'||(f==='sea'?b.sea:b.st===f);
+const p2img=(n,w,h,alt='')=>`<img src="assets/ins/${n}.svg" width="${w}" height="${h||w}" alt="${alt}"${alt?'':' aria-hidden="true"'}>`;
+const p2id=b=>{const x=S.boats.find(y=>y.name===b.n);return x&&V[x.id]?x.id:null;};
+function p2picks(b){const L=b.list.slice();if(S.p2.cmp){const x=L.find(y=>y.k===S.p2.cmp);if(x){L.splice(L.indexOf(x),1);L.unshift(x);}}return L.slice(0,5);}
+function p2sensor(b,x,i){const s=P2S[x.k];return `<button class="sen is-${x.st}" style="z-index:${6-i}" data-p2k="${b.i}|${x.k}" data-dstip="${esc(x.tip)}|${esc(b.n)} · ${esc(s[1])}" aria-label="${esc(s[1])} : ${esc(x.tip)}">${p2img(s[0],18)}</button>`;}
+function p2apercu(b){const m=k=>{const x=b.list.find(y=>y.k===k);return x?x.v:'—';};
+  const meas=[['Batterie',m('batt')],['Prise de quai',m('quai')],['Cale',(b.list.find(y=>y.k==='cale')||{}).st==='al'?'Eau détectée':'Sec'],['Dernier envoi',b.sea?'il y a 2 min':'il y a 4 min']];
+  const ini=b.owner.split(' '),short=ini.length>1&&b.owner!=='Compte démo'?`${ini[0][0]}. ${ini.slice(1).join(' ')}`:b.owner,city=b.port.split(', ').pop();
+  return `<div class="ap" role="dialog" aria-label="Aperçu de ${esc(b.n)}">
+    <div class="ap-h"><span class="ap-dot is-${b.st}" aria-hidden="true"></span><p>${esc(b.n)}</p><span class="ap-badge is-${b.st}">${P2T[b.st]}</span></div>
+    <div class="ap-i"><div class="ap-r">${p2img('anchor',16)}<p>${b.sea?'En navigation au large':esc(b.port)}</p></div><div class="ap-r">${p2img('user',16)}<p>${esc(short)} · ${esc(city)} (3 km du bateau)</p></div></div>
+    <div class="ap-c"><button class="cta cta-a" data-pdtoast="Appel du client (démo)">06 12 48 77 30</button><button class="cta" data-p2msg>Message</button></div>
+    <div class="ap-m">${[0,2].map(r=>`<div class="ap-ml">${meas.slice(r,r+2).map(([l,v])=>`<div class="ap-mm"><p>${l}</p><p>${esc(v)}</p></div>`).join('')}</div>`).join('')}</div>
+    <div class="ap-t is-${b.st}">${p2img('info',16)}<p>${esc(b.todo)}</p></div>
+    <div class="ap-d"></div>
+    <div class="ap-l"><button class="cta" data-p2cap="${b.i}">Voir les capteurs</button><button class="cta" data-p2fiche="${b.i}">Fiche bateau</button></div></div>`;}
+function p2card(b){return `<article class="card" data-p2card="${b.i}">
+    <div class="card-h" role="button" tabindex="0" aria-expanded="false" title="Aperçu du bateau">${p2img('logo-'+b.brand,32)}<p class="card-n">${esc(b.n)}</p></div>
+    <div class="div"></div>
+    <div class="card-o">${p2img('user',16)}<p>${esc(b.owner)}</p></div>
+    <div class="sens">${p2picks(b).map((x,i)=>p2sensor(b,x,i)).join('')}<span class="more" style="z-index:0" aria-label="${b.more} autres capteurs">+${b.more}</span></div>
+    ${p2apercu(b)}</article>`;}
+vCapteurs=function(){let L=P2B.filter(b=>p2in(b,S.p2.f));
+  if(S.p2.sort==='nom')L.sort((p,q)=>p.n.localeCompare(q.n,'fr'));
+  else if(S.p2.cmp)L.sort((p,q)=>{const a=(p.list.find(x=>x.k===S.p2.cmp)||{st:'ok'}).st,c=(q.list.find(x=>x.k===S.p2.cmp)||{st:'ok'}).st;return P2R[a]-P2R[c]||p.i-q.i;});
+  const opts=Object.entries(P2S).map(([k,s])=>`<option value="${k}" ${S.p2.cmp===k?'selected':''}>${s[1]}</option>`).join('');
+  return `<div class="p2">
+  <div class="titre"><h1 class="titre-p">Insights</h1><button class="info" data-info title="Guide des capteurs" aria-label="Guide des capteurs">${p2img('info-page',20)}</button></div>
+  <div class="filtres"><div class="statuts" role="group" aria-label="Filtrer les bateaux">${P2F.map(([k,l])=>`<button class="chip ${S.p2.f===k?'on':''}" data-p2f="${k}" aria-pressed="${S.p2.f===k}">${l} · ${P2B.filter(b=>p2in(b,k)).length}</button>`).join('')}</div>
+    <div class="menus"><label class="dd" style="width:200px"><span class="sr">Trier</span><select data-p2sort><option value="grav" ${S.p2.sort==='grav'?'selected':''}>Trier : gravité</option><option value="nom" ${S.p2.sort==='nom'?'selected':''}>Trier : nom</option></select>${p2img('chevron-down',16)}</label>
+    <label class="dd" style="width:300px"><span class="sr">Comparer un capteur sur le parc</span><select data-p2cmp class="${S.p2.cmp?'set':''}"><option value="">Comparer un capteur sur le parc</option>${opts}</select>${p2img('chevron-down',16)}</label></div></div>
+  ${L.length?`<div class="grille">${L.map(p2card).join('')}</div>`:`<p class="vide">Aucun bateau dans ce filtre.</p>`}</div>`;};
+{const n=NAV.find(x=>x.h==='capteurs');if(n)n.cnt=()=>14;}
+
+/* actions : filtres, menus, aperçu, ouverture du bateau dans Prod */
+function p2open(c,on){document.querySelectorAll('.p2 .card.open').forEach(o=>{if(o!==c){o.classList.remove('open');o.querySelector('.card-h').setAttribute('aria-expanded','false');}});if(!c)return;c.classList.toggle('open',on);c.querySelector('.card-h').setAttribute('aria-expanded',String(on));}
+function p2go(i,k){const b=P2B[i],id=p2id(b);if(!id){toast(`${b.n} : pas encore de page capteurs dans Prod`);return;}insOpen(id,k&&czHas(id,k)?k:null);}
+document.addEventListener('click',e=>{if(route()!=='capteurs')return;const t=e.target.closest&&e.target;if(!t)return;let x;
+  if(x=t.closest('[data-p2f]')){S.p2.f=x.dataset.p2f;p2save();render();const b=document.querySelector(`[data-p2f="${S.p2.f}"]`);if(b)b.focus();return;}
+  if(x=t.closest('[data-p2k]')){e.stopPropagation();const [i,k]=x.dataset.p2k.split('|');p2go(+i,k);return;}
+  if(x=t.closest('[data-p2cap]')){e.stopPropagation();p2go(+x.dataset.p2cap);return;}
+  if(x=t.closest('[data-p2fiche]')){e.stopPropagation();const b=P2B[+x.dataset.p2fiche],id=p2id(b);if(id&&pbBoat(id)){S.pbFrom=null;S.pb.sel=id;S.pb.view='fiche';location.hash='#bateaux';}else toast(`${b.n} : pas encore de fiche dans « Mes bateaux »`);return;}
+  if(t.closest('[data-p2msg]')){e.stopPropagation();location.hash='#messages';return;}
+  if(x=t.closest('.p2 .card-h')){const c=x.closest('.card');p2open(c,!c.classList.contains('open'));return;}
+},true);
+document.addEventListener('change',e=>{if(route()!=='capteurs')return;const t=e.target;
+  if(t.matches('[data-p2sort]')){S.p2.sort=t.value;p2save();render();const s=document.querySelector('[data-p2sort]');if(s)s.focus();}
+  else if(t.matches('[data-p2cmp]')){S.p2.cmp=t.value;if(S.p2.cmp)S.p2.sort='grav';p2save();render();const s=document.querySelector('[data-p2cmp]');if(s)s.focus();}},true);
+{let apT=null;
+ document.addEventListener('mouseover',e=>{const h=e.target.closest&&e.target.closest('.p2 .card-h');if(!h)return;clearTimeout(apT);apT=setTimeout(()=>p2open(h.closest('.card'),true),300);});
+ document.addEventListener('mouseout',e=>{const c=e.target.closest&&e.target.closest('.p2 .card');if(!c)return;if(e.target.closest('.card-h'))clearTimeout(apT);if(!c.contains(e.relatedTarget))p2open(c,false);});
+ document.addEventListener('keydown',e=>{const h=e.target.closest&&e.target.closest('.p2 .card-h');if(h&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const c=h.closest('.card');p2open(c,!c.classList.contains('open'));}
+   else if(e.key==='Escape')p2open(null);});}
+renderNav();
