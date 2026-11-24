@@ -1,5 +1,10 @@
 [
   {
+    "v": "v57",
+    "date": "2026-11-24",
+    "t": "Prod · page Insights au style de la maquette (cartes bateaux, filtres, tri, comparer un capteur), nouvelle DA (Poppins, cadre bleuté, menu fin, sans barre de recherche), courbes en panneau à droite agrandissable, sélection libre de capteurs ; Exploratoire · Insights et essais désactivés par défaut, IA dans Essais"
+  },
+  {
     "v": "v56",
     "date": "2026-11-19",
     "t": "Prod · cartes de notification allégées : badge et picto seulement, valeurs en mots"
