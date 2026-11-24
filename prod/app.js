@@ -4904,3 +4904,5 @@ renderNav();
 window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.pb-big [data-pbback]');if(b&&S.pbFrom==='capteurs'&&route()==='bateaux'){e.preventDefault();e.stopPropagation();S.pbFrom=null;S.pb.sel=null;S.pb.view='apercu';S.cz.keys=[];S.cz.fam=null;location.hash='#capteurs';return;}
   if(e.target.closest&&e.target.closest('.nav a'))S.pbFrom=null;},true);
 {const r4=render;render=function(){const o=r4.apply(this,arguments);if(S.pbFrom==='capteurs'){const b=document.querySelector('.pb-big [data-pbback]');if(b){b.title='Retour à Insights';b.setAttribute('aria-label','Retour à Insights');}}return o;};}
+/* bateau d'Insights sans fiche dans « Mes bateaux » : pas de bouton « Voir la fiche bateau » */
+{const r5=render;render=function(){const o=r5.apply(this,arguments);if(route()==='bateaux'&&S.pb.view==='cap'&&S.pb.sel&&!pbBoat(S.pb.sel))document.querySelectorAll('.pb-big .pbg-h button, .pb-big .pbg-h a').forEach(b=>{if(b.textContent.includes('Voir la fiche'))b.remove();});return o;};}
