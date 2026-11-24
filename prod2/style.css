@@ -253,3 +253,27 @@ img{display:block;flex:none}
 .p2s .ch-hit{cursor:crosshair}
 .p2s .ib:focus-visible,.p2s .pc:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (max-width:1100px){.p2s .cs{flex-direction:column}.p2s .cs-l{width:auto;max-height:40vh}}
+/* courbes : rendu repris de Prod */
+.p2s svg.ch{display:block;overflow:visible;touch-action:none;cursor:crosshair;border-radius:4px}
+.p2s svg.ch:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.p2s svg.ch .gl{stroke:#e2e8f0}
+.p2s svg.ch .gd{stroke:#f1f5f9}
+.p2s svg.ch .ax{font:300 11px Poppins,sans-serif;fill:#475569}
+.p2s svg.ch .ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.p2s svg.ch .ar{fill:#2869f0;fill-opacity:.1}
+.p2s svg.ch .thr{stroke:#d32f2f;stroke-width:1.2;stroke-dasharray:5 4}
+.p2s svg.ch .thl{font:400 11px Poppins,sans-serif;fill:#d32f2f}
+.p2s svg.ch .ev{stroke:#94a3b8;stroke-dasharray:3 3}
+.p2s svg.ch .lbl{font:300 11px Poppins,sans-serif;fill:#475569}
+.p2s svg.ch .dl{font:500 12px Poppins,sans-serif}
+.p2s svg.ch .cross{stroke:#94a3b8;stroke-width:1}
+.p2s svg.ch .hd{stroke:#fff;stroke-width:2}
+.p2s svg.ch .vlb{fill:#0f172a;opacity:.92}
+.p2s svg.ch .vlt{fill:#fff;font:500 13px Poppins,sans-serif}
+.p2s svg.ch .dlb{fill:#fff;stroke:#e2e8f0}
+.p2s svg.ch .dlt{fill:#475569;font:400 11px Poppins,sans-serif}
+.p2s svg.ch .brush{fill:#2869f0;fill-opacity:.14;stroke:#2869f0;stroke-width:1}
+.ctt{position:fixed;z-index:60;display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:8px;background:#0f172a;color:#fff;font:300 12px Poppins,sans-serif;pointer-events:none;opacity:0;transition:opacity .15s}
+.ctt.on{opacity:1}.ctt b{font-weight:500}
+.ctt span{display:flex;align-items:center;gap:6px}.ctt i{width:10px;height:3px;border-radius:2px}.ctt em{font-style:normal;font-weight:500;margin-left:auto;padding-left:12px}
+.p2s svg.ch .thf{font-size:11px;fill:#b42323}
