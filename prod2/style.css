@@ -403,3 +403,49 @@ body.nav-col .nav-ic{width:22px;height:22px}
 .pv-pri{border:0;background:var(--accent);color:#fff}.pv-pri:hover{background:#1f5bd6}
 .pv-x:focus-visible,.pv-ib:focus-visible,.pv-out:focus-visible,.pv-pri:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (max-width:1100px){.bl-split{grid-template-columns:minmax(0,1fr) 320px}.bl-split .bl-c,.bl-split .bl-h span:nth-child(2){display:none}.bl-split .bl-r,.bl-split .bl-h{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 44px}}
+/* ===== Fiche bateau ===== */
+.fi{display:flex;flex-direction:column;gap:8px;min-height:100%;overflow:auto;height:100%}
+.fi-h{display:flex;flex-direction:column;gap:12px;padding:14px 12px 12px;background:var(--s1);border-radius:8px;box-shadow:0 4px 12px rgba(40,105,240,.10)}
+.fi-t{display:flex;align-items:center;gap:12px;padding-left:4px}
+.fi-t h2{flex:1;margin:0;font-size:17px;font-weight:400;color:var(--lab)}.fi-t h2 span{color:var(--t2);font-weight:300}
+.fi-tabs{display:flex;gap:16px}
+.fi-tab{position:relative;min-height:36px;padding:6px 16px;border:0;border-radius:8px;background:var(--s2);font:inherit;font-size:15px;font-weight:400;color:var(--t2);cursor:pointer}
+.fi-tab.on{background:var(--accent);color:#fff;font-weight:500}
+.fi-tab.dis{color:var(--s400);background:#f8fafc;cursor:not-allowed}
+.fi-tb{position:absolute;right:-6px;top:-6px;height:16px;min-width:16px;padding:0 4px;border-radius:8px;background:var(--alert);color:#fff;font-size:10px;line-height:16px}
+.fi-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}
+.fi-col{display:flex;flex-direction:column;gap:8px}
+.fi-card{display:flex;flex-direction:column;gap:8px;padding:12px;background:var(--s1);border-radius:8px}
+.fi-card h3{margin:0;font-size:15px;font-weight:500;color:var(--t1)}
+.fi-card>h3{padding:4px 4px 2px}
+.fi-ch{display:flex;align-items:center;gap:10px;padding:2px 4px}.fi-ch h3{flex:1}
+.fi-row{display:flex;align-items:center;gap:8px;min-height:48px;padding:4px 8px;border:1px solid var(--bl);border-radius:8px}
+.fi-l{flex:1;min-width:0;font-size:15px;font-weight:300;color:var(--lab);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fi-v{font-size:15px;font-weight:300;color:var(--lab);white-space:nowrap}
+.fi-ib{display:grid;place-items:center;width:32px;height:32px;flex:none;border:1px solid var(--bl);border-radius:50%;background:var(--s1);cursor:pointer}
+.fi-ib:hover{background:var(--s2)}
+.fi-txt{margin:0;padding:0 4px 4px;font-size:15px;font-weight:300;color:var(--lab)}
+.fi-sw{position:relative;width:44px;height:24px;flex:none;border:0;border-radius:12px;background:#e2e8f0;cursor:pointer}
+.fi-sw i{position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:left .15s}
+.fi-sw.on{background:var(--accent)}.fi-sw.on i{left:23px}
+.fi-more{display:flex;align-items:center;gap:4px;padding:4px 8px;border:1px solid var(--accent);border-radius:8px;background:var(--s1);font:inherit;font-size:15px;font-weight:400;color:var(--accent);cursor:pointer}
+.fi-more:hover{background:#eef5ff}
+.fi-nb{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--alert);color:#fff;font-size:14px}
+.fi-chip{display:flex;align-items:center;gap:6px;padding:3px 8px;border-radius:14px;font-size:13px;font-weight:300;white-space:nowrap}
+.fi-chip.is-none{border:1px solid var(--bm);color:var(--t2)}
+.fi-chip.is-no{background:#ffe9e7;color:var(--alert)}
+.fi-chip.is-ok{background:#ecfdf3;color:#16a34a}
+.fi-plan{background:#f1f5f9;border:1px solid #f1f5f9}
+.fi-plan h3{font-weight:400;color:var(--lab)}
+.fi-acc{padding:0}
+.fi-ah{display:flex;align-items:center;width:100%;min-height:48px;padding:0 16px;border:0;background:none;font:inherit;cursor:pointer;text-align:left}
+.fi-ah h3{flex:1}
+.fi-ah[aria-expanded="true"] svg{transform:rotate(180deg)}
+.fi-ab{padding:0 12px 12px}
+.fi-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.fi-list li{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px;border:1px solid var(--bl);border-radius:8px;font-size:14px;font-weight:300}
+.fi-list li b{flex:1;font-weight:500}
+.fi-docs li span{flex:1;display:flex;flex-direction:column}.fi-docs li small{font-size:12px;color:var(--t2)}
+.fi-actv{max-width:760px}
+.fi-tab:focus-visible,.fi-ib:focus-visible,.fi-sw:focus-visible,.fi-more:focus-visible,.fi-ah:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:1000px){.fi-cols{grid-template-columns:minmax(0,1fr)}}

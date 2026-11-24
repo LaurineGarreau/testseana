@@ -447,8 +447,51 @@ function prevPanel(f){const b=f.b,r=hashN('h'+b.n),hin=`FR-${b.brand.slice(0,3).
 window.addEventListener('click',e=>{const t=e.target.closest&&e.target;if(!t||S.route!=='bateaux')return;let x;
   if(x=t.closest('[data-boat]')){e.stopImmediatePropagation();const i=+x.dataset.boat,sc=document.querySelector('.bl')?document.querySelector('.bl').scrollTop:0;S.prev=S.prev===i?null:i;render();const l=document.querySelector('.bl');if(l)l.scrollTop=sc;const r=document.querySelector(`[data-boat="${i}"]`);if(r)r.focus({preventScroll:true});return;}
   if(t.closest('[data-prevclose]')){e.stopImmediatePropagation();const i=S.prev;S.prev=null;render();const r=document.querySelector(`[data-boat="${i}"]`);if(r)r.focus();return;}
-  if(x=t.closest('[data-boatfull]')){e.stopImmediatePropagation();S.from='bateaux';show(+x.dataset.boatfull);return;}
+
   if(x=t.closest('[data-sc2]')){e.stopImmediatePropagation();const [i,k]=x.dataset.sc2.split('|');S.from='bateaux';show(+i);pick(k);return;}
 },true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.route==='bateaux'&&S.prev!=null&&S.open==null){S.prev=null;render();}});
 render();
+
+/* ======================= Fiche bateau (maquette) : onglets Information / Activités / Insight ======================= */
+S.fiche=null;S.ftab='info';S.facc={};S.rent=lsGet('sp2-rent',{})||{};
+Object.assign(IC2,{edit:'<path d="M16.5 3.5A2.1 2.1 0 0 1 19.5 6.5L7 19L3 20L4 16Z"/>',card:'<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7.5 17C8.5 15 10 14 12 14S15.5 15 16.5 17"/>',plus:'<circle cx="12" cy="12" r="9"/><path d="M12 8V16M8 12H16"/>',
+  chev:'<path d="M6 9L12 15L18 9"/>',chevR:'<path d="M9 6L15 12L9 18"/>',xc:'<circle cx="12" cy="12" r="9"/><path d="M15 9L9 15M9 9L15 15"/>',xs:'<path d="M17 7L7 17M7 7L17 17"/>',ok:'<path d="M5 12L10 17L19 7"/>'});
+const ib=(ic,label,attr='data-soon')=>`<button class="fi-ib" ${attr}="${esc(label)}" title="${esc(label)}" aria-label="${esc(label)}">${SV(IC2[ic],'#475569',16)}</button>`;
+function ficheView(f){const b=f.b,r=hashN('h'+b.n),hin=`FR-${b.brand.slice(0,3).toUpperCase()}${String(Math.floor(r()*9e6)+1e6)}`,order=String(15000000+Math.floor(r()*899999)),nt=b.list.filter(x=>x.st!=='ok'),sub=hasSub(b),name=`${b.n} - ${f.model}`;
+  const unit='n°'+(3321100000+Math.floor(r()*999)),extra=2+Math.floor(r()*4),rent=!!S.rent[b.n];
+  const tabs=[['info','Information',nt.length],['act','Activités',0],['ins','Insight',0]].map(([k,l,c])=>{const dis=k==='ins'&&!sub;return `<button class="fi-tab ${S.ftab===k?'on':''} ${dis?'dis':''}" data-ftab="${k}" ${dis?'aria-disabled="true" title="Le propriétaire n’a pas d’abonnement Insight"':''} aria-pressed="${S.ftab===k}">${l}${c?`<span class="fi-tb">${c}</span>`:''}</button>`;}).join('');
+  const row=(lab,right,acts='')=>`<div class="fi-row"><span class="fi-l">${lab}</span>${right?`<span class="fi-v">${right}</span>`:''}${acts}</div>`;
+  const notes=nt.length?nt.slice(0,2).map((x,i)=>{const s=SENS[x.k];return `<article class="pv-n is-${x.st}"><div class="pv-n1"><p><b>${esc(s[1])}</b> (${esc(x.v)})</p><span class="pv-t">il y a ${2+i*7} min</span><span class="pv-w">${SV(IC2.warn,x.st==='al'?'#d32f2f':'#f08623',16)}</span></div><p class="pv-b">${esc(b.n)} · ${esc(f.model)} ${f.hull}</p><div class="pv-n3"><p>${esc(x.tip)}</p><button class="pv-ib" data-sc2="${f.i}|${x.k}" title="Voir la courbe" aria-label="Voir la courbe">${SV(IC2.eye,'#64748b',16)}</button><button class="pv-ib" data-soon="Archiver la notification" title="Archiver" aria-label="Archiver">${SV(IC2.archive,'#64748b',16)}</button><button class="pv-ib" data-soon="Modifier la notification" title="Modifier" aria-label="Modifier">${SV(IC2.edit,'#64748b',16)}</button></div></article>`;}).join(''):`<p class="pv-none">Aucune notification</p>`;
+  const plan=(t,ok,txt)=>`<section class="fi-card fi-plan"><div class="fi-ch"><h3>${t}</h3><span class="fi-chip ${ok?'is-ok':'is-no'}">${SV(ok?IC2.ok:IC2.xs,ok?'#16a34a':'#d32f2f',14)}${ok?'Actif':'Indisponible'}</span></div><p class="fi-txt">${txt}</p></section>`;
+  const acc=(k,t,body)=>`<section class="fi-card fi-acc"><button class="fi-ah" data-facc="${k}" aria-expanded="${!!S.facc[k]}"><h3>${t}</h3>${SV(IC2.chev,'#475569',18)}</button>${S.facc[k]?`<div class="fi-ab">${body}</div>`:''}</section>`;
+  const hist=[[LASTUP[f.st][0],LASTUP[f.st][1]],['Mise en service du boîtier','4 avril 2024'],['Commande du bateau','12 février 2024']].map(([a,d])=>`<li><b>${a}</b><span>${d}</span></li>`).join('');
+  const docs=[[LASTDOC[f.st][0],LASTDOC[f.st][1]],['Facture','12/04/2024'],['Garantie constructeur','12/04/2024']].map(([a,d])=>`<li>${SV(IC2.truck,'#64748b',18)}<span><b>${a}</b><small>${d}</small></span>${ib('dl','Télécharger '+a)}</li>`).join('');
+  const info=`<div class="fi-cols"><div class="fi-col">
+      <section class="fi-card"><h3>Informations du bateau</h3>
+        ${row('Équipe Seanapps','',ib('edit','Modifier l’équipe'))}
+        ${row(f.client?esc(f.client):'Aucun client','',ib('edit','Modifier le client')+ib('card','Fiche du client'))}
+        ${row('Statut',`<span class="bl-st ${STATUS[f.st][1]}">${STATUS[f.st][0]}</span>`,ib('edit','Modifier le statut'))}
+        ${row(esc(name)+' '+f.hull,'',ib('edit','Modifier le nom'))}
+        ${row('HIN/WIN',hin)}${row('N° de commande',order)}</section>
+      <section class="fi-card"><div class="fi-ch"><h3>Gestion locative</h3><button class="fi-sw ${rent?'on':''}" role="switch" aria-checked="${rent}" data-rent aria-label="Gestion locative"><i></i></button></div><p class="fi-txt">Activez la gestion locative pour gérer ce bateau depuis Fleet.</p></section>
+      <section class="fi-card"><div class="fi-ch"><h3>Équipements Seanapps</h3><button class="fi-more" data-soon="Tous les équipements">Voir tout ${SV(IC2.chevR,'#2869f0',14)}</button></div>
+        ${row('Boîtier principal',unit,ib('edit','Modifier le boîtier'))}${row('Capteurs supplémentaires','x '+extra,ib('plus','Ajouter un capteur'))}</section></div>
+    <div class="fi-col">
+      <section class="fi-card"><div class="fi-ch">${nt.length?`<span class="fi-nb">${nt.length}</span>`:''}<h3>Notifications</h3><button class="fi-more" data-soon="Toutes les notifications">Voir tout ${SV(IC2.chevR,'#2869f0',14)}</button></div>${notes}</section>
+      <section class="fi-card"><div class="fi-ch"><h3>Abonnement propriétaire</h3><span class="fi-chip ${sub?'is-ok':'is-none'}">${sub?SV(IC2.ok,'#16a34a',14):SV(IC2.xc,'#94a3b8',14)}${sub?'Insight':'Sans licence'}</span></div></section>
+      ${plan('Abonnement Insight',sub,sub?'Le propriétaire partage les données de son bateau.':'Le propriétaire n’a pas donné son accord pour partager les données.')}
+      ${plan('Abonnement Fleet',false,'Le bateau doit être en gestion de flotte pour avoir un abonnement Fleet.')}
+      ${acc('hist','Historique',`<ul class="fi-list">${hist}</ul>`)}${acc('docs','Documents',`<ul class="fi-list fi-docs">${docs}</ul>`)}</div></div>`;
+  const act=`<section class="fi-card fi-actv"><h3>Activités</h3><ul class="fi-list">${[['Notification envoyée au client','il y a 2 min'],['Batterie de service sous le seuil','il y a 3 h'],['Sortie en mer · 3 h 24 de moteur','dim. 22 novembre'],['Porte ouverte puis fermée','sam. 21 novembre']].map(([a,d])=>`<li><b>${a}</b><span>${d}</span></li>`).join('')}</ul></section>`;
+  return `<div class="fi"><header class="fi-h"><div class="fi-t">${img('logo-'+b.brand,28)}<h2>${esc(name)} <span>${f.hull}</span></h2><button class="pv-x" data-ficheclose title="Fermer" aria-label="Fermer la fiche">${SV(IC2.x,'#475569',16)}</button></div><div class="fi-tabs" role="group" aria-label="Sections de la fiche">${tabs}</div></header>${S.ftab==='act'?act:info}</div>`;}
+{const r4=render;render=function(){if(S.route==='bateaux'&&S.open==null&&S.fiche!=null){const f=FLEET.find(x=>x.i===S.fiche);const p=document.getElementById('page');p.classList.add('pg-split');p.innerHTML=ficheView(f);return;}r4();};}
+window.addEventListener('click',e=>{const t=e.target.closest&&e.target;if(!t||S.route!=='bateaux')return;let x;
+  if(x=t.closest('[data-boatfull]')){e.stopImmediatePropagation();S.fiche=+x.dataset.boatfull;S.ftab='info';render();document.getElementById('page').scrollTop=0;const c=document.querySelector('.fi-tab.on');if(c)c.focus();return;}
+  if(t.closest('[data-ficheclose]')){e.stopImmediatePropagation();const i=S.fiche;S.fiche=null;render();const r=document.querySelector(`[data-boat="${i}"]`);if(r)r.focus();return;}
+  if(x=t.closest('[data-ftab]')){e.stopImmediatePropagation();const k=x.dataset.ftab;if(x.classList.contains('dis')){toast('Insight : le propriétaire n’a pas d’abonnement');return;}if(k==='ins'){S.from='bateaux';const i=S.fiche;S.fiche=null;show(i);return;}S.ftab=k;render();document.querySelector(`[data-ftab="${k}"]`).focus();return;}
+  if(x=t.closest('[data-facc]')){e.stopImmediatePropagation();const k=x.dataset.facc;S.facc[k]=!S.facc[k];render();document.querySelector(`[data-facc="${k}"]`).focus();return;}
+  if(t.closest('[data-rent]')){e.stopImmediatePropagation();const f=FLEET.find(y=>y.i===S.fiche);S.rent[f.b.n]=!S.rent[f.b.n];lsSet('sp2-rent',S.rent);render();document.querySelector('[data-rent]').focus();toast(S.rent[f.b.n]?'Gestion locative activée':'Gestion locative désactivée');return;}
+},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.fiche!=null&&S.open==null){e.stopPropagation();const i=S.fiche;S.fiche=null;render();const r=document.querySelector(`[data-boat="${i}"]`);if(r)r.focus();}},true);
+{const g0=go;go=function(r){S.fiche=null;return g0(r);};}
