@@ -505,3 +505,7 @@ body.nav-col .nav-ic{width:22px;height:22px}
 .mc-k span{display:inline-flex;align-items:center;gap:6px}.mc-k b{margin-left:auto;font-weight:500;color:#0f172a}
 .mc-k i{display:inline-block;width:16px}
 .mc-kl{height:3px;border-radius:2px;background:#4d7c0f}.mc-ko{height:12px;border-radius:3px;background:#eef5ff;border:1px solid #bfd4fb}.mc-kt{border-top:2px dashed #d32f2f}
+/* Zone grisée derrière les courbes */
+svg .zg{fill:#f1f5f9}
+svg.ch .gl,svg.ch .gd,.mc-g,.mc-v{stroke:#fff}
+.mc-o{fill:#dfe8f7}

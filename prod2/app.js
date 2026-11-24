@@ -357,7 +357,7 @@ function chartSVG(b,keys,W,H,opt){const per=S.sel.per,SS=keys.map(k=>series(b,k,
   const ev=evt>=z[0]&&evt<=z[1]?`<line class="ev" x1="${x(evt).toFixed(1)}" x2="${x(evt).toFixed(1)}" y1="${T-14}" y2="${T+ph}"/><text class="lbl" x="${(x(evt)+6).toFixed(1)}" y="${T-4}">${opt.big?'Sortie en mer · 3 h 24 de moteur':'Sortie en mer'}</text>`:'';
   CH[id]={keys,SS,z,L,R,T,ph,W,H,x,ys,norm:!!opt.norm,N};
   return `<svg class="ch ${z[1]-z[0]<=8?'zmax':''}" data-ch="${id}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" tabindex="0" role="img" aria-label="${esc(keys.map(sName).join(', '))} : courbe ${per==='mois'?'du mois':'des 7 derniers jours'}. Glisser ou cliquer pour zoomer.">
-    <defs><clipPath id="c${id}"><rect x="${L}" y="${T-3}" width="${pw+8}" height="${ph+6}"/></clipPath></defs>
+    <defs><clipPath id="c${id}"><rect x="${L}" y="${T-3}" width="${pw+8}" height="${ph+6}"/></clipPath></defs><rect class="zg" x="${L}" y="${T-6}" width="${pw}" height="${ph+12}" rx="8"/>
     ${grid.map(([y,l])=>`<line class="gl" x1="${L}" x2="${W-R}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/><text class="ax" x="${L-8}" y="${(y+4).toFixed(1)}" text-anchor="end">${l}</text>`).join('')}
     ${xt.map(([xx,l])=>`<line class="gd" x1="${xx.toFixed(1)}" x2="${xx.toFixed(1)}" y1="${T}" y2="${T+ph}"/><text class="ax" x="${Math.min(Math.max(xx,L+18),W-R-18).toFixed(1)}" y="${H-8}" text-anchor="middle">${l}</text>`).join('')}
     ${ev}<g clip-path="url(#c${id})">${area}${lines}</g>${thrs}${dots}${ends}
@@ -539,7 +539,7 @@ function miniChart(f){const k=S.gk,pts=mcData(f.b,k),H=15*24,u=MC_U[k],dg=MC_D[k
   S.mcp={pts,x,y,fx,L,R,T,B,W,HH,H};S.mch=null;
   return `<div class="mc-w"><svg class="mc" viewBox="0 0 ${W} ${HH}" role="img" tabindex="0" aria-label="${esc(sum)} Flèches gauche et droite pour lire les valeurs.">
     <defs><linearGradient id="mcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#65a30d" stop-opacity=".22"/><stop offset="1" stop-color="#65a30d" stop-opacity="0"/></linearGradient><clipPath id="mcc"><rect x="${L}" y="${T}" width="${W-L-R}" height="${HH-T-B}"/></clipPath></defs>
-    ${outs}${tk.map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" class="mc-g"/><text x="${L-8}" y="${(y(v)+4).toFixed(1)}" text-anchor="end" class="mc-a">${FR(v,(tk[1]-tk[0])<1?1:0)} ${u}</text>`).join('')}${xl}${ths}
+    <rect class="zg" x="${L}" y="${T}" width="${W-L-R}" height="${HH-T-B}" rx="8"/>${outs}${tk.map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" class="mc-g"/><text x="${L-8}" y="${(y(v)+4).toFixed(1)}" text-anchor="end" class="mc-a">${FR(v,(tk[1]-tk[0])<1?1:0)} ${u}</text>`).join('')}${xl}${ths}
     <g clip-path="url(#mcc)"><path d="${line}L${x(lp[0]).toFixed(1)} ${HH-B}L${L} ${HH-B}Z" fill="url(#mcg)"/><path d="${line}" class="mc-l"/></g>
     ${red.length?`<circle cx="${x(red[0][0]).toFixed(1)}" cy="${y(red[0][1]).toFixed(1)}" r="4.5" class="mc-r"/>`:''}
     <circle cx="${x(lp[0]).toFixed(1)}" cy="${y(lp[1]).toFixed(1)}" r="4.5" class="mc-p"/>
