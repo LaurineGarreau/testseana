@@ -20,6 +20,7 @@ Chaque version importante est conservée dans `versions/vN/` et listée dans `ve
 
 | Version | Date | Contenu |
 |---|---|---|
+| v58 | 24/11/2026 | Prod 2 · nouvel espace : écran Insights repris exactement du design system Figma (46 bateaux, puces, menus, ronds capteurs, infobulle, aperçu du bateau) ; Prod · navigation et Insights refaits avec les icônes et logos du design system |
 | v57 | 24/11/2026 | Prod · page Insights au style de la maquette (cartes bateaux, filtres, tri, comparer un capteur), nouvelle DA (Poppins, cadre bleuté, menu fin, sans barre de recherche), courbes en panneau à droite agrandissable, sélection libre de capteurs ; Exploratoire · Insights et essais désactivés par défaut, IA dans Essais |
 | v56 | 19/11/2026 | Prod · cartes de notification allégées : badge et picto seulement, valeurs en mots |
 | v55 | 19/11/2026 | Prod · parcours Capteurs étape 1 : recherche universelle, À traiter au tableau de bord, page Bateaux avec aperçu et capteurs en grand, courbe avec seuil et zoom, croiser deux capteurs |
