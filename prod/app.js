@@ -5105,3 +5105,17 @@ document.addEventListener('change',e=>{if(route()!=='capteurs')return;const t=e.
  document.addEventListener('keydown',e=>{const h=e.target.closest&&e.target.closest('.p2 .card-h');if(h&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const c=h.closest('.card');p2open(c,!c.classList.contains('open'));}
    else if(e.key==='Escape')p2open(null);});}
 renderNav();
+
+/* ======================= PROD : Insights quand plus aucun capteur n'est en alerte (maquette « Aucune alerte ») ======================= */
+S.p2.calm=/[?&]calme=1/.test(location.search)||!!S.p2.calm;
+const P2CALM=P2B.map(b=>({...b,st:'ok',todo:'Rien à faire : tout est normal.',list:b.list.map(x=>x.st==='ok'?x:{...x,st:'ok',tip:P2S[x.k][2],v:P2S[x.k][2].replace(/^OK · /,'')})}));
+{const v0=vCapteurs;vCapteurs=function(){const calm=S.p2.calm,B=calm?P2CALM:P2B;
+  /* la vue d'origine lit P2B : on la fait lire les données calmes le temps du rendu */
+  const keep=P2B.slice();if(calm)P2B.splice(0,P2B.length,...P2CALM);let h;try{h=v0.apply(this,arguments);}finally{if(calm)P2B.splice(0,P2B.length,...keep);}
+  if(calm){const t=document.createElement('div');t.innerHTML=h;const f=t.querySelector('.filtres');if(f)f.insertAdjacentHTML('afterend',`<p class="calm" role="status">${p2img('circle-check',18)}<span>Aucune alerte capteur</span></p>`);h=t.innerHTML;}
+  return h;};}
+{const n=NAV.find(x=>x.h==='capteurs');if(n)n.cnt=()=>S.p2.calm?0:14;}
+/* bouton de démo dans la barre du prototype */
+{const rt3=renderTop;renderTop=function(){rt3.apply(this,arguments);const s=document.querySelector('#topbar .phase');if(!s||document.querySelector('[data-p2calm]'))return;
+  s.insertAdjacentHTML('afterend',`<button class="btn btn-ghost btn-sm" data-p2calm aria-pressed="${!!S.p2.calm}" title="Montrer Insights sans aucune alerte">Démo : aucune alerte</button>`);};renderTop();}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-p2calm]');if(!b)return;S.p2.calm=!S.p2.calm;p2save();b.setAttribute('aria-pressed',String(S.p2.calm));if(route()!=='capteurs')location.hash='#capteurs';else{render();renderNav();}toast(S.p2.calm?'Démo : aucun capteur en alerte':'Démo : alertes affichées');});
