@@ -742,7 +742,7 @@ p2detail=function(b){const pb=b.list.filter(x=>x.st!=='ok').sort((a,c)=>RANK[a.s
   /* familles */
   const fams=P2FAM.map(([t,d,L])=>{const rows=L.map(s=>dRow(b,s,evs)).filter(Boolean),bad=L.map(s=>p2sens(b,s[0])).filter(x=>x&&x.st!=='ok'),al=bad.filter(x=>x.st==='al').length,wa=bad.length-al;
     const right=al?`<span class="df-r is-al">${al} alerte${al>1?'s':''}</span>`:wa?`<span class="df-r is-wa">${wa} à surveiller</span>`:'';
-    return `<section class="df" aria-label="${t}"><div class="df-h"><h2>${t}</h2>${al||wa?`<span class="df-w" aria-hidden="true">${SV(IC2.warn,al?'#d32f2f':'#f08623',18)}</span>`:''}<p>${d}</p>${right}</div>${rows.join('')}</section>`;}).join('');
+    return `<section class="df" aria-label="${t}"><div class="df-h"><h2>${t}</h2><p>${d}</p>${right}</div>${rows.join('')}</section>`;}).join('');
   /* journal */
   const lim=JPER[S.jper]||168,E=evs.filter(e=>e.age<=lim),nb=E.length+E.flatMap(e=>e.cons).length;
   const from=new Date(+END-lim*36e5),per=S.jper==='24h'?`Depuis hier ${END.getHours()} h`:`Du ${dayLab(from)} ${from.getMonth()!==END.getMonth()?'octobre ':''}au ${dayLab(END)} novembre`;
