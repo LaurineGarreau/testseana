@@ -617,3 +617,74 @@ window.addEventListener('click',e=>{const t=e.target.closest&&e.target;if(!t)ret
   if(t.closest('[data-lockask]')){e.stopImmediatePropagation();toast('Demande envoyée : votre conseiller Seanapps vous recontacte');return;}
 },true);
 renderNav();render();
+
+/* ======================= Insights/Sensor : capteurs variés selon le mode d'emploi du design system ======================= */
+/* [icône, nom, famille (0 sécurité … 6 navigation), forme r=anneau g=jauge, sécurité, instrument du bord, Bluetooth, valeur OK, explication OK] */
+const SC={porte:['d-porte','Porte de cabine',0,'r',1,0,1,'Fermée','Rien à signaler'],mvt:['d-mouvement','Détecteur de mouvement',0,'r',1,0,1,'Calme','Aucun mouvement à bord'],
+  cale:['s-cale','Pompe de cale',0,'r',1,0,0,'Cale sèche','La pompe ne tourne pas'],batt:['s-batt','Batterie service',1,'r',0,0,0,'12,8 V','Tension normale'],
+  quai:['s-quai','Prise de quai',1,'r',0,0,0,'Branché · 230 V','Le bateau est alimenté'],battM:['d-batt','Batterie moteur',1,'r',0,0,1,'12,7 V','Prête à démarrer'],
+  charge:['d-autonomie','Charge batterie',1,'g',0,0,1,'86 %','Batteries bien chargées'],moteur:['d-moteur','Régime moteur',2,'r',0,1,0,'Éteint','Moteur à l’arrêt'],
+  carb:['s-carb','Carburant',3,'g',0,0,0,'64 %','Assez pour la prochaine sortie'],noires:['s-noires','Eaux noires',3,'g',0,0,0,'30 %','Pas de vidange à prévoir'],
+  eau:['d-eau','Eau douce',3,'g',0,0,1,'72 %','Réservoir bien rempli'],hum:['s-hum','Humidité cabine',4,'g',0,0,1,'54 %','Air sain'],
+  temp:['d-temp','Température cabine',4,'r',0,0,1,'14 °C','Pas de risque de gel'],pres:['d-pression','Pression atmosphérique',5,'r',0,0,0,'1 018 hPa','Temps stable'],
+  gps:['d-gps','Traceur GPS',6,'r',0,1,0,'Éteint','Éteint à quai, c’est normal']};
+const SC_KEYS=Object.keys(SC);
+/* point de santé : priorité hors ligne > pile à changer > pile faible > signal faible > alerte coupée */
+const DOT={off:['muted','Hors ligne'],repl:['replace','Pile à changer'],low:['plan','Pile faible'],sig:['plan','Signal faible'],cut:['muted','Alerte coupée']};
+const DOT_RANK={off:0,repl:1,low:2,sig:3,cut:4};
+const pctOf=v=>{const m=String(v).match(/(\d+)\s*%/);return m?Math.max(0,Math.min(100,+m[1])):null;};
+/* cas choisis pour montrer chaque règle sur les premières cartes */
+const RING_SPECIAL={
+  'Princess 2':{porte:{dot:'repl',health:'Pile à 6 %, à changer'}},
+  'Ulysse':{cale:{dot:'repl',health:'Pile à 6 %, à changer'},gps:{}},
+  'Brise':{noires:{dot:'off',health:'N’émet plus depuis 3 h : dernière valeur 95 %'}},
+  'Fastkiti':{porte:{dot:'sig',health:'Signal faible · 1 barre sur 4'}},
+  'Test Boat':{mvt:{st:'wa',mute:1,dot:'off',v:'N’émet plus',tip:'N’émet plus depuis 26 h · le bateau n’est plus protégé'}},
+  'Farniente':{temp:{st:'mute',dot:'off',v:'N’émet plus',tip:'N’émet plus depuis 2 jours'},eau:{dot:'low',health:'Pile faible · 18 %'}},
+  'Fleur de Sel':{hum:{dot:'cut',health:'Alerte coupée par le propriétaire'}},
+  'Goéland':{charge:{st:'never',v:'Jamais reçu',tip:'Aucune donnée reçue depuis l’installation'}},
+  'Hirondelle':{porte:{st:'wa',mute:1,dot:'off',v:'N’émet plus',tip:'N’émet plus depuis 30 h · le bateau n’est plus protégé'}}};
+const RINGS=new WeakMap();
+function rings(b){if(RINGS.has(b))return RINGS.get(b);const r=hashN('rg|'+b.n),sp=RING_SPECIAL[b.n]||{},out={};
+  const add=(k,o)=>{if(k==='sig'||!SC[k])return;const c=SC[k];out[k]=Object.assign({k,st:'ok',v:c[7],tip:c[8],dot:null,health:''},out[k]||{},o);};
+  /* 1. les mesures du bateau (alertes, à surveiller, OK) */
+  b.list.forEach(x=>{if(x.k==='sig'){return;}add(x.k,x.st==='ok'?{}:{st:x.st,v:x.v,tip:x.tip,full:1});});
+  /* le signal faible du boîtier devient un point, jamais un rond */
+  const sg=b.list.find(x=>x.k==='sig'&&x.st!=='ok');
+  /* 2. d'autres capteurs du bateau */
+  const n=7+Math.floor(r()*5),pool=SC_KEYS.filter(k=>!out[k]).sort(()=>r()-.5);
+  for(const k of pool){if(Object.keys(out).length>=n)break;add(k,{});}
+  Object.keys(sp).forEach(k=>add(k,{}));
+  /* 3. santé des capteurs Bluetooth et capteurs muets (n'ajoute jamais d'alerte) */
+  Object.values(out).forEach(o=>{const c=SC[o.k],q=r();
+    if(c[5]&&o.st==='ok'){o.st=b.sea?'ok':'off';if(b.sea){o.v=o.k==='gps'?'En route · 6 nd':'2 400 tr/min';o.tip='En navigation';}}
+    else if(c[6]&&!o.dot){if(q<.04){o.dot='repl';o.health=`Pile à ${3+Math.floor(r()*7)} %, à changer`;}else if(q<.09){o.dot='low';o.health=`Pile faible · ${12+Math.floor(r()*12)} %`;}else if(q<.12){o.dot='sig';o.health='Signal faible · 1 barre sur 4';}
+      else if(q<.16&&o.st==='ok'&&!c[4]){o.st='mute';o.dot='off';o.v='N’émet plus';o.full=1;o.tip=`N’émet plus depuis ${25+Math.floor(r()*40)} h`;}}
+    else if(!c[6]&&o.st==='ok'&&q<.04){o.st='never';o.v='Jamais reçu';o.full=1;o.tip='Aucune donnée reçue depuis l’installation';}});
+  if(sg){const t=Object.values(out).find(o=>SC[o.k][6]&&!o.dot)||Object.values(out).find(o=>SC[o.k][6]);if(t){t.dot='sig';t.health='Signal faible · 1 barre sur 4';}}
+  Object.entries(sp).forEach(([k,o])=>{if(S.calm&&(o.st==='wa'||o.st==='al'))return;Object.assign(out[k],o,o.tip?{full:1}:{});});
+  if(S.calm)Object.values(out).forEach(o=>{if(o.st==='al'||o.st==='wa'){if(o.mute){o.st='mute';}else{o.st='ok';o.v=SC[o.k][7];o.tip=SC[o.k][8];}}});
+  /* ordre : Alerte, À surveiller, N'émet plus, avec un point, OK, jamais reçu, instruments éteints ; à égalité, par famille */
+  const rk=o=>o.st==='al'?0:o.st==='wa'?1:o.st==='mute'?2:o.st==='ok'&&o.dot?3:o.st==='ok'?4:o.st==='never'?5:6;
+  const L=Object.values(out).sort((a,c)=>rk(a)-rk(c)||SC[a.k][2]-SC[c.k][2]);RINGS.set(b,L);return L;}
+function ringBtn(b,o,i){const c=SC[o.k],g=c[3]==='g'&&o.st!=='never'&&o.st!=='off'&&o.st!=='mute',lvl=g?pctOf(o.v):null,dash=o.st==='mute'||o.st==='never'||o.st==='off';
+  const cls=o.st==='al'?'al':o.st==='wa'?'wa':dash?'nd':'ok';
+  const gauge=lvl!=null?`<svg class="sg" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16.75" class="sg-t"/><circle cx="18" cy="18" r="16.75" class="sg-a" pathLength="100" stroke-dasharray="${lvl} 100" transform="rotate(-90 18 18)"/></svg>`:'';
+  const stTxt=o.st==='al'?'alerte':o.st==='wa'?'à surveiller':o.st==='mute'?'n’émet plus':o.st==='never'?'jamais reçu':o.st==='off'?'éteint à quai':'OK';
+  const lines=[o.full?o.tip:`${o.v} · ${o.tip}`,o.health,`${b.n} · ${c[1]}`].filter(Boolean);
+  const aria=`${c[1]}, ${stTxt}${o.st==='ok'||o.st==='al'||o.st==='wa'?', '+o.v:''}${o.health?', '+o.health:''}`;
+  return `<button class="sen rg is-${cls} ${lvl!=null?'is-g':''}" style="z-index:${6-i}" data-tip="${esc(lines.join('|'))}" aria-label="${esc(aria)}">${gauge}<span class="sen-i ${dash?'dim':''}">${img(c[0],18)}</span>${o.dot?`<span class="sdot d-${DOT[o.dot][0]}" aria-hidden="true"></span>`:''}</button>`;}
+card=function(b){let L=rings(b).slice();if(S.cmp){const x=L.find(y=>y.k===S.cmp);if(x){L.splice(L.indexOf(x),1);L.unshift(x);}}const P=L.slice(0,5),more=L.length-5;
+  return `<article class="card" data-card="${b.i}">
+    <div class="card-h" role="button" tabindex="0" aria-expanded="false" title="Aperçu du bateau">${img('logo-'+b.brand,32)}<p class="card-n">${esc(b.n)}</p></div>
+    <div class="div"></div>
+    <div class="card-o">${img('user',16)}<p>${esc(b.owner)}</p></div>
+    <div class="sens">${P.map((x,i)=>ringBtn(b,x,i)).join('')}${more>0?`<span class="more" style="z-index:0" aria-label="${more} autres capteurs">+${more}</span>`:''}</div>
+    ${apercu(b)}</article>`;};
+/* infobulle : une idée par ligne, 4 lignes au plus, 240 px de large au plus */
+showTip=function(el){const parts=el.dataset.tip.split('|').slice(0,4);if(!tt){tt=document.createElement('div');tt.className='tt';tt.setAttribute('role','tooltip');document.body.appendChild(tt);}
+  tt.innerHTML=`<div class="tt-b">${parts.map(p=>`<p>${p}</p>`).join('')}</div>${img('pointer',16,7.58579)}`;const r=el.getBoundingClientRect();tt.style.left=(r.left+1.5)+'px';tt.style.top=(r.top-8)+'px';tt.classList.add('on');
+  const w=tt.getBoundingClientRect();if(w.right>innerWidth-8){tt.style.left=(r.right-w.width-1.5)+'px';tt.classList.add('flip');}else tt.classList.remove('flip');};
+/* toucher (mobile) : un toucher ouvre l'infobulle, un toucher ailleurs la ferme */
+document.addEventListener('touchstart',e=>{const el=e.target.closest&&e.target.closest('.sen');if(el)showTip(el);else hideTip();},{passive:true});
+render();

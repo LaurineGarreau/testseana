@@ -527,3 +527,20 @@ body.nav-col .nav-lk{position:absolute;right:2px;top:0}
 .lk-b{display:flex;gap:12px;justify-content:center}.lk-b button{min-height:44px;padding:8px 16px}
 .lk-c .lk-n{margin:16px 0 0;font-size:14px;color:#475569}
 .fi-tab.dis svg{margin-left:6px;vertical-align:-2px}
+/* Insights/Sensor : anneau, jauge, point de santé (mode d'emploi du design system) */
+.sen.rg{border-color:var(--bm);transition:border-color .15s,box-shadow .15s ease-out}
+.sen.rg.is-al{border-color:var(--alert)}.sen.rg.is-wa{border-color:var(--warn)}
+.sen.rg.is-nd{border:2px dashed var(--s400)}
+.sen.rg.is-g{border-color:transparent}
+.sen.rg:hover,.sen.rg:focus-visible{outline:none;box-shadow:0 0 0 3px #fff,0 0 0 5px var(--accent)}
+.sen.rg.is-al:hover,.sen.rg.is-wa:hover{}
+.sg{position:absolute;inset:-2.5px;pointer-events:none}
+.sg circle{fill:none;stroke-width:2.5}
+.is-ok .sg-t{stroke:var(--bl)}.is-ok .sg-a{stroke:var(--s500)}
+.is-wa .sg-t{stroke:rgba(240,134,35,.25)}.is-wa .sg-a{stroke:var(--warn)}
+.is-al .sg-t{stroke:rgba(211,47,47,.25)}.is-al .sg-a{stroke:var(--alert)}
+.sen-i{display:grid;place-items:center}.sen-i.dim{opacity:.45}
+.sdot{position:absolute;right:-5px;bottom:-5px;width:12px;height:12px;border-radius:50%;box-sizing:content-box;border:2px solid #fff}
+.d-replace{background:var(--alert)}.d-plan{background:var(--warn)}.d-muted{background:var(--s500)}
+.tt-b{max-width:240px;white-space:normal;line-height:1.45}
+.tt.flip img{left:auto;right:8px}
