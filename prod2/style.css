@@ -572,3 +572,5 @@ body.nav-col .nav-lk{position:absolute;right:2px;top:0}
 .p2d .dj3 .dj-dot{top:12px}
 .p2d .dj3 b{flex:1;font-size:14px;font-weight:500;color:var(--t1)}
 .p2d .dj3 small{font-size:14px;font-weight:300;color:var(--t2);white-space:nowrap}
+.p2d .dj{align-self:stretch;height:100%}
+@media (max-width:1100px){.p2d .dj{height:auto}}
