@@ -750,7 +750,7 @@ p2detail=function(b){const pb=b.list.filter(x=>x.st!=='ok').sort((a,c)=>RANK[a.s
   const jl=E.map(e=>`<li class="dj-e"><span class="dj-dot is-${e.c}" aria-hidden="true"></span><small>${esc(e.when)}</small><b>${esc(e.title)}</b><p>${esc(e.desc)}</p>${tag(e.tag)}
     ${e.cons.map(c=>`<div class="dj-c"><small>↳ Conséquence · ${esc(c.when)}</small><b>${esc(c.title)}</b><p>${esc(c.desc)}</p>${tag(c.tag)}</div>`).join('')}</li>`).join('');
   const chips=[['24h','24 h'],['7j','7 jours'],['30j','30 jours']].map(([v,l])=>`<button class="dj-p ${S.jper===v?'on':''}" data-jper="${v}" aria-pressed="${S.jper===v}">${l}</button>`).join('');
-  const journal=`<aside class="dj" aria-label="Journal de bord"><div class="dj-h"><h2>Journal de bord</h2><button class="dj-all" data-soon="Tout le journal">Tout voir</button></div>
+  const journal=`<aside class="dj" aria-label="Journal de bord"><div class="dj-h"><h2>Journal de bord</h2></div>
     <div class="dj-ps" role="group" aria-label="Période du journal">${chips}</div><p class="dj-s">${per} · ${nb} événement${nb>1?'s':''}</p>
     ${E.length?`<ol class="dj-l">${jl}</ol>`:'<p class="dj-none">Aucun événement sur la période.</p>'}<button class="dj-more" data-soon="Tout le journal">Voir tout le journal · 32 événements</button></aside>`;
   return `<div class="p2d d2">${dHead(b)}<div class="d2-g"><div class="d2-l"><section class="das"><h2>Actions à faire</h2>${actH}</section>${fams}
