@@ -489,7 +489,7 @@ function ficheView(f){const b=f.b,r=hashN('h'+b.n),hin=`FR-${b.brand.slice(0,3).
 window.addEventListener('click',e=>{const t=e.target.closest&&e.target;if(!t||S.route!=='bateaux')return;let x;
   if(x=t.closest('[data-boatfull]')){e.stopImmediatePropagation();S.fiche=+x.dataset.boatfull;S.ftab='info';render();document.getElementById('page').scrollTop=0;const c=document.querySelector('.fi-tab.on');if(c)c.focus();return;}
   if(t.closest('[data-ficheclose]')){e.stopImmediatePropagation();const i=S.fiche;S.fiche=null;render();const r=document.querySelector(`[data-boat="${i}"]`);if(r)r.focus();return;}
-  if(x=t.closest('[data-ftab]')){e.stopImmediatePropagation();const k=x.dataset.ftab;if(x.classList.contains('dis')){toast('Insight : le propriétaire n’a pas d’abonnement');return;}if(k==='ins'){S.from='bateaux';const i=S.fiche;S.fiche=null;show(i);return;}S.ftab=k;render();document.querySelector(`[data-ftab="${k}"]`).focus();return;}
+  if(x=t.closest('[data-ftab]')){e.stopImmediatePropagation();const k=x.dataset.ftab;if(x.classList.contains('dis')){toast(x.dataset.why||'Insight : le propriétaire n’a pas d’abonnement');return;}if(k==='ins'){S.from='bateaux';const i=S.fiche;S.fiche=null;show(i);return;}S.ftab=k;render();document.querySelector(`[data-ftab="${k}"]`).focus();return;}
   if(x=t.closest('[data-facc]')){e.stopImmediatePropagation();const k=x.dataset.facc;S.facc[k]=!S.facc[k];render();document.querySelector(`[data-facc="${k}"]`).focus();return;}
   if(t.closest('[data-rent]')){e.stopImmediatePropagation();const f=FLEET.find(y=>y.i===S.fiche);S.rent[f.b.n]=!S.rent[f.b.n];lsSet('sp2-rent',S.rent);render();document.querySelector('[data-rent]').focus();toast(S.rent[f.b.n]?'Gestion locative activée':'Gestion locative désactivée');return;}
 },true);
@@ -590,3 +590,30 @@ window.addEventListener('click',e=>{const t=e.target.closest&&e.target;if(!t||S.
   if(x=t.closest('[data-gk]')){e.stopImmediatePropagation();S.gk=x.dataset.gk;render();document.querySelector(`[data-gk="${S.gk}"]`).focus();return;}
   if(t.closest('[data-geo]')){e.stopImmediatePropagation();const f=FLEET.find(y=>y.i===S.fiche);S.geo[f.b.n]=S.geo[f.b.n]===false;lsSet('sp2-geo',S.geo);render();document.querySelector('[data-geo]').focus();toast(S.geo[f.b.n]!==false?'Géofence activée':'Géofence désactivée');return;}
 },true);
+
+/* ======================= Mode « Insights verrouillé » : la concession ne paie pas l'abonnement ======================= */
+S.lock=/[?&]verrou=1/.test(location.search)||!!lsGet('sp2-lock',false);
+const LOCK_IC=(c='#475569',w=16)=>SV('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/>',c,w);
+const LOCK_MSG='Insights n’est pas inclus dans votre abonnement';
+{const rn=renderNav;renderNav=function(){rn();
+  const m=document.querySelector('.proto-m span');if(m)m.insertAdjacentHTML('beforebegin',`<button type="button" class="proto-b" data-lock aria-pressed="${S.lock}">Démo : Insights verrouillé</button>`);
+  const a=document.querySelector('.nav-i[href="#insights"]');if(a){a.classList.toggle('is-lock',S.lock);const bd=a.querySelector('.nav-b');if(S.lock){if(bd)bd.remove();if(!a.querySelector('.nav-lk'))a.insertAdjacentHTML('beforeend',`<span class="nav-lk" aria-label="verrouillé">${LOCK_IC('#475569',16)}</span>`);a.title='Insights · non inclus dans votre abonnement';}}};}
+function lockView(h){return `<div class="lk">
+  <div class="titre"><h1 class="titre-p">Insights</h1><span class="lk-chip">${LOCK_IC('#475569',14)}Non inclus dans votre abonnement</span></div>
+  <div class="lk-z"><div class="lk-prev" inert aria-hidden="true">${h}</div>
+    <section class="lk-c" aria-labelledby="lk-t"><span class="lk-ic">${LOCK_IC('#2869f0',28)}</span>
+      <h2 id="lk-t">Suivez vos bateaux à distance</h2>
+      <p>Avec l’abonnement Insights, vous voyez l’état des capteurs de tous vos bateaux équipés, en un coup d’œil.</p>
+      <ul><li>${SV(IC2.ok,'#16a34a',18)}Alertes batterie, cale, prise de quai…</li><li>${SV(IC2.ok,'#16a34a',18)}Courbes et seuils de chaque capteur</li><li>${SV(IC2.ok,'#16a34a',18)}Contact du propriétaire en un clic</li></ul>
+      <div class="lk-b"><button class="pv-out" data-soon="En savoir plus sur Insights">En savoir plus</button><button class="pv-pri" data-lockask>Demander l’abonnement</button></div>
+      <p class="lk-n">Les bateaux, clients et documents restent accessibles.</p></section></div></div>`;}
+{const r5=render;render=function(){r5();if(!S.lock)return;const p=document.getElementById('page');
+  if(S.route==='insights'&&S.open==null){const inner=p.querySelector('.titre')?p.innerHTML.replace(/<div class="titre">[^]*?<\/div>/,''):p.innerHTML;p.innerHTML=lockView(inner);}
+  else if(S.route==='bateaux'){p.querySelectorAll('.bl-cnt').forEach(e=>e.remove());const t=p.querySelector('[data-ftab="ins"]');if(t){t.classList.add('dis');t.setAttribute('aria-disabled','true');t.dataset.why=LOCK_MSG;t.title=LOCK_MSG;t.insertAdjacentHTML('beforeend',LOCK_IC('#94a3b8',14));}}};}
+{const s0=show;show=function(i){if(S.lock){toast(LOCK_MSG);return;}return s0(i);};}
+{const p0=pick;pick=function(k){if(S.lock||S.open==null)return;return p0(k);};}
+window.addEventListener('click',e=>{const t=e.target.closest&&e.target;if(!t)return;
+  if(t.closest('[data-lock]')){e.stopImmediatePropagation();S.lock=!S.lock;lsSet('sp2-lock',S.lock);S.open=null;renderNav();render();toast(S.lock?'Démo : Insights verrouillé':'Démo : Insights inclus');return;}
+  if(t.closest('[data-lockask]')){e.stopImmediatePropagation();toast('Demande envoyée : votre conseiller Seanapps vous recontacte');return;}
+},true);
+renderNav();render();
