@@ -555,3 +555,20 @@ body.nav-col .nav-lk{position:absolute;right:2px;top:0}
 .p2d .dj{position:static;min-height:0;max-height:100%;align-self:start;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
 .p2d .dj-h{position:sticky;top:-16px;z-index:1;margin:-16px -16px 12px;padding:16px 16px 0;background:#f1f5f9}
 @media (max-width:1100px){.p2d.d2{height:auto}.p2d .d2-g{grid-template-rows:none}.p2d .d2-l,.p2d .dj{overflow:visible;max-height:none}}
+
+/* Détail bateau (maquette Princess 2) */
+.p2d .dr-l2{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.p2d .dr-l2 small{font-size:14px;font-weight:300;color:var(--t2)}
+.p2d .dr.dr-lk{background:#f1f5f9;border-color:var(--bl)}
+.p2d .dr-unl{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:500;color:var(--accent);white-space:nowrap}
+.p2d .dr.is-wa .d-r,.p2d .dr.is-al .d-r{background:#fff}
+.p2d .dj-h{align-items:flex-start}
+.p2d .dj-s2{margin:4px 0 0;font-size:14px;font-weight:300;color:var(--t2)}
+.p2d .dj-all{border-color:var(--accent);background:#fff;color:var(--accent);font-weight:500;min-height:44px}
+.p2d .dj3{list-style:none;margin:0;padding:0}
+.p2d .dj3 li{position:relative;display:flex;align-items:baseline;gap:12px;padding:6px 0 6px 18px}
+.p2d .dj3 li::before{content:"";position:absolute;left:4px;top:20px;bottom:-8px;width:1.5px;background:var(--bm)}
+.p2d .dj3 li:last-child::before{display:none}
+.p2d .dj3 .dj-dot{top:12px}
+.p2d .dj3 b{flex:1;font-size:14px;font-weight:500;color:var(--t1)}
+.p2d .dj3 small{font-size:14px;font-weight:300;color:var(--t2);white-space:nowrap}

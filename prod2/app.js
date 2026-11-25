@@ -691,3 +691,56 @@ render();
 
 
 render();
+
+/* ======================= Détail bateau (maquette Princess 2) : actions à faire, familles en lignes, journal de bord ======================= */
+P2FAM.splice(0,P2FAM.length,
+ ['Usage','Ensemble des capteurs qui regroupe l’utilisation du bateau',[['eh','Heures moteur','1 240 h','d-moteur'],['carb','Carburant','65 %','d-carb',65],['eau','Eau douce consommée','42 L','d-eau'],['v:weekend','Utilisable ce week-end','Oui','d-weekend',null,'Prêt pour sortir ce week-end ?']]],
+ ['Énergie','Ensemble des capteurs qui regroupe les batteries, le courant du port et le solaire',[['batt','Batterie de service','12,5 V','d-batt'],['quai','Prise de quai','Branché','d-quai'],['battM','Batterie moteur','12,6 V','d-batt'],['v:autonomie','Autonomie','3 jours','d-autonomie',null,'Temps restant sur batterie']]],
+ ['Système','Ensemble des capteurs qui regroupe le boîtier Seanapps',[['sig','Réseau du boîtier','3 / 5 barres','d-reseau'],['boitier','Batterie du boîtier','96 %','d-boitier',96],['gps','Position GPS','8 satellites','d-gps']]],
+ ['Sécurité','Ensemble des capteurs qui regroupe ce qui protège le bateau',[['cale','Eau dans la cale','Sec','d-cale'],['porte','Porte de cabine','Fermée','d-porte'],['mvt','Détecteur de mouvement','Aucun','d-mouvement'],['v:gel','Risque de gel','Faible','d-gel',null,'Alerte avant le gel'],['v:geofence','Geofence','Dans la zone','d-geofence',null,'Alerte si le bateau quitte sa zone']]],
+ ['Événement','Ensemble des capteurs qui regroupe les alarmes ponctuelles',[['fumee','Détecteur de fumée','Rien','d-feu'],['incendie','Alarme incendie / inondation','Rien','d-feu'],['antivol','Antivol annexe','Activé','d-anchor']]]);
+Object.assign(SER,{fumee:{bin:['Rien','Fumée'],s:'Détection de fumée',note:'Aucune fumée détectée.'},incendie:{bin:['Rien','Alarme'],s:'Alarme incendie ou inondation',note:'Aucune alarme.'},antivol:{bin:['Désactivé','Activé'],inv:1,s:'Antivol de l’annexe',note:'L’antivol de l’annexe est activé.'}});
+/* actions à faire pour chaque capteur hors seuil */
+const ACT={batt:'recharger la batterie de service avant la prochaine sortie.',quai:'rebrancher la prise de quai, la batterie se vide.',cale:'vérifier la cale, de l’eau est détectée depuis 2 h.',carb:'prévoir le plein avant la prochaine sortie.',hum:'aérer la cabine, l’humidité monte.',sig:'vérifier le boîtier, il capte mal.'};
+/* badge de tendance : seulement quand la valeur bouge */
+function d3trend(b,k,x){const st=x?x.st:'ok';
+  if(k==='quai'&&st!=='ok')return {up:0,txt:'Coupé',cap:'depuis hier 18 h',st};
+  if(k==='cale'&&st!=='ok')return {up:1,txt:'Eau détectée',cap:'depuis 2 h',st};
+  if(k==='batt'&&st!=='ok')return {up:0,txt:'-1,2 V',cap:'sur 7 jours',st};
+  if(k==='eh')return {up:1,txt:'+2 h',cap:'sur 7 jours',st:'ok'};
+  if(k==='carb'&&st==='ok')return {up:0,txt:'-8 %',cap:'sur 7 jours',st:'ok'};
+  return null;}
+/* journal de bord : [couleur, texte, quand, capteurs liés] */
+function d3journal(b){const has=k=>b.list.some(x=>x.k===k&&x.st!=='ok'),E=[];
+  if(has('cale'))E.push(['wa','Eau détectée dans la cale','il y a 2 h',['cale']]);
+  if(has('quai'))E.push(['al','Prise de quai débranchée','hier · 18 h',['quai','batt']]);
+  else if(has('batt'))E.push(['al','Batterie de service basse','hier · 18 h',['batt']]);
+  b.list.filter(x=>x.st!=='ok'&&!['cale','quai','batt'].includes(x.k)).forEach(x=>E.push([x.st,(SENS[x.k]?SENS[x.k][1]:x.k)+' : '+x.v.toLowerCase(),'hier · 13 h',[x.k]]));
+  E.push(['gray','Le boîtier a renvoyé ses valeurs','hier · 9 h',[]],['blue','Sortie en mer · 2 h 10 de moteur','dim. 22',['eh','battM']],['gray','Porte ouverte puis fermée','sam. 21',['porte']],
+    ['blue','Plein de carburant · 30 % → 72 %','jeu. 19',[]],['blue','Révision moteur enregistrée','ven. 13',[]],['al','Boîtier coupé','4 nov.',[]]);
+  return E;}
+function d3head(b){const sep='<span class="dh2-sep" aria-hidden="true"></span>';
+  return `<div class="dh2"><button class="d-back" data-back title="Retour" aria-label="Retour">${img('d-chevron-left',16)}</button><h1 class="dh2-t">${esc(b.n)}</h1>${sep}
+    <span class="dh2-o">${esc(b.owner)}</span><button class="dh2-b" data-toast="Appel de ${esc(b.owner)} (démo)" title="Appeler" aria-label="Appeler ${esc(b.owner)}">${SV('<path d="M5 4H9L11 9L8.5 10.5C9.6 12.7 11.3 14.4 13.5 15.5L15 13L20 15V19C20 20.1 19.1 21 18 21C9.7 20.5 3.5 14.3 3 6C3 4.9 3.9 4 5 4Z"/>','#334155',16)}</button><button class="dh2-b" data-soon="Envoyer un e-mail" title="Envoyer un e-mail" aria-label="Envoyer un e-mail à ${esc(b.owner)}">${SV('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7L12 13L21 7"/>','#334155',16)}</button>
+    ${sep}<span class="dh2-p">${img('d-anchor',14)}${esc(b.sea?'En navigation au large':b.port)}</span></div>`;}
+function d3row(b,s,sub,E){const [k,name,val0,icon,gauge,promise]=s,virt=k.startsWith('v:');
+  if(virt&&!sub)return `<button class="dr dr-lk" data-unlock="${b.i}" aria-label="${esc(name)} : capteur virtuel verrouillé, débloquer avec l’abonnement"><span class="d-r d-r-lock">${img(icon,18)}</span><span class="dr-c"><b>${esc(name)}</b><span class="dr-l2"><span class="d-tag d-tag-g">${img('d-virtuel-gris',12)}Virtuel</span><small>${esc(promise)}</small></span></span><span class="dr-unl">${img('d-cadenas',14)}Débloquer</span></button>`;
+  const x=virt?null:p2sens(b,k),st=x?x.st:'ok',val=x&&(x.st!=='ok'||k==='batt')?x.v:val0;
+  const pct=gauge!=null?(x&&/%/.test(x.v)?parseInt(x.v,10):gauge):null,n=E.filter(e=>e[3].includes(k)).length;
+  const ring=pct!=null?`<span class="d-r d-r-g">${p2gauge(pct,st)}${img(icon,18)}</span>`:`<span class="d-r is-${st}">${img(icon,18)}</span>`;
+  const t=d3trend(b,k,x),stl={al:'Alerte',wa:'À surveiller',ok:'OK'}[st];
+  const badge=t?`<span class="dr-tr"><span class="dr-bd is-${t.st}">${t.up?'▲':'▼'} ${esc(t.txt)}</span><small>${t.cap}</small></span>`:'';
+  const l2=virt?`<span class="dr-l2"><span class="d-tag">${img('d-virtuel',12)}Virtuel</span><small>il y a 6 min</small></span>`:`<small>il y a 6 min${n?` · ${n} événement${n>1?'s':''} au journal`:''}</small>`;
+  return `<button class="dr is-${st}" data-sc="${b.i}|${k}" aria-label="${esc(name)} : ${esc(val)}, ${stl}${t?`, ${t.up?'hausse':'baisse'} ${t.txt} ${t.cap}`:''}">${ring}<span class="dr-c"><b>${esc(name)}</b>${l2}</span>${badge}<span class="dr-v"><b>${esc(val)}</b><small class="is-${st}">${stl}</small></span></button>`;}
+p2detail=function(b){const sub=hasSub(b),pb=b.list.filter(x=>x.st!=='ok').sort((a,c)=>RANK[a.st]-RANK[c.st]),E=d3journal(b);
+  const acts=[];if(b.st!=='ok')acts.push([b.st,b.todo]);pb.forEach(x=>{const a=ACT[x.k];if(!a||b.todo.includes(a.split(',')[0]))return;if(x.k==='batt'&&pb.some(y=>y.k==='quai'))return;acts.push([x.st,`${x.st==='al'?'À faire':'À surveiller'} : ${a}`]);});
+  const actH=acts.length?acts.map(([s,t])=>`<p class="da is-${s}">${img('d-triangle',16)}<span>${esc(t)}</span></p>`).join(''):`<p class="da is-ok">${img('circle-check',16)}<span>Rien à faire : tout est normal.</span></p>`;
+  let locked=0;
+  const fams=P2FAM.map(([t,d,L])=>{const rows=L.map(s=>d3row(b,s,sub,E)).join(''),bad=L.map(s=>p2sens(b,s[0])).filter(x=>x&&x.st!=='ok'),al=bad.filter(x=>x.st==='al').length,wa=bad.length-al,v=sub?0:L.filter(s=>s[0].startsWith('v:')).length;locked+=v;
+    const st=al?`${al} alerte${al>1?'s':''}`:wa?`${wa} à surveiller`:'tout est normal';
+    return `<section class="df" aria-label="${t}"><div class="df-h"><h2>${t}</h2><p>${d}</p><span class="df-r ${al?'is-al':wa?'is-wa':''}">${st}${v?` · ${v} virtuel${v>1?'s':''} verrouillé${v>1?'s':''}`:''}</span></div>${rows}</section>`;}).join('');
+  const journal=`<aside class="dj" aria-label="Journal de bord"><div class="dj-h"><div><h2>Journal de bord</h2><p class="dj-s2">Novembre · ${E.length} événements</p></div><button class="dj-all" data-soon="Tout le journal" aria-label="Voir tout le journal de bord">Voir tout</button></div>
+    <ol class="dj3">${E.map(([c,x,w])=>`<li><span class="dj-dot is-${c}" aria-hidden="true"></span><b>${esc(x)}</b><small>${esc(w)}</small></li>`).join('')}</ol></aside>`;
+  return `<div class="p2d d2">${d3head(b)}<div class="d2-g"><div class="d2-l"><section class="das"><h2>Actions à faire</h2>${actH}</section>${fams}
+    <p class="d2-n">Un badge n’apparaît que quand la valeur bouge sur la période : ▲ hausse · ▼ baisse. Rien d’affiché = stable.</p>${locked?'<p class="d2-n">Capteurs virtuels verrouillés : calculés à partir des autres capteurs, débloqués avec l’abonnement.</p>':''}</div>${journal}</div></div>`;};
+render();
