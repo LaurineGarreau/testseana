@@ -740,7 +740,68 @@ p2detail=function(b){const sub=hasSub(b),pb=b.list.filter(x=>x.st!=='ok').sort((
     const st=al?`${al} alerte${al>1?'s':''}`:wa?`${wa} à surveiller`:'tout est normal';
     return `<section class="df" aria-label="${t}"><div class="df-h"><h2>${t}</h2><p>${d}</p><span class="df-r ${al?'is-al':wa?'is-wa':''}">${st}${v?` · ${v} virtuel${v>1?'s':''} verrouillé${v>1?'s':''}`:''}</span></div>${rows}</section>`;}).join('');
   const journal=`<aside class="dj" aria-label="Journal de bord"><div class="dj-h"><div><h2>Journal de bord</h2><p class="dj-s2">Novembre · ${E.length} événements</p></div></div>
-    <ol class="dj3">${E.map(([c,x,w])=>`<li><span class="dj-dot is-${c}" aria-hidden="true"></span><b>${esc(x)}</b><small>${esc(w)}</small></li>`).join('')}</ol><button class="dj-all dj-more2" data-soon="Tout le journal" aria-label="Voir plus d’événements du journal de bord">Voir plus</button></aside>`;
+    <ol class="dj3">${E.map(([c,x,w])=>`<li><span class="dj-dot is-${c}" aria-hidden="true"></span><b>${esc(x)}</b><small>${esc(w)}</small></li>`).join('')}</ol><button class="dj-all dj-more2" data-jfull aria-label="Voir plus d’événements du journal de bord">Voir plus</button></aside>`;
   return `<div class="p2d d2">${d3head(b)}<div class="d2-g"><div class="d2-l"><section class="das"><h2>Actions à faire</h2>${actH}</section>${fams}
     <p class="d2-n">Un badge n’apparaît que quand la valeur bouge sur la période : ▲ hausse · ▼ baisse. Rien d’affiché = stable.</p>${locked?'<p class="d2-n">Capteurs virtuels verrouillés : calculés à partir des autres capteurs, débloqués avec l’abonnement.</p>':''}</div>${journal}</div></div>`;};
+render();
+
+/* ======================= Journal de bord complet (maquette « Voir plus ») ======================= */
+const JNOW=new Date(2026,10,25,14);/* aujourd'hui dans la maquette : mer. 25 novembre */
+S.jfull=null;S.jp='30j';S.jg='Tous';
+const JTAG={cale:['Sécurité','Eau dans la cale','d-cale'],porte:['Sécurité','Porte de cabine','d-porte'],quai:['Énergie','Prise de quai','d-quai'],batt:['Énergie','Batterie de service','d-batt'],battM:['Énergie','Batterie moteur','d-batt'],
+  sig:['Système','Réseau du boîtier','d-reseau'],boitier:['Système','Batterie du boîtier','d-boitier'],eh:['Usage','Heures moteur','d-moteur'],carb:['Usage','Carburant','d-carb']};
+const JD=(m,d,h)=>new Date(2026,m-1,d,h);
+/* [couleur, date, titre, texte, capteur, conséquences [[couleur, quand, date, titre, texte, capteur]]] */
+function jEvents(b){const has=k=>b.list.some(x=>x.k===k&&x.st!=='ok'),E=[];
+  if(has('cale'))E.push(['wa',JD(11,25,12),'Eau détectée dans la cale','La pompe ne s’est pas déclenchée : à vérifier sur place.','cale',[]]);
+  if(has('quai'))E.push(['al',JD(11,24,18),'Prise de quai débranchée','Le bateau n’est plus alimenté par le port.','quai',has('batt')?[['al','4 h après',JD(11,24,22),'Batterie de service sous 11,8 V','Sans courant du port, la batterie se vide.','batt']]:[]]);
+  else if(has('batt'))E.push(['al',JD(11,24,18),'Batterie de service basse','La tension baisse depuis plusieurs jours.','batt',[]]);
+  E.push(['gray',JD(11,24,9),'Le boîtier a renvoyé ses valeurs','Après 6 h sans réseau au port, la connexion est revenue.','sig',[]],
+    ['blue',JD(11,22,14),'Sortie en mer · 2 h 10 de moteur','Utilisation normale.','eh',[['blue','au retour',JD(11,22,16),'Batterie moteur rechargée à 100 %','L’alternateur a rechargé pendant la sortie.','battM']]],
+    ['gray',JD(11,21,10),'Porte ouverte puis fermée','Propriétaire à bord, rien d’anormal.','porte',[]],
+    ['blue',JD(11,19,8),'Plein de carburant · 30 % → 72 %','Remplissage au ponton carburant.','carb',[]],
+    ['blue',JD(11,13,11),'Révision moteur enregistrée','Prochaine révision dans 100 h de moteur.','eh',[]],
+    ['al',JD(11,4,7),'Boîtier coupé','Plus aucune donnée reçue du bateau.','boitier',[['gray','2 h après',JD(11,4,9),'Boîtier reconnecté','Le boîtier fonctionne de nouveau, rien de perdu.','boitier']]],
+    ['blue',JD(10,10,9),'Sortie en mer · 4 h 30 de moteur','Utilisation normale.','eh',[]],
+    ['wa',JD(9,14,6),'Batterie de service sous 12,2 V','Nuit froide, la tension est remontée dans la matinée.','batt',[]],
+    ['gray',JD(8,2,15),'Porte ouverte puis fermée','Propriétaire à bord, rien d’anormal.','porte',[]],
+    ['blue',JD(7,2,10),'Révision moteur enregistrée','Vidange et filtres changés.','eh',[]]);
+  return E;}
+const JPER2={'30j':['30 jours',30],'3m':['3 mois',91],'6m':['6 mois',182]},JFAMS=['Usage','Énergie','Système','Sécurité','Événement'];
+const jDay=d=>{const n=Math.round((new Date(JNOW.getFullYear(),JNOW.getMonth(),JNOW.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5),
+  j=d.toLocaleDateString('fr-FR',{weekday:'long'}),dm=d.getDate()+' '+d.toLocaleDateString('fr-FR',{month:'long'});
+  return n===0?`Aujourd’hui · ${j.slice(0,3)}. ${dm}`:n===1?`Hier · ${j.slice(0,3)}. ${dm}`:j[0].toUpperCase()+j.slice(1)+' '+dm;};
+function jChip(b,k){const t=JTAG[k],x=b.list.find(y=>y.k===k),st=x?x.st:'ok';
+  return `<button class="jp-tag" data-sc="${b.i}|${k}" aria-label="Voir la courbe : ${esc(t[1])}"><span class="jp-ti is-${st}">${img(t[2],12)}</span>${t[0]} · <b>${esc(t[1])}</b></button>`;}
+function jpage(b){const days=JPER2[S.jp][1],from=new Date(+JNOW-days*864e5);from.setHours(0,0,0,0);
+  const all=jEvents(b).filter(e=>e[1]>=from),items=all.flatMap(e=>[[e[0],e[4]],...e[5].map(c=>[c[0],c[5]])]);
+  const cnt=f=>items.filter(i=>JTAG[i[1]][0]===f).length,inG=k=>S.jg==='Tous'||JTAG[k][0]===S.jg;
+  const E=all.filter(e=>inG(e[4])||e[5].some(c=>inG(c[5]))),shown=E.flatMap(e=>[e[4],...e[5].map(c=>c[5])]).filter(inG).length;
+  const chip=(attr,v,l,on)=>`<button class="dj-p jp-c ${on?'on':''}" ${attr}="${v}" aria-pressed="${on}">${l}</button>`;
+  const per=Object.entries(JPER2).map(([v,[l]])=>chip('data-jp',v,l,S.jp===v)).join('');
+  const grp=chip('data-jg','Tous',`Tous · ${items.length}`,S.jg==='Tous')+JFAMS.map(f=>chip('data-jg',f,`${f} · ${cnt(f)}`,S.jg===f)).join('');
+  const fd=d=>d.toLocaleDateString('fr-FR',{weekday:'short'})+' '+d.getDate()+' '+d.toLocaleDateString('fr-FR',{month:'long'});
+  let last='',list='';
+  E.forEach(e=>{const dl=jDay(e[1]);if(dl!==last){list+=`${last?'</ol>':''}<h2 class="jp-d">${dl}</h2><ol class="jp-l">`;last=dl;}
+    const cons=e[5].filter(c=>inG(c[5]));
+    list+=`<li class="jp-e ${cons.length?'has-c':''}"><span class="jp-h">${e[1].getHours()} h</span><span class="dj-dot is-${e[0]}" aria-hidden="true"></span><div class="jp-b"><b>${esc(e[2])}</b><p>${esc(e[3])}</p>${jChip(b,e[4])}
+      ${cons.map(c=>`<div class="jp-cs"><small>↳ Conséquence · ${c[1]} · ${c[2].getHours()} h</small><b>${esc(c[3])}</b><p>${esc(c[4])}</p>${jChip(b,c[5])}</div>`).join('')}</div>
+      <button class="jp-v" data-sc="${b.i}|${e[4]}" aria-label="Voir la courbe : ${esc(JTAG[e[4]][1])}">Voir la courbe</button></li>`;});
+  if(last)list+='</ol>';
+  const by=c=>items.filter(i=>i[0]===c).length;
+  return `<div class="p2d jp"><div class="dh2"><button class="d-back" data-jback title="Retour au bateau" aria-label="Retour au bateau">${img('d-chevron-left',16)}</button><h1 class="dh2-t">Journal de bord</h1>
+    <span class="jp-sub">${esc(b.n)} · ${esc(b.owner)}</span><span class="d-sp" style="flex:1"></span><button class="jp-dl" data-toast="Journal téléchargé (démo)">Télécharger le journal</button></div>
+    <div class="jp-g"><div class="jp-m"><div class="jp-f" role="group" aria-label="Période"><span>Période</span>${per}</div><div class="jp-f" role="group" aria-label="Groupe de capteurs"><span>Groupe</span>${grp}</div>
+    <p class="jp-s">Du ${fd(from)} au ${fd(JNOW)} · ${shown} événement${shown>1?'s':''}, du plus récent au plus ancien</p>
+    ${list||'<p class="jp-s">Aucun événement pour ce groupe sur la période.</p>'}<p class="jp-end">Faites défiler pour charger les événements plus anciens</p></div>
+    <aside class="jp-sum" aria-label="Résumé"><h2>Sur ces ${JPER2[S.jp][0]}</h2><ul>${[['al','Alertes'],['wa','À surveiller'],['blue','Positifs'],['gray','Neutres']].map(([c,l])=>`<li><span class="dj-dot is-${c}" aria-hidden="true"></span>${l}<b>${by(c)}</b></li>`).join('')}</ul></aside></div></div>`;}
+{const r=render;render=function(){if(S.open!=null&&BOATS[S.open]&&S.jfull===S.open){document.getElementById('page').innerHTML=jpage(BOATS[S.open]);return;}r();};}
+{const p=pick;pick=function(k){S.jfull=null;return p(k);};}
+{const s=show;show=function(i){S.jfull=null;return s(i);};}
+window.addEventListener('click',e=>{const t=e.target.closest&&e.target;if(!t||S.open==null)return;let x;
+  const go=sel=>{render();document.getElementById('page').scrollTop=0;const f=document.querySelector(sel);if(f)f.focus({preventScroll:true});};
+  if(t.closest('[data-jfull]')){e.stopImmediatePropagation();S.jfull=S.open;S.jp='30j';S.jg='Tous';go('.jp [data-jback]');return;}
+  if(t.closest('[data-jback]')){e.stopImmediatePropagation();S.jfull=null;go('[data-jfull]');return;}
+  if(x=t.closest('[data-jp]')){e.stopImmediatePropagation();S.jp=x.dataset.jp;render();document.querySelector(`[data-jp="${S.jp}"]`).focus();return;}
+  if(x=t.closest('[data-jg]')){e.stopImmediatePropagation();S.jg=x.dataset.jg;render();document.querySelector(`[data-jg="${S.jg}"]`).focus();return;}},true);
 render();
