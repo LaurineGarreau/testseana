@@ -15,7 +15,7 @@ const RANK={al:0,wa:1,ok:2};
 /* [nom, marque, client, problèmes {capteur:[état, infobulle, valeur courte]}, +N, en navigation, port, à faire] */
 const PORTS=['Port Olona, Les Sables-d’Olonne','Port des Minimes, La Rochelle','Port de Saint-Gilles-Croix-de-Vie','Port de Pornic','Port-Haliguen, Quiberon','Port du Crouesty'];
 const RAW=[
- ['Princess 2','prestige','Sophie Lambert',{batt:['al','Batterie faible · 11,6 V : risque de ne pas démarrer','11,6 V'],quai:['al','Débranché · Courant du port coupé : les batteries se vident','Débranché']},2,0,0,'À faire : rebrancher la prise de quai, la batterie se vide.'],
+ ['Princess 2','prestige','Sophie Lambert',{batt:['al','Batterie faible · 11,6 V : risque de ne pas démarrer','11,6 V'],quai:['al','Débranché · Courant du port coupé : les batteries se vident','Débranché'],cale:['wa','Eau détectée depuis 2 h · la pompe ne s’est pas déclenchée','Eau']},2,0,0,'À faire : rebrancher la prise de quai, la batterie se vide.'],
  ['Ulysse','jeanneau','Marc Guérin',{cale:['al','Eau dans la cale · pompe active depuis 2 h','Eau détectée']},3,0,1,'À faire : vérifier la coque, la pompe tourne depuis 2 h.'],
  ['Brise','beneteau','Claire Dubois',{noires:['al','Cuve eaux noires pleine · 95 %','95 %']},4,0,1,'À faire : vidanger la cuve des eaux noires.'],
  ['Fastkiti','fourwinns','Nathalie Fabre',{carb:['wa','Carburant · 22 %','22 %'],sig:['wa','Signal faible · dernière donnée il y a 6 h','Faible']},2,0,2,'À surveiller : prévoir le plein, le signal est faible.'],
@@ -687,4 +687,76 @@ showTip=function(el){const parts=el.dataset.tip.split('|').slice(0,4);if(!tt){tt
   const w=tt.getBoundingClientRect();if(w.right>innerWidth-8){tt.style.left=(r.right-w.width-1.5)+'px';tt.classList.add('flip');}else tt.classList.remove('flip');};
 /* toucher (mobile) : un toucher ouvre l'infobulle, un toucher ailleurs la ferme */
 document.addEventListener('touchstart',e=>{const el=e.target.closest&&e.target.closest('.sen');if(el)showTip(el);else hideTip();},{passive:true});
+render();
+
+/* ======================= Détail bateau v2 (maquette) : actions à faire, familles en lignes, journal de bord ======================= */
+P2FAM.splice(0,P2FAM.length,
+ ['Usage','Ensemble des capteurs qui regroupe l’utilisation du bateau',[['eh','Heures moteur','1 240 h','d-moteur'],['carb','Carburant','65 %','d-carb',65],['eau','Eau douce consommée','42 L','d-eau'],['noires','Eaux noires','30 %','s-noires',30]]],
+ ['Énergie','Ensemble des capteurs qui regroupe les batteries, le courant du port et le solaire',[['batt','Batterie de service','12,5 V','d-batt'],['quai','Prise de quai','Branché','d-quai'],['battM','Batterie moteur','12,6 V','d-batt']]],
+ ['Système','Ensemble des capteurs qui regroupe le boîtier Seanapps',[['sig','Réseau du boîtier','3 / 5 barres','d-reseau'],['boitier','Batterie du boîtier','96 %','d-boitier',96],['gps','Position GPS','8 satellites','d-gps']]],
+ ['Sécurité','Ensemble des capteurs qui regroupe ce qui protège le bateau',[['cale','Eau dans la cale','Sec','s-cale'],['porte','Porte de cabine','Fermée','d-porte'],['mvt','Détecteur de mouvement','Aucun','d-mouvement']]],
+ ['Confort','Ensemble des capteurs qui regroupe l’air dans la cabine et la météo',[['hum','Humidité cabine','59 %','d-hum',59],['temp','Température cabine','16 °C','d-temp'],['pres','Pression atmosphérique','1 009 hPa','d-pression']]],
+ ['Événement','Ensemble des capteurs qui regroupe les alarmes ponctuelles',[['fumee','Détecteur de fumée','Rien','d-feu'],['incendie','Alarme incendie / inondation','Rien','d-feu'],['antivol','Antivol annexe','Activé','d-anchor']]]);
+Object.assign(SER,{fumee:{bin:['Rien','Fumée'],s:'Détection de fumée',note:'Aucune fumée détectée.'},incendie:{bin:['Rien','Alarme'],s:'Alarme incendie ou inondation',note:'Aucune alarme.'},antivol:{bin:['Désactivé','Activé'],inv:1,s:'Antivol de l’annexe',note:'L’antivol de l’annexe est activé.'}});
+const FAM_OF=k=>(P2FAM.find(f=>f[2].some(s=>s[0]===k))||['Capteur'])[0];
+const SPEC_OF=k=>P2FAM.flatMap(f=>f[2]).find(s=>s[0]===k);
+/* textes des actions et du journal pour chaque capteur hors seuil */
+const ACT={batt:'recharger la batterie de service avant la prochaine sortie.',quai:'rebrancher la prise de quai, la batterie se vide.',cale:'vérifier la cale, de l’eau est détectée depuis 2 h.',noires:'vidanger la cuve des eaux noires.',carb:'prévoir le plein avant la prochaine sortie.',hum:'aérer la cabine, l’humidité monte.',sig:'vérifier le boîtier, il capte mal.'};
+const EVTX={batt:['Batterie de service basse','La tension baisse depuis plusieurs jours.'],quai:['Prise de quai débranchée','Le bateau n’est plus alimenté par le port.'],cale:['Eau détectée dans la cale','La pompe ne s’est pas déclenchée : à vérifier sur place.'],
+  noires:['Cuve des eaux noires presque pleine','Une vidange est à prévoir.'],carb:['Niveau de carburant bas','Le réservoir passe sous 30 %.'],hum:['Humidité élevée dans la cabine','L’air de la cabine est trop humide.'],sig:['Signal du boîtier faible','Les valeurs arrivent avec du retard.']};
+const SINCE={quai:'hier 18 h',cale:'2 h'};
+S.jper=S.jper||'7j';
+function trend(b,k,x){const st=x?x.st:'ok';
+  if(st!=='ok'&&['quai','cale','porte','mvt'].includes(k))return {up:k!=='quai',txt:k==='quai'?'Coupé':k==='cale'?'Eau détectée':x.v,cap:'depuis '+(SINCE[k]||'2 h'),st};
+  const sp=spec(k);if(!SER[k]||sp.bin)return null;const s=series(b,k,'7j'),p=s.pts,d=p[p.length-1][1]-p[0][1];
+  const MIN={V:.2,'%':3,h:1,L:5,'°C':2,hPa:5,barres:1,satellites:2,jours:1}[sp.u]||1;if(Math.abs(d)<MIN)return null;
+  const dg=sp.u==='V'?1:0,v=FR(Math.abs(+d.toFixed(dg)),dg);return {up:d>0,txt:`${d>0?'+':'-'}${v} ${sp.u}`,cap:'sur 7 jours',st};}
+function journalEv(b){const pb=b.list.filter(x=>x.st!=='ok').sort((a,c)=>(a.k==='cale'?-1:0)-(c.k==='cale'?-1:0)),ev=[],ages=[2,26,40],tags=k=>({k,fam:FAM_OF(k),name:(SPEC_OF(k)||[k,SENS[k]?SENS[k][1]:k])[1],icon:(SPEC_OF(k)||[0,0,0,'d-info'])[3]});
+  const has=k=>pb.some(x=>x.k===k);let i=0;
+  pb.forEach(x=>{if(x.k==='batt'&&has('quai'))return;const t=EVTX[x.k]||[SENS[x.k][1],x.tip],age=x.k==='quai'?21:x.k==='cale'?2:ages[i];i++;
+    const e={c:x.st,age,when:age<24?`il y a ${age} h`:age<48?'hier · 13 h':'lun. 23 · 9 h',title:t[0],desc:t[1],tag:tags(x.k),cons:[]};
+    if(x.k==='quai'){e.when='hier · 18 h';if(has('batt'))e.cons.push({when:'4 h après · hier 22 h',title:'Batterie de service sous 11,8 V',desc:'Sans courant du port, la batterie se vide.',tag:tags('batt')});}
+    ev.push(e);});
+  ev.sort((a,c)=>a.age-c.age);
+  ev.push({c:'blue',age:49,when:'dim. 22 · 14 h',title:'Sortie en mer · 2 h 10 de moteur',desc:'Utilisation normale.',tag:tags('eh'),cons:[{when:'au retour · dim. 22 · 16 h',title:'Batterie moteur rechargée à 100 %',desc:'L’alternateur a rechargé pendant la sortie.',tag:tags('battM')}]});
+  ev.push({c:'gray',age:77,when:'sam. 21 · 10 h',title:'Porte ouverte puis fermée',desc:'Propriétaire à bord, rien d’anormal.',tag:tags('porte'),cons:[]});
+  ev.push({c:'blue',age:245,when:'sam. 14 · 10 h',title:'Sortie en mer · 6 h 30 de moteur',desc:'Utilisation normale.',tag:tags('eh'),cons:[{when:'dim. 15 · 10 h',title:'Plein de carburant',desc:'Le réservoir passe de 56 % à 95 %.',tag:tags('carb')}]});
+  ev.push({c:'gray',age:420,when:'ven. 6 · 13 h',title:'Batterie de service chargée à 100 %',desc:'Charge complète au quai.',tag:tags('batt'),cons:[]});
+  return ev;}
+const JPER={'24h':24,'7j':168,'30j':720};
+function dHead(b){const harbour=b.sea?'En navigation au large':b.port;
+  return `<div class="dh2"><button class="d-back" data-back title="Retour" aria-label="Retour">${img('d-chevron-left',16)}</button><h1 class="dh2-t">${esc(b.n)}</h1>
+    <span class="dh2-o">${esc(b.owner)}</span><button class="dh2-b" data-toast="Appel de ${esc(b.owner)} (démo)" title="Appeler" aria-label="Appeler ${esc(b.owner)}">${SV('<path d="M5 4H9L11 9L8.5 10.5C9.6 12.7 11.3 14.4 13.5 15.5L15 13L20 15V19C20 20.1 19.1 21 18 21C9.7 20.5 3.5 14.3 3 6C3 4.9 3.9 4 5 4Z"/>','#334155',16)}</button><button class="dh2-b" data-soon="Envoyer un e-mail" title="Envoyer un e-mail" aria-label="Envoyer un e-mail à ${esc(b.owner)}">${SV('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7L12 13L21 7"/>','#334155',16)}</button>
+    <span class="dh2-sep" aria-hidden="true"></span><span class="dh2-p">${img('d-anchor',14)}${esc(harbour)}</span></div>`;}
+function dRow(b,s,evs){const [k,name,val0,icon,gauge]=s,x=p2sens(b,k),st=x?x.st:'ok',val=x&&(x.st!=='ok'||k==='batt')?x.v:val0;
+  if(k==='noires'&&!x)return '';
+  const pct=gauge!=null?(x&&/%/.test(x.v)?parseInt(x.v,10):gauge):null,n=evs.filter(e=>e.tag.k===k).length+evs.flatMap(e=>e.cons).filter(c=>c.tag.k===k).length;
+  const ring=pct!=null?`<span class="d-r d-r-g">${p2gauge(pct,st)}${img(icon,18)}</span>`:`<span class="d-r is-${st}">${img(icon,18)}</span>`;
+  const t=trend(b,k,x),stl={al:'Alerte',wa:'À surveiller',ok:'OK'}[st];
+  const badge=t?`<span class="dr-tr"><span class="dr-bd is-${t.st}">${t.up?'▲':'▼'} ${esc(t.txt)}</span><small>${t.cap}</small></span>`:'';
+  return `<button class="dr is-${st}" data-sc="${b.i}|${k}" aria-label="${esc(name)} : ${esc(val)}, ${stl}${t?`, ${t.up?'hausse':'baisse'} ${t.txt} ${t.cap}`:''}">${ring}<span class="dr-c"><b>${esc(name)}</b><small>il y a 6 min${n?` · ${n} événement${n>1?'s':''} au journal`:''}</small></span>${badge}<span class="dr-v"><b>${esc(val)}</b><small class="is-${st}">${stl}</small></span></button>`;}
+p2detail=function(b){const pb=b.list.filter(x=>x.st!=='ok').sort((a,c)=>RANK[a.st]-RANK[c.st]),evs=journalEv(b);
+  /* actions à faire */
+  const acts=[];if(b.st!=='ok')acts.push([b.st,b.todo]);pb.forEach(x=>{const a=ACT[x.k];if(!a||b.todo.includes(a.split(',')[0]))return;if(x.k==='batt'&&pb.some(y=>y.k==='quai'))return;acts.push([x.st,`${x.st==='al'?'À faire':'À surveiller'} : ${a}`]);});
+  const actH=acts.length?acts.map(([s,t])=>`<p class="da is-${s}">${img('d-triangle',16)}<span>${esc(t)}</span></p>`).join(''):`<p class="da is-ok">${img('circle-check',16)}<span>Rien à faire : tout est normal.</span></p>`;
+  /* familles */
+  const fams=P2FAM.map(([t,d,L])=>{const rows=L.map(s=>dRow(b,s,evs)).filter(Boolean),bad=L.map(s=>p2sens(b,s[0])).filter(x=>x&&x.st!=='ok'),al=bad.filter(x=>x.st==='al').length,wa=bad.length-al;
+    const right=al?`<span class="df-r is-al">${al} alerte${al>1?'s':''}</span>`:wa?`<span class="df-r is-wa">${wa} à surveiller</span>`:`<span class="df-r">tout est normal</span>`;
+    return `<section class="df" aria-label="${t}"><div class="df-h"><h2>${t}</h2>${al||wa?`<span class="df-w" aria-hidden="true">${SV(IC2.warn,al?'#d32f2f':'#f08623',18)}</span>`:''}<p>${d}</p>${right}</div>${rows.join('')}</section>`;}).join('');
+  /* journal */
+  const lim=JPER[S.jper]||168,E=evs.filter(e=>e.age<=lim),nb=E.length+E.flatMap(e=>e.cons).length;
+  const from=new Date(+END-lim*36e5),per=S.jper==='24h'?`Depuis hier ${END.getHours()} h`:`Du ${dayLab(from)} ${from.getMonth()!==END.getMonth()?'octobre ':''}au ${dayLab(END)} novembre`;
+  const tag=g=>`<button class="dj-tag" data-sc="${b.i}|${g.k}" aria-label="Voir la courbe : ${esc(g.name)}"><span class="dj-ti">${img(g.icon,12)}</span>${esc(g.fam)} · <b>${esc(g.name)}</b></button>`;
+  const jl=E.map(e=>`<li class="dj-e"><span class="dj-dot is-${e.c}" aria-hidden="true"></span><small>${esc(e.when)}</small><b>${esc(e.title)}</b><p>${esc(e.desc)}</p>${tag(e.tag)}
+    ${e.cons.map(c=>`<div class="dj-c"><small>↳ Conséquence · ${esc(c.when)}</small><b>${esc(c.title)}</b><p>${esc(c.desc)}</p>${tag(c.tag)}</div>`).join('')}</li>`).join('');
+  const chips=[['24h','24 h'],['7j','7 jours'],['30j','30 jours']].map(([v,l])=>`<button class="dj-p ${S.jper===v?'on':''}" data-jper="${v}" aria-pressed="${S.jper===v}">${l}</button>`).join('')+`<button class="dj-p" data-soon="Choisir les dates">Choisir les dates ${SV('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10H21M8 3V7M16 3V7"/><circle cx="16" cy="16" r="3"/><path d="M16 14.8V16L16.8 16.6"/>','#334155',16)}</button>`;
+  const journal=`<aside class="dj" aria-label="Journal de bord"><div class="dj-h"><h2>Journal de bord</h2><button class="dj-all" data-soon="Tout le journal">Tout voir</button></div>
+    <div class="dj-ps" role="group" aria-label="Période du journal">${chips}</div><p class="dj-s">${per} · ${nb} événement${nb>1?'s':''}</p>
+    ${E.length?`<ol class="dj-l">${jl}</ol>`:'<p class="dj-none">Aucun événement sur la période.</p>'}<button class="dj-more" data-soon="Tout le journal">Voir tout le journal · 32 événements</button></aside>`;
+  return `<div class="p2d d2">${dHead(b)}<div class="d2-g"><div class="d2-l"><section class="das"><h2>Actions à faire</h2>${actH}</section>${fams}
+    <p class="d2-n">Un badge n’apparaît que quand la valeur bouge sur la période : ▲ hausse · ▼ baisse. Rien d’affiché = stable.</p></div>${journal}</div></div>`;};
+/* vue partagée (courbes) : même en-tête */
+splitView=function(b){return `<div class="p2d p2s ${S.sel.wide?'is-wide':''}">${dHead(b)}<div class="cs"><div class="cs-l" aria-label="Capteurs du bateau">${sideFams(b)}</div>${curvePanel(b)}</div></div>`;};
+window.addEventListener('click',e=>{const t=e.target.closest&&e.target;if(!t||S.open==null)return;let x;
+  if(x=t.closest('[data-jper]')){e.stopImmediatePropagation();S.jper=x.dataset.jper;render();const c=document.querySelector(`[data-jper="${S.jper}"]`);if(c)c.focus();return;}},true);
 render();
