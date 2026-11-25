@@ -739,8 +739,8 @@ p2detail=function(b){const sub=hasSub(b),pb=b.list.filter(x=>x.st!=='ok').sort((
   const fams=P2FAM.map(([t,d,L])=>{const rows=L.map(s=>d3row(b,s,sub,E)).join(''),bad=L.map(s=>p2sens(b,s[0])).filter(x=>x&&x.st!=='ok'),al=bad.filter(x=>x.st==='al').length,wa=bad.length-al,v=sub?0:L.filter(s=>s[0].startsWith('v:')).length;locked+=v;
     const st=al?`${al} alerte${al>1?'s':''}`:wa?`${wa} à surveiller`:'tout est normal';
     return `<section class="df" aria-label="${t}"><div class="df-h"><h2>${t}</h2><p>${d}</p><span class="df-r ${al?'is-al':wa?'is-wa':''}">${st}${v?` · ${v} virtuel${v>1?'s':''} verrouillé${v>1?'s':''}`:''}</span></div>${rows}</section>`;}).join('');
-  const journal=`<aside class="dj" aria-label="Journal de bord"><div class="dj-h"><div><h2>Journal de bord</h2><p class="dj-s2">Novembre · ${E.length} événements</p></div><button class="dj-all" data-soon="Tout le journal" aria-label="Voir tout le journal de bord">Voir tout</button></div>
-    <ol class="dj3">${E.map(([c,x,w])=>`<li><span class="dj-dot is-${c}" aria-hidden="true"></span><b>${esc(x)}</b><small>${esc(w)}</small></li>`).join('')}</ol></aside>`;
+  const journal=`<aside class="dj" aria-label="Journal de bord"><div class="dj-h"><div><h2>Journal de bord</h2><p class="dj-s2">Novembre · ${E.length} événements</p></div></div>
+    <ol class="dj3">${E.map(([c,x,w])=>`<li><span class="dj-dot is-${c}" aria-hidden="true"></span><b>${esc(x)}</b><small>${esc(w)}</small></li>`).join('')}</ol><button class="dj-all dj-more2" data-soon="Tout le journal" aria-label="Voir plus d’événements du journal de bord">Voir plus</button></aside>`;
   return `<div class="p2d d2">${d3head(b)}<div class="d2-g"><div class="d2-l"><section class="das"><h2>Actions à faire</h2>${actH}</section>${fams}
     <p class="d2-n">Un badge n’apparaît que quand la valeur bouge sur la période : ▲ hausse · ▼ baisse. Rien d’affiché = stable.</p>${locked?'<p class="d2-n">Capteurs virtuels verrouillés : calculés à partir des autres capteurs, débloqués avec l’abonnement.</p>':''}</div>${journal}</div></div>`;};
 render();
