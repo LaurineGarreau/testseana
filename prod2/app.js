@@ -290,7 +290,7 @@ function curvePanel(b){const K=S.sel.keys,one=K.length===1,fam=S.sel.fam,cross=!
   return `<section class="cp ${big?'wide':''}">${head}${bar}${dates}${big&&one?note:''}${body}${!big&&one?note:''}</section>`;}
 function sideFams(b){const sub=hasSub(b);return P2FAM.map(([t,d,L])=>{const cards=L.map(s=>p2scard(b,s,sub)).filter(Boolean).map(h=>{const m=h.match(/data-sc="\d+\|([^"]*)"/);return m&&S.sel.keys.includes(m[1])?h.replace('class="d-sc','class="d-sc on'):h;});
   const bad=L.map(s=>p2sens(b,s[0])).filter(x=>x&&x.st!=='ok'),al=bad.filter(x=>x.st==='al').length,wa=bad.length-al;
-  const right=al?`<p class="sf-r is-al">${al} en alerte</p>`:wa?`<p class="sf-r is-wa">${wa} à surveiller</p>`:`<p class="sf-r">tout est normal</p>`;
+  const right=al?`<p class="sf-r is-al">${al} en alerte</p>`:wa?`<p class="sf-r is-wa">${wa} à surveiller</p>`:'';
   return `<section class="sf"><div class="sf-h"><h2>${t}</h2><button class="d-fi" data-soon="Guide des capteurs" aria-label="Guide des capteurs : ${t}">${img('d-info',16)}</button><span class="sp"></span>${right}</div><div class="sf-c">${cards.join('')}</div></section>`;}).join('');}
 function splitView(b){const full=p2detail(b),hd=full.slice(full.indexOf('<div class="d-hd">'),full.indexOf('<section class="d-bref">'));
   return `<div class="p2d p2s ${S.sel.wide?'is-wide':''}">${hd}<div class="cs"><div class="cs-l" aria-label="Capteurs du bateau">${sideFams(b)}</div>${curvePanel(b)}</div></div>`;}
@@ -741,7 +741,7 @@ p2detail=function(b){const pb=b.list.filter(x=>x.st!=='ok').sort((a,c)=>RANK[a.s
   const actH=acts.length?acts.map(([s,t])=>`<p class="da is-${s}">${img('d-triangle',16)}<span>${esc(t)}</span></p>`).join(''):`<p class="da is-ok">${img('circle-check',16)}<span>Rien à faire : tout est normal.</span></p>`;
   /* familles */
   const fams=P2FAM.map(([t,d,L])=>{const rows=L.map(s=>dRow(b,s,evs)).filter(Boolean),bad=L.map(s=>p2sens(b,s[0])).filter(x=>x&&x.st!=='ok'),al=bad.filter(x=>x.st==='al').length,wa=bad.length-al;
-    const right=al?`<span class="df-r is-al">${al} alerte${al>1?'s':''}</span>`:wa?`<span class="df-r is-wa">${wa} à surveiller</span>`:`<span class="df-r">tout est normal</span>`;
+    const right=al?`<span class="df-r is-al">${al} alerte${al>1?'s':''}</span>`:wa?`<span class="df-r is-wa">${wa} à surveiller</span>`:'';
     return `<section class="df" aria-label="${t}"><div class="df-h"><h2>${t}</h2>${al||wa?`<span class="df-w" aria-hidden="true">${SV(IC2.warn,al?'#d32f2f':'#f08623',18)}</span>`:''}<p>${d}</p>${right}</div>${rows.join('')}</section>`;}).join('');
   /* journal */
   const lim=JPER[S.jper]||168,E=evs.filter(e=>e.age<=lim),nb=E.length+E.flatMap(e=>e.cons).length;
