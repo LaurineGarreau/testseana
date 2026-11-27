@@ -1,0 +1,57 @@
+[
+  {
+    "v": "v11",
+    "date": "2026-11-18",
+    "t": "Agir sans quitter la liste : écrire au client dans une petite fenêtre préremplie (Ctrl + Entrée), ajouter un contact sur place en trois champs, les actions reportées qui reviennent toutes seules, 1 2 3 pour les onglets, « ⋯ » dans l’aperçu et « Copier le résumé » à envoyer par SMS à un collègue ; « du site des Sables » partout"
+  },
+  {
+    "v": "v10",
+    "date": "2026-11-17",
+    "t": "Survol et actions rapides : l’aperçu d’un bateau au survol de son nom (client, numéro, action), la liste derrière chaque chiffre, Annuler partout et les numéros copiés en un clic ; la liste au clavier, Plus tard, Confier à et plusieurs lignes à la fois ; graphiques, carte et recherche qui mènent à l’action ; appui long et fenêtres en bas de l’écran sur téléphone"
+  },
+  {
+    "v": "v9",
+    "date": "2026-11-17",
+    "t": "Dix tours d’autocritique : contrastes tous conformes (clair et sombre), navigation au clavier (onglets aux flèches, fenêtre des contacts), typographie française et élisions, sources derrière un ⓘ, mêmes chiffres partout (menu, compteur, onglet), mobile 320 px sans débordement, états vides et « Fait aujourd’hui » avec Rouvrir, suggestions ignorées réaffichables, rendus 2 à 3 fois plus rapides"
+  },
+  {
+    "v": "v8",
+    "date": "2026-11-17",
+    "t": "Ports et contacts : le nombre de bateaux à chaque port et les ports sans contact signalés ; la carte passe en fond sombre en mode sombre"
+  },
+  {
+    "v": "v7",
+    "date": "2026-11-17",
+    "t": "La carte du parc avec la liste des bateaux à côté, la météo propre à chaque site, la page bateau en deux colonnes sans trou, l’en-tête du bateau allégé"
+  },
+  {
+    "v": "v6",
+    "date": "2026-11-17",
+    "t": "Finitions de l’interface : la liste à traiter devient une liste de travail sobre (une ligne par action, l’action conseillée à droite), en-têtes de tuiles avec icône et source, nombre de bateaux par zone de batterie, révisions dépliables, parc en lignes plus net"
+  },
+  {
+    "v": "v5",
+    "date": "2026-11-17",
+    "t": "Graphiques redessinés : dessinés à la taille de l’écran, couleurs validées (clair et sombre), infobulles au survol ; page bateau réorganisée (l’essentiel avec la silhouette, journal de bord avec les sorties, puis tous les capteurs) ; le parc sans titre en double"
+  },
+  {
+    "v": "v4",
+    "date": "2026-11-17",
+    "t": "Capteurs en trois onglets : vue d’ensemble en courbes (sorties de la saison, révisions, batteries, météo, humidité, santé du parc, boîtiers), liste à traiter à part avec « Pourquoi ? », le parc avec la suggestion de l’assistant sous chaque bateau ; compteur « À traiter » en haut de toutes les pages ; page bateau avec silhouette, courbes hors de l’habitude, dernières sorties et bilan de saison"
+  },
+  {
+    "v": "v3",
+    "date": "2026-11-17",
+    "t": "Capteurs en tableau de bord : l’assistant prépare la journée (urgences, tournée par site, questions), à faire maintenant avec la cause probable, où sont le bateau et le client, qui appeler ; à anticiper ; le parc en carte, cartes ou lignes ; ports et contacts sur place"
+  },
+  {
+    "v": "v2",
+    "date": "2026-11-17",
+    "t": "Capteurs plus lisibles : tout le parc trié par alerte (bateaux DR compris), cartes réduites au nom et aux pastilles ou vue en lignes, carte ou ligne cliquable vers les capteurs et icône bateau vers la fiche, bateaux aux données réelles nommés « DR … », suggestions de l’assistant IA d’après les courbes"
+  },
+  {
+    "v": "v1",
+    "date": "2026-11-17",
+    "t": "Point de départ de la version de Kix : copie de la v25 de Laurine (avec le capteur en panne à la place d’« Alerte »), choix Laurine / Kix en haut"
+  }
+]

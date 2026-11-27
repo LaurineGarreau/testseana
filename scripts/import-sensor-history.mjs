@@ -1,12 +1,13 @@
 /**
  * Imports the Seanapps sensor exports of data/ into the prototype's real boats.
  *
- *   node scripts/import-sensor-history.mjs
+ *   node scripts/import-sensor-history.mjs        (Laurine's version, at the root)
+ *   node scripts/import-sensor-history.mjs kix    (Kix's version, in kix/)
  *
  * - data/sensors-6-months.csv: one reading per sensor and per day (the last one of the day).
  * - data/sensors-1-week.csv: every reading of the last days (no header line).
  *
- * Writes real-data.js, loaded by index.html before app.js. It defines REAL_IMPORT:
+ * Writes real-data.js next to the app.js of that version, loaded by index.html before app.js. It defines REAL_IMPORT:
  * - boats: the sensor list and last value of each boat, which replace or extend the
  *   REALS boats of app.js (their name and owner are kept),
  * - history: the readings of each sensor, in the order of the sensor list,
@@ -19,8 +20,10 @@ import { fileURLToPath } from "node:url"
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const DAILY_FILE = path.join(ROOT, "data/sensors-6-months.csv")
 const DETAILED_FILE = path.join(ROOT, "data/sensors-1-week.csv")
-const APP_FILE = path.join(ROOT, "app.js")
-const OUTPUT_FILE = path.join(ROOT, "real-data.js")
+/** Folder of the version to update: the root (Laurine) or kix/ (Kix). */
+const TARGET = path.join(ROOT, process.argv[2] ?? "")
+const APP_FILE = path.join(TARGET, "app.js")
+const OUTPUT_FILE = path.join(TARGET, "real-data.js")
 
 /** Seanapps box serial number → boat of the prototype. Name and owner of existing boats are kept. */
 const BOATS = [

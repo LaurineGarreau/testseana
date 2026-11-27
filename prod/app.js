@@ -5004,3 +5004,7 @@ vCapteurs=function(){const B=insBoats(),f=S.ins.f;let R=B.filter(b=>insIn(b,f));
 renderNav();
 /* espace Prod 2 dans le sélecteur de phase */
 {const rt2=renderTop;renderTop=function(){rt2.apply(this,arguments);const s=document.querySelector('#topbar .phase');if(s&&!s.querySelector('[data-prod2]'))s.insertAdjacentHTML('beforeend',`<a href="${verBase()}prod2/index.html" data-prod2 title="Écran Insights repris du design system Figma">Prod 2</a>`);};if(typeof renderTop==='function')renderTop();}
+/* Espace Kix (version de Killian, dossier kix/) à la fin du sélecteur d'espaces */
+const kixHref=()=>verBase()+'kix/index.html'+(PHASE==='prod'?'':location.hash);
+{const rtK=renderTop;renderTop=function(){rtK.apply(this,arguments);const s=document.querySelector('#topbar .phase');if(s&&!s.querySelector('[data-kix]'))s.insertAdjacentHTML('beforeend',`<a href="${kixHref()}" data-kix title="Version de Kix (Killian) : page Capteurs en tableau de bord, survol et actions rapides">Kix</a>`);};renderTop();}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-kix]');if(a)a.href=kixHref();},true);
