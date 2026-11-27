@@ -72,7 +72,7 @@ function apercu(b){const pb=b.list.filter(x=>x.st!=='ok'),m=k=>{const x=b.list.f
   const ini=b.owner.split(' ');const short=ini.length>1&&b.owner!=='Compte démo'?`${ini[0][0]}. ${ini.slice(1).join(' ')}`:b.owner;const city=b.port.split(', ').pop();
   return `<div class="ap" role="dialog" aria-label="Aperçu de ${esc(b.n)}">
     <div class="ap-h"><span class="ap-dot is-${b.st}" aria-hidden="true"></span><p>${esc(b.n)}</p><span class="ap-badge is-${b.st}">${ST[b.st]}</span></div>
-    <div class="ap-t is-${b.st}">${img(b.st==='ok'?'info':'d-triangle',16)}<p>${esc(b.todo)}</p></div>
+    <div class="ap-t is-${b.st}">${img(b.st==='ok'?'info':b.st==='al'?'d-triangle-rouge':'d-triangle',16)}<p>${esc(b.todo)}</p></div>
     <div class="ap-i"><div class="ap-r">${img('anchor',16)}<p>${b.sea?'En navigation au large':esc(b.port)}</p></div><div class="ap-r ap-u">${img('user',16)}<p>${esc(short)} · ${esc(city)}</p><button class="ap-ib" data-toast="Appel de ${esc(b.owner)} (démo)" title="Appeler" aria-label="Appeler ${esc(b.owner)}">${apSV('<path d="M5 4H9L11 9L8.5 10.5C9.6 12.7 11.3 14.4 13.5 15.5L15 13L20 15V19C20 20.1 19.1 21 18 21C9.7 20.5 3.5 14.3 3 6C3 4.9 3.9 4 5 4Z"/>','#334155',16)}</button><button class="ap-ib" data-soon="Envoyer un e-mail" title="Envoyer un e-mail" aria-label="Envoyer un e-mail à ${esc(b.owner)}">${apSV('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7L12 13L21 7"/>','#334155',16)}</button></div></div>
     <div class="ap-m">${[0,2].map(r=>`<div class="ap-ml">${meas.slice(r,r+2).map(([l,v])=>`<div class="ap-mm"><p>${l}</p><p>${esc(v)}</p></div>`).join('')}</div>`).join('')}</div>
     <div class="ap-d"></div>
@@ -733,7 +733,7 @@ function d3row(b,s,sub,E){const [k,name,val0,icon,gauge,promise]=s,virt=k.starts
   return `<button class="dr is-${st}" data-sc="${b.i}|${k}" aria-label="${esc(name)} : ${esc(val)}, ${stl}${t?`, ${t.up?'hausse':'baisse'} ${t.txt} ${t.cap}`:''}">${ring}<span class="dr-c"><b>${esc(name)}</b>${l2}</span>${badge}<span class="dr-v"><b>${esc(val)}</b><small class="is-${st}">${stl}</small></span></button>`;}
 p2detail=function(b){const sub=hasSub(b),pb=b.list.filter(x=>x.st!=='ok').sort((a,c)=>RANK[a.st]-RANK[c.st]),E=d3journal(b);
   const acts=[];if(b.st!=='ok')acts.push([b.st,b.todo]);pb.forEach(x=>{const a=ACT[x.k];if(!a||b.todo.includes(a.split(',')[0]))return;if(x.k==='batt'&&pb.some(y=>y.k==='quai'))return;acts.push([x.st,`${x.st==='al'?'À faire':'À surveiller'} : ${a}`]);});
-  const actH=acts.length?acts.map(([s,t])=>`<p class="da is-${s}">${img('d-triangle',16)}<span>${esc(t)}</span></p>`).join(''):`<p class="da is-ok">${img('circle-check',16)}<span>Rien à faire : tout est normal.</span></p>`;
+  const actH=acts.length?acts.map(([s,t])=>`<p class="da is-${s}">${img(s==='al'?'d-triangle-rouge':'d-triangle',16)}<span>${esc(t)}</span></p>`).join(''):`<p class="da is-ok">${img('circle-check',16)}<span>Rien à faire : tout est normal.</span></p>`;
   let locked=0;
   const fams=P2FAM.map(([t,d,L])=>{const rows=L.map(s=>d3row(b,s,sub,E)).join(''),bad=L.map(s=>p2sens(b,s[0])).filter(x=>x&&x.st!=='ok'),al=bad.filter(x=>x.st==='al').length,wa=bad.length-al,v=sub?0:L.filter(s=>s[0].startsWith('v:')).length;locked+=v;
     const st=al?`${al} alerte${al>1?'s':''}`:wa?`${wa} à surveiller`:'tout est normal';
