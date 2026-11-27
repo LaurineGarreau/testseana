@@ -670,3 +670,5 @@ body.nav-col .nav-lk{position:absolute;right:2px;top:0}
 /* aperçu plus sobre : pas d'encadré coloré ni de badge, seule la phrase porte la couleur */
 .ap-t,.ap-t.is-al,.ap-t.is-wa{padding:0;background:none}
 .ap .ap-badge{display:none}
+/* aperçu : sans les deux boutons du bas */
+.ap .ap-d,.ap .ap-l{display:none}
