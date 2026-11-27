@@ -823,3 +823,59 @@ function apSV(p,c='#64748b',w=18){return `<svg width="${w}" height="${w}" viewBo
 /* aperçu : frise des 3 derniers événements du journal de bord */
 function apJournal(b){const E=d3journal(b).slice(0,3);
   return `<div class="ap-j"><p class="ap-jt">Journal de bord</p><ol>${E.map(([c,x,w])=>`<li><span class="ap-jd is-${c}" aria-hidden="true"></span><b>${esc(x)}</b><small>${esc(w)}</small></li>`).join('')}</ol></div>`;}
+
+/* ======================= Télécharger le journal : vrai fichier PDF de la sélection (période + groupe) ======================= */
+const PDFWIN={'€':128,'…':133,'‘':145,'’':146,'“':147,'”':148,'–':150,'—':151,'œ':156,'Œ':140};
+function pdfEsc(s){return String(s).replace(/[\u202f\u00a0]/g,' ').replace(/\u2192/g,'->').replace(/\u21b3\s*/g,'').replace(/[\\()]/g,m=>'\\'+m);}
+function pdfBytes(s){const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++){const n=s.charCodeAt(i);u[i]=PDFWIN[s[i]]||(n<256?n:63);}return u;}
+function jpdf(b){const days=JPER2[S.jp][1],from=new Date(+JNOW-days*864e5);from.setHours(0,0,0,0);
+  const inG=k=>S.jg==='Tous'||JTAG[k][0]===S.jg,E=jEvents(b).filter(e=>e[1]>=from&&(inG(e[4])||e[5].some(c=>inG(c[5]))));
+  const items=E.flatMap(e=>[[e[0],e[4]],...e[5].map(c=>[c[0],c[5]])]).filter(i=>inG(i[1])),by=c=>items.filter(i=>i[0]===c).length;
+  const C={al:[.827,.184,.184],wa:[.722,.361,0],blue:[.157,.412,.941],gray:[.392,.455,.545]},LB={al:'Alerte',wa:'À surveiller',blue:'Positif',gray:'Neutre'};
+  const INK=[.059,.09,.165],SEC=[.278,.333,.412],MUT=[.392,.455,.545],W=595,H=842,M=50,pages=[];let ops,y;
+  const fd=d=>d.toLocaleDateString('fr-FR',{weekday:'short'})+' '+d.getDate()+' '+d.toLocaleDateString('fr-FR',{month:'long'});
+  const rgb=c=>c.map(v=>v.toFixed(3)).join(' ');
+  const np=()=>{ops=[];pages.push(ops);y=H-M;},need=h=>{if(y-h<M+20)np();};
+  const tw=(s,sz)=>s.length*sz*.5;
+  const text=(x,s,sz,bold,c=INK)=>ops.push(`BT /${bold?'F2':'F1'} ${sz} Tf ${rgb(c)} rg ${x.toFixed(1)} ${y.toFixed(1)} Td (${pdfEsc(s)}) Tj ET`);
+  const wrap=(s,sz,w)=>{const out=[];let l='';s.split(' ').forEach(m=>{const t=l?l+' '+m:m;if(tw(t,sz)>w&&l){out.push(l);l=m;}else l=t;});if(l)out.push(l);return out;};
+  const hline=(x1,x2,c=[.886,.91,.941])=>ops.push(`${rgb(c)} RG 0.8 w ${x1} ${y.toFixed(1)} m ${x2} ${y.toFixed(1)} l S`);
+  const dot=(cx,cy,r,c)=>{const k=r*.5523;ops.push(`${rgb(c)} rg ${cx+r} ${cy} m ${cx+r} ${cy+k} ${cx+k} ${cy+r} ${cx} ${cy+r} c ${cx-k} ${cy+r} ${cx-r} ${cy+k} ${cx-r} ${cy} c ${cx-r} ${cy-k} ${cx-k} ${cy-r} ${cx} ${cy-r} c ${cx+k} ${cy-r} ${cx+r} ${cy-k} ${cx+r} ${cy} c f`);};
+  np();
+  text(M,'Journal de bord',22,1);y-=24;
+  text(M,`${b.n} · ${b.owner} · ${b.sea?'En navigation au large':b.port}`,12,0,SEC);y-=26;
+  text(M,'Période',11,1,MUT);text(M+70,`${JPER2[S.jp][0]}, du ${fd(from)} au ${fd(JNOW)}`,11,0);y-=16;
+  text(M,'Groupe',11,1,MUT);text(M+70,S.jg==='Tous'?'Tous les capteurs':S.jg,11,0);y-=16;
+  text(M,'Résumé',11,1,MUT);text(M+70,`${items.length} événement${items.length>1?'s':''} : `+[['al','alerte','alertes'],['wa','à surveiller','à surveiller'],['blue','positif','positifs'],['gray','neutre','neutres']].map(([c,a,p])=>{const n=by(c);return `${n} ${n>1?p:a}`;}).join(' · '),11,0);y-=18;
+  hline(M,W-M);y-=26;
+  if(!E.length){text(M,'Aucun événement pour ce groupe sur la période.',12,0,SEC);}
+  const TX=M+62,TW=W-M-TX;let last='';
+  E.forEach(e=>{const dl=jDay(e[1]),cons=e[5].filter(c=>inG(c[5]));
+    const tl=wrap(e[2],12,TW),dsc=wrap(e[3],11,TW),h=tl.length*15+dsc.length*14+16+cons.length*62;
+    if(dl!==last){need(h+30);text(M,dl,13,1);y-=8;hline(M,W-M);y-=20;last=dl;}else need(h);
+    text(M,`${e[1].getHours()} h`,11,0,MUT);dot(M+44,y+3.5,4,C[e[0]]);
+    tl.forEach(l=>{text(TX,l,12,1);y-=15;});dsc.forEach(l=>{text(TX,l,11,0,SEC);y-=14;});
+    text(TX,`${LB[e[0]]} · ${JTAG[e[4]][0]} · ${JTAG[e[4]][1]}`,11,0,C[e[0]]);y-=16;
+    cons.forEach(c=>{const top=y+11,CX=TX+14,cw=TW-14,cl=wrap(c[3],11,cw),cd=wrap(c[4],11,cw);
+      text(CX,`Conséquence · ${c[1]} · ${c[2].getHours()} h`,11,0,MUT);y-=14;cl.forEach(l=>{text(CX,l,11,1);y-=14;});cd.forEach(l=>{text(CX,l,11,0,SEC);y-=14;});
+      text(CX,`${LB[c[0]]} · ${JTAG[c[5]][0]} · ${JTAG[c[5]][1]}`,11,0,C[c[0]]);
+      ops.push(`${rgb([.796,.835,.882])} RG 2 w ${TX+2} ${top.toFixed(1)} m ${TX+2} ${(y-3).toFixed(1)} l S`);y-=18;});
+    y-=10;});
+  pages.forEach((p,i)=>{ops=p;y=30;text(M,`Seanapps · ${b.n} · données de démonstration`,9,0,MUT);const r=`Page ${i+1} / ${pages.length}`;text(W-M-tw(r,9),r,9,0,MUT);});
+  const objs=[],add=s=>{objs.push(s);return objs.length;};
+  add('<< /Type /Catalog /Pages 2 0 R >>');add('');
+  add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  const info=add(`<< /Title (${pdfEsc('Journal de bord · '+b.n)}) /Producer (Seanapps prototype) >>`),kids=[];
+  pages.forEach(p=>{const st=p.join('\n'),c=add(`<< /Length ${st.length} >>\nstream\n${st}\nendstream`);
+    kids.push(add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${c} 0 R >>`));});
+  objs[1]=`<< /Type /Pages /Kids [${kids.map(k=>k+' 0 R').join(' ')}] /Count ${kids.length} >>`;
+  let out='%PDF-1.4\n';const off=objs.map((o,i)=>{const p=out.length;out+=`${i+1} 0 obj\n${o}\nendobj\n`;return p;});
+  const xr=out.length;out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(p=>String(p).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objs.length+1} /Root 1 0 R /Info ${info} 0 R >>\nstartxref\n${xr}\n%%EOF`;
+  return out;}
+function jpdfName(b){const s=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');return `journal-${s(b.n)}-${S.jp}-${s(S.jg)}.pdf`;}
+{const j=jpage;jpage=function(b){return j(b).replace('data-toast="Journal téléchargé (démo)"','data-jpdf aria-label="Télécharger le journal en PDF (période et groupe choisis)"');};}
+window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-jpdf]');if(!t||S.open==null)return;e.stopImmediatePropagation();
+  const b=BOATS[S.open],u=URL.createObjectURL(new Blob([pdfBytes(jpdf(b))],{type:'application/pdf'})),a=document.createElement('a');
+  a.href=u;a.download=jpdfName(b);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+  toast(`Journal téléchargé en PDF · ${JPER2[S.jp][0]} · ${S.jg==='Tous'?'tous les groupes':S.jg}`);},true);
+render();
