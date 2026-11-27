@@ -814,3 +814,5 @@ splitView=function(b){let h=p2detail(b);const a=h.indexOf('<aside class="dj"'),z
 {const r=render;let last=null;render=function(){const l=document.querySelector('.d2-l'),st=l&&last===S.open?l.scrollTop:0;r();
   const n=document.querySelector('.d2-l');if(n&&st)n.scrollTop=st;last=S.open;S.cvWas=S.open!=null&&S.sel.keys.length>0;};}
 render();
+/* retour du journal après la courbe : même fondu doux */
+{const r=render;render=function(){const was=S.cvWas;r();if(was&&!S.sel.keys.length){const d=document.querySelector('.p2d.d2');if(d)d.classList.add('dj-in');}};}
