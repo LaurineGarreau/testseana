@@ -94,7 +94,7 @@ function render(){let L=BOATS.filter(b=>inF(b,S.f));
   <div class="titre"><h1 class="titre-p">Insights</h1><button class="info" data-soon="Guide des capteurs" title="Guide des capteurs" aria-label="Guide des capteurs">${img('info-page',20)}</button></div>
   <div class="filtres"><div class="statuts" role="group" aria-label="Filtrer les bateaux">${FILTERS.map(([k,l])=>`<button class="chip ${S.f===k?'on':''}" data-f="${k}" aria-pressed="${S.f===k}">${l} · ${BOATS.filter(b=>inF(b,k)).length}</button>`).join('')}</div>
     <div class="menus"><label class="dd" style="width:200px"><span class="sr">Trier</span><select data-sort><option value="grav" ${S.sort==='grav'?'selected':''}>Trier : gravité</option><option value="nom" ${S.sort==='nom'?'selected':''}>Trier : nom</option></select>${img('chevron-down',16)}</label>
-    <label class="dd" style="width:300px"><span class="sr">Comparer un capteur sur le parc</span><select data-cmp class="${S.cmp?'set':''}"><option value="">Comparer un capteur sur le parc</option>${opts}</select>${img('chevron-down',16)}</label></div></div>
+    <label class="dd" style="width:300px"><span class="sr">Trier par capteur</span><select data-cmp class="${S.cmp?'set':''}"><option value="">Trier par capteur</option>${opts}</select>${img('chevron-down',16)}</label></div></div>
   ${L.length?`<div class="grille">${L.map(card).join('')}</div>`:`<p class="vide">Aucun bateau dans ce filtre.</p>`}`;}
 
 /* ---------- Interactions ---------- */
@@ -929,7 +929,7 @@ if(S.cmp&&!SC[S.cmp])S.cmp=RING2P[S.cmp]&&SC[RING2P[S.cmp]]?RING2P[S.cmp]:'';
   r();const sel=document.querySelector('#page select[data-cmp]');if(!sel||sel.dataset.all)return;
   const used=new Set(BOATS.flatMap(b=>rings(b).map(o=>o.k)));
   const ks=Object.keys(SC).filter(k=>used.has(k)).sort((a,c)=>SC[a][1].localeCompare(SC[c][1],'fr'));
-  sel.innerHTML=`<option value="">Comparer un capteur sur le parc</option>`+ks.map(k=>`<option value="${k}" ${S.cmp===k?'selected':''}>${esc(SC[k][1])}</option>`).join('');
+  sel.innerHTML=`<option value="">Trier par capteur</option>`+ks.map(k=>`<option value="${k}" ${S.cmp===k?'selected':''}>Trier par : ${esc(SC[k][1])}</option>`).join('');
   sel.dataset.all='1';sel.classList.toggle('set',!!S.cmp);};}
 render();
 
