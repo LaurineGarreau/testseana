@@ -910,3 +910,13 @@ function qApply(){const q=qNorm(S.q),g=document.querySelector('.grille');if(!g)r
   qApply();};}
 document.addEventListener('input',e=>{if(!e.target.matches||!e.target.matches('[data-q]'))return;S.q=e.target.value;qApply();});
 render();
+
+/* ======================= Comparer un capteur : tri par gravité sur ce que montrent les cartes (état du rond, puis valeur la plus critique) ======================= */
+const LOWBAD=new Set(['batt','battM','carb','eau','charge','sig','pres','boitier']);
+function cmpRank(b){const o=rings(b).find(x=>x.k===S.cmp);if(!o)return [9,0];
+  const rk=o.st==='al'?0:o.st==='wa'?1:o.st==='mute'?2:o.st==='ok'?3:o.st==='never'?4:5;
+  const n=parseFloat(String(o.v).replace(',','.').replace(/[^\d.-]/g,''));return [rk,isNaN(n)?0:LOWBAD.has(S.cmp)?n:-n];}
+{const r=render;render=function(){r();if(S.open!=null||!S.cmp||S.sort==='nom')return;const g=document.querySelector('#page .grille');if(!g)return;
+  [...g.querySelectorAll('.card[data-card]')].map(c=>{const i=+c.dataset.card;return [c,cmpRank(BOATS[i]),i];})
+    .sort((a,c)=>a[1][0]-c[1][0]||a[1][1]-c[1][1]||a[2]-c[2]).forEach(([c])=>g.appendChild(c));};}
+render();
