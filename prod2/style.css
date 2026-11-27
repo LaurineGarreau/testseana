@@ -728,3 +728,14 @@ body.nav-col .nav-lk{position:absolute;right:2px;top:0}
 .ap-j b{font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ap-j small{font-size:14px;color:#64748b}
 .ap{width:max(100% + 2px,380px)}
+
+/* ===== Design system : tailles des boutons de la fiche bateau et du journal ===== */
+/* Bouton icône (🔒IconsMaster) : 16 px + 8 px de marge, bord clair, rayon 12 → 34 px ; zone de clic portée à 44 px */
+.p2d .dh2 .d-back,.p2d .dh2-b{position:relative;box-sizing:border-box;width:34px;height:34px;padding:8px;display:grid;place-items:center;border:1px solid var(--bl);border-radius:12px;background:#fff}
+.p2d .dh2 .d-back::after,.p2d .dh2-b::after{content:"";position:absolute;inset:-5px}
+.p2d .dh2-b svg{width:16px;height:16px}
+/* Bouton secondaire (🔒CtaButtons-Master, taille M) : 16 px Medium, 8 × 16 px, bord accent, rayon 8 */
+.p2d .dj .dj-more2,.p2d .jp-dl{box-sizing:border-box;min-height:42px;min-width:80px;padding:8px 16px;border:1px solid var(--accent);border-radius:8px;background:transparent;color:var(--accent);font-size:16px;font-weight:500;line-height:normal}
+.p2d .dj .dj-more2:hover,.p2d .jp-dl:hover{background:#eef5ff}
+/* Badges de tendance (🔒Badges-Master) : 4 × 12 px, rayon 12,5, 14 px */
+.p2d .dr-bd{padding:4px 12px;border-radius:12.5px;font-size:14px;line-height:normal}
