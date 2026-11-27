@@ -1807,3 +1807,85 @@ html,body{margin:0}
 .kcm-pt{align-items:center}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .kmap{background:#1d222c}}
 :root[data-theme="dark"] .kmap{background:#1d222c}
+
+/* ======================= Kix v9 · tour 1 : contrastes, cibles tactiles, petits écrans ======================= */
+/* Texte grisé, verts et oranges : au moins 4,5:1 sur tous les fonds clairs (le mode sombre passait déjà) */
+:root{--ink-3:#636a7b;--green-ink:#13723f;--orange-ink:#a14a09;--kv-crit-ink:#b91f31}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--kv-crit-ink:#f0596a}}
+:root[data-theme="dark"]{--kv-crit-ink:#f0596a}
+.sc-badge.b-ok{color:var(--green-ink)}
+.sc-badge.b-warn{color:var(--orange-ink)}
+.sc-badge.b-crit,.kv-badge{color:var(--kv-crit-ink)}
+/* Compteur dans une puce active : blanc franc */
+.fchip[aria-pressed="true"] span{color:#fff}
+/* Pastilles orange : texte foncé (le blanc sur orange ne se lit pas), blanc sur rouge */
+.kv-tn,.ktodo .kt-n{color:#16181d}
+.kv-tn.urg,.ktodo.urg .kt-n{color:#fff}
+/* Barre segmentée : étiquette foncée sur vert, orange et gris, blanche sur rouge */
+.kv-seg .s-ok,.kv-seg .s-warn,.kv-seg .s-none{color:#0b0b0b}
+.kv-seg .s-crit{color:#fff}
+/* Mode sombre : boutons pleins sur un bleu assez profond pour le texte blanc */
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn-pri,:root:not([data-theme="light"]) .fchip[aria-pressed="true"],:root:not([data-theme="light"]) .fbbtn{background:#3a6bd6;border-color:#3a6bd6;color:#fff}
+  :root:not([data-theme="light"]) .kv-seg .s-none{color:#fff}}
+:root[data-theme="dark"] .btn-pri,:root[data-theme="dark"] .fchip[aria-pressed="true"],:root[data-theme="dark"] .fbbtn{background:#3a6bd6;border-color:#3a6bd6;color:#fff}
+:root[data-theme="dark"] .kv-seg .s-none{color:#fff}
+/* Téléphone : liens assez hauts pour le doigt, bouton principal qui passe à la ligne au lieu de déborder */
+@media (max-width:640px){
+  .kcm-p .linkbtn,.kv-addc{min-height:34px;display:inline-flex;align-items:center}
+  .kv-ip{white-space:normal;text-align:center;line-height:1.3;height:auto;min-height:34px}
+}
+
+/* tour 1 · fin : cellule rouge du tableau en sombre, chiffres des grappes orange de la carte */
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cell.is-crit{background:#c4344a;color:#fff}}
+:root[data-theme="dark"] .cell.is-crit{background:#c4344a;color:#fff}
+.kclu span.m-warn,.kboat span.m-warn{color:#16181d}
+
+/* ======================= Kix v9 · tour 2 : clavier ======================= */
+.kv-panel{display:flex;flex-direction:column;gap:16px;min-width:0}
+.kv-hm:focus-visible,.kv-mlr:focus-visible,.kv-rev:focus-visible,.kv-zc:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.kv-zd:focus-visible .c{stroke:var(--blue);stroke-width:3}
+
+/* ======================= Kix v9 · tour 4 : en-têtes de tuiles, phrase de l'assistant alignée en bas ======================= */
+.kv-thr{display:inline-flex;align-items:center;gap:4px;margin-left:auto}
+.kv-srcb{width:30px;height:30px;display:grid;place-items:center;border-radius:8px;border:0;background:none;color:var(--ink-3);cursor:help}
+.kv-srcb:hover,.kv-srcb:focus-visible{background:var(--line-2);color:var(--ink)}
+.kv-tile>.kv-ai{margin-top:auto}
+.tip{max-width:340px}
+.tip span{display:block;line-height:1.45;white-space:normal}
+@media (max-width:640px){.kv-thr{order:3;margin-left:46px}}
+
+/* ======================= Kix v9 · tour 5 : compteur du haut avec le site choisi ======================= */
+.ktodo .kt-s{font-weight:500;color:var(--ink-3)}
+@media (max-width:900px){.ktodo .kt-s{display:none}}
+
+/* ======================= Kix v9 · tour 6 : mobile ======================= */
+@media (max-width:640px){
+  .kv-thr .kv-meta{order:0}
+  .kdash,.cwrap{padding-bottom:84px}
+}
+
+.kv-rw::before{content:" · "}
+@media (max-width:640px){
+  .kv-rev{grid-template-columns:minmax(0,1fr) auto}
+  .kv-rt{text-align:right}
+  .kv-rw{display:block;font-size:11.5px;color:var(--ink-3)}
+  .kv-rw::before{content:none}
+}
+
+/* ======================= Kix v9 · tour 7 : mode sombre, les aplats orange ne virent plus au brun ======================= */
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .kv-svg .a-warn{fill-opacity:.42}:root:not([data-theme="light"]) .kv-svg .z-risk{fill-opacity:.1}:root:not([data-theme="light"]) .kv-svg .out{fill-opacity:.18}:root:not([data-theme="light"]) .kv-svg .z-storm{fill-opacity:.1}}
+:root[data-theme="dark"] .kv-svg .a-warn{fill-opacity:.42}:root[data-theme="dark"] .kv-svg .z-risk{fill-opacity:.1}:root[data-theme="dark"] .kv-svg .out{fill-opacity:.18}:root[data-theme="dark"] .kv-svg .z-storm{fill-opacity:.1}
+
+/* ======================= Kix v9 · tour 8 : fait aujourd’hui, suggestions ignorées, états vides ======================= */
+.kv-done{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.kv-done summary{display:flex;align-items:center;gap:8px;padding:12px 18px;cursor:pointer;font-weight:600;color:var(--green-ink);list-style:none}
+.kv-done summary::-webkit-details-marker{display:none}
+.kv-done summary .muted{font-weight:500}
+.kv-done[open] summary{border-bottom:1px solid var(--line-2)}
+.kv-donel{display:flex;flex-direction:column}
+.kv-doner{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;padding:10px 18px;border-top:1px solid var(--line-2);font-size:13px}
+.kv-doner:first-child{border-top:0}
+.kv-dont{flex:1;min-width:200px;color:var(--ink-2)}
+.kv-dont b{color:var(--ink);font-weight:600;text-decoration:line-through;text-decoration-color:var(--ink-3)}
+.kv-hidden{margin:0;font-size:13px}
+.kv-mlempty{margin:0;padding:16px 14px;font-size:13px;color:var(--ink-2)}
