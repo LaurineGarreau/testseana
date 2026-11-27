@@ -704,3 +704,27 @@ body.nav-col .nav-lk{position:absolute;right:2px;top:0}
 /* aperçu : appel et e-mail en haut à droite */
 .ap-hb{display:flex;gap:8px;flex:none}
 .ap .ap-h .ap-ib{width:44px;height:44px}
+/* aperçu : comme la maquette */
+.ap{width:max(100% + 2px,360px);gap:12px;padding:16px;border-radius:12px;box-shadow:0 8px 24px rgba(15,23,42,.10),0 1px 3px rgba(15,23,42,.08)}
+.ap::before{display:none}
+.ap-h{gap:10px}
+.ap-h p{font-size:18px;font-weight:500;color:#0f172a}
+.ap-dot{width:10px;height:10px;border-radius:50%}
+.ap .ap-h .ap-ib{position:relative;width:32px;height:32px;border:1px solid #cbd5e1;border-radius:8px}
+.ap .ap-h .ap-ib::after{content:"";position:absolute;inset:-6px}
+.ap-hb{gap:8px}
+.ap-t{align-items:flex-start;gap:10px}
+.ap-t img{margin-top:2px}
+.ap-t p{font-size:14px;font-weight:500;line-height:1.45}
+.ap-i{gap:8px}
+.ap-r{align-items:center;gap:8px}
+.ap-r p{font-size:14px;font-weight:300;color:#475569}
+.ap-r img{filter:brightness(.55)}
+.ap-j{padding:12px 14px;border-radius:8px}
+.ap-jt{margin-bottom:8px;font-weight:400}
+.ap-j li{padding:3px 0 3px 16px;align-items:center}
+.ap-jd{top:50%;margin-top:-4px}
+.ap-j li::before{top:calc(50% + 6px);bottom:calc(-50% + 6px)}
+.ap-j b{font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap-j small{font-size:14px;color:#64748b}
+.ap{width:max(100% + 2px,380px)}
