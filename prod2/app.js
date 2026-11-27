@@ -816,3 +816,5 @@ splitView=function(b){let h=p2detail(b);const a=h.indexOf('<aside class="dj"'),z
 render();
 /* retour du journal après la courbe : même fondu doux */
 {const r=render;render=function(){const was=S.cvWas;r();if(was&&!S.sel.keys.length){const d=document.querySelector('.p2d.d2');if(d)d.classList.add('dj-in');}};}
+/* ouverture de la page détail (depuis Insights ou depuis l'onglet Insight de la fiche bateau) : fondu doux */
+{const s=show;show=function(i){const r=s(i);const d=document.querySelector('.p2d.d2');if(d){d.classList.remove('pg-in');void d.offsetWidth;d.classList.add('pg-in');}return r;};}

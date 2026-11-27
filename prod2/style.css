@@ -652,3 +652,6 @@ body.nav-col .nav-lk{position:absolute;right:2px;top:0}
 .p2d.dj-in .dj{animation:cvIn2 .45s cubic-bezier(.22,.61,.36,1)}
 @keyframes cvIn2{from{opacity:0;transform:translateX(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.p2d.cv-in .cp,.p2d.dj-in .dj{animation:none}}
+.p2d.pg-in{animation:pgIn .45s cubic-bezier(.22,.61,.36,1)}
+@keyframes pgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.p2d.pg-in{animation:none}}
