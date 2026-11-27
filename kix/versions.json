@@ -1,5 +1,10 @@
 [
   {
+    "v": "v11",
+    "date": "2026-11-18",
+    "t": "Agir sans quitter la liste : écrire au client dans une petite fenêtre préremplie (Ctrl + Entrée), ajouter un contact sur place en trois champs, les actions reportées qui reviennent toutes seules, 1 2 3 pour les onglets, « ⋯ » dans l’aperçu et « Copier le résumé » à envoyer par SMS à un collègue ; « du site des Sables » partout"
+  },
+  {
     "v": "v10",
     "date": "2026-11-17",
     "t": "Survol et actions rapides : l’aperçu d’un bateau au survol de son nom (client, numéro, action), la liste derrière chaque chiffre, Annuler partout et les numéros copiés en un clic ; la liste au clavier, Plus tard, Confier à et plusieurs lignes à la fois ; graphiques, carte et recherche qui mènent à l’action ; appui long et fenêtres en bas de l’écran sur téléphone"
