@@ -920,3 +920,15 @@ function cmpRank(b){const o=rings(b).find(x=>x.k===S.cmp);if(!o)return [9,0];
   [...g.querySelectorAll('.card[data-card]')].map(c=>{const i=+c.dataset.card;return [c,cmpRank(BOATS[i]),i];})
     .sort((a,c)=>a[1][0]-c[1][0]||a[1][1]-c[1][1]||a[2]-c[2]).forEach(([c])=>g.appendChild(c));};}
 render();
+
+/* ======================= Comparer un capteur : la liste reprend tous les capteurs des cartes (ronds), même logique de gravité pour chacun ======================= */
+LOWBAD.add('battM');LOWBAD.add('charge');
+if(S.cmp&&!SC[S.cmp])S.cmp=RING2P[S.cmp]&&SC[RING2P[S.cmp]]?RING2P[S.cmp]:'';
+{const r=render;let busy=false;render=function(){if(busy)return r();
+  if(S.open==null&&S.cmp&&!SC[S.cmp])S.cmp='';
+  r();const sel=document.querySelector('#page select[data-cmp]');if(!sel||sel.dataset.all)return;
+  const used=new Set(BOATS.flatMap(b=>rings(b).map(o=>o.k)));
+  const ks=Object.keys(SC).filter(k=>used.has(k)).sort((a,c)=>SC[a][1].localeCompare(SC[c][1],'fr'));
+  sel.innerHTML=`<option value="">Comparer un capteur sur le parc</option>`+ks.map(k=>`<option value="${k}" ${S.cmp===k?'selected':''}>${esc(SC[k][1])}</option>`).join('');
+  sel.dataset.all='1';sel.classList.toggle('set',!!S.cmp);};}
+render();
