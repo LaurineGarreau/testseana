@@ -1,5 +1,10 @@
 [
   {
+    "v": "v2",
+    "date": "2026-11-17",
+    "t": "Capteurs plus lisibles : tout le parc trié par alerte (bateaux DR compris), cartes réduites au nom et aux pastilles ou vue en lignes, carte ou ligne cliquable vers les capteurs et icône bateau vers la fiche, bateaux aux données réelles nommés « DR … », suggestions de l’assistant IA d’après les courbes"
+  },
+  {
     "v": "v1",
     "date": "2026-11-17",
     "t": "Point de départ de la version de Kix : copie de la v25 de Laurine (avec le capteur en panne à la place d’« Alerte »), choix Laurine / Kix en haut"

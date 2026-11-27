@@ -1228,3 +1228,58 @@ html,body{margin:0}
 .scgrid .bdots{gap:8px}
 .scgrid .bmiss{width:34px;height:34px;font-size:13px}
 .scgrid .bmiss.sell{border-color:var(--ink-3);color:var(--ink-2)}
+
+/* ======================= Kix v2 · Capteurs : cartes ou lignes cliquables, assistant IA ======================= */
+.ktools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.kview button svg{flex:none}
+/* La carte (ou la ligne) entière ouvre les capteurs du bateau */
+.kcard{cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.kcard:hover{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.kcard:focus-visible,.krow:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.kcard{gap:10px}
+.kcard .sc-h:last-child{border-bottom:0;padding-bottom:0}
+.kcard .sc-h b{font-size:15px}
+.kcard .bdots{gap:8px}
+/* L'icône bateau ouvre la fiche */
+.kfiche{cursor:pointer;padding:0;background:var(--panel);transition:border-color .15s,color .15s,background .15s}
+.scgrid .kfiche:hover,.kfiche:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-softer)}
+.kfiche.sm{width:30px;height:30px;border:1.5px solid var(--line);color:var(--ink-2)}
+.kfoot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between;margin-top:auto}
+.kfoot .btn{margin-left:auto}
+.kai{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;color:var(--new-ink)}
+/* Vue en lignes */
+.kmx .krow{cursor:pointer}
+.kmx .krow:hover>*{background:var(--blue-softer)}
+.kmx .krow:hover .bc{background:var(--blue-softer)}
+.kmx tbody .bc .kbc{display:flex;align-items:center;gap:10px;min-width:0;font-size:inherit;color:inherit}
+.kmx tbody .bc .kbn{min-width:0;display:flex;flex-direction:column;font-size:inherit;color:inherit}
+.kbn b{font-weight:500;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kmx tbody .bc .kbn span{display:block;font-size:11.5px;color:var(--ink-3);font-weight:400;overflow:hidden;text-overflow:ellipsis}
+.kmx .bc{min-width:170px;max-width:210px}
+.kreal{text-align:left!important}
+.kreal .cell{margin-right:10px}
+.kreal .muted{font-size:12.5px}
+.kmx .kbc .kai-n{margin-left:auto;flex:none}
+.kai-n{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;color:var(--new-ink);background:var(--new-bg);border-radius:999px;padding:2px 8px}
+/* Assistant IA : sur le parc et sur la page d'un bateau */
+.kfai,.kaib{border:1px solid color-mix(in srgb,var(--new-ink) 25%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--new-bg) 70%,var(--panel)) 0,var(--panel) 120px)}
+.kaib-h{display:flex;align-items:center;gap:12px}
+.kaib-h .muted{font-size:12.5px}
+.kaib-ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;background:var(--new-bg);color:var(--new-ink)}
+.kfai-l{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.kfai-i{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:8px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--new-ink)}
+.kfai-i.l-crit{border-left-color:var(--red)}.kfai-i.l-warn{border-left-color:var(--orange)}
+.kfai-i>b{font-weight:500;font-size:13.5px;flex:1;min-width:200px}
+.kfai-b{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.kchip{font-size:12.5px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:3px 10px;color:var(--ink-2)}
+.kchip:hover{border-color:var(--blue);color:var(--blue-ink)}
+.kaib{margin-bottom:12px}
+.kaib-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin-top:12px}
+.kaii{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--new-ink)}
+.kaii.l-crit{border-left-color:var(--red)}.kaii.l-warn{border-left-color:var(--orange)}
+.kaii-t{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.kaii-t b{font-weight:600;font-size:14.5px}
+.kaii p{margin:0;font-size:13.5px;color:var(--ink-2)}
+.kaii-a{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+.kaib-f{font-size:12px;margin-top:10px}
+@media (max-width:640px){.kfai-i>b{min-width:0;flex-basis:100%}.kaib-l{grid-template-columns:minmax(0,1fr)}}
