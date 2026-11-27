@@ -1,5 +1,10 @@
 [
   {
+    "v": "v10",
+    "date": "2026-11-17",
+    "t": "Survol et actions rapides : l’aperçu d’un bateau au survol de son nom (client, numéro, action), la liste derrière chaque chiffre, Annuler partout et les numéros copiés en un clic ; la liste au clavier, Plus tard, Confier à et plusieurs lignes à la fois ; graphiques, carte et recherche qui mènent à l’action ; appui long et fenêtres en bas de l’écran sur téléphone"
+  },
+  {
     "v": "v9",
     "date": "2026-11-17",
     "t": "Dix tours d’autocritique : contrastes tous conformes (clair et sombre), navigation au clavier (onglets aux flèches, fenêtre des contacts), typographie française et élisions, sources derrière un ⓘ, mêmes chiffres partout (menu, compteur, onglet), mobile 320 px sans débordement, états vides et « Fait aujourd’hui » avec Rouvrir, suggestions ignorées réaffichables, rendus 2 à 3 fois plus rapides"
