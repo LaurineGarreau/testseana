@@ -1679,3 +1679,83 @@ html,body{margin:0}
   .kv-rep{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:480px){.kv-tab svg{display:none}.kv-tab{padding:10px 9px}.kv-hms{grid-template-columns:minmax(0,1fr)}.kv-tile{padding:14px}}
+
+/* ======================= Kix v6 · Finitions : liste de travail, en-têtes de tuiles, chiffres, parc en lignes ======================= */
+/* Liste de travail : un panneau, une ligne par action, l'état à gauche et l'action conseillée à droite */
+.kv-list{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.kv-it{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:14px 18px;border-top:1px solid var(--line-2);transition:background .12s}
+.kv-it:first-child{border-top:0}
+.kv-it:hover{background:color-mix(in srgb,var(--line-2) 45%,var(--panel))}
+.kv-it.urg{background:color-mix(in srgb,var(--kv-crit) 4%,var(--panel))}
+.kv-it.urg:hover{background:color-mix(in srgb,var(--kv-crit) 7%,var(--panel))}
+.kv-it.taken{background:var(--bg)}
+.kv-it.taken .kv-itt b{color:var(--ink-2)}
+.kv-iti{width:40px;height:40px;display:grid;place-items:center;align-self:start}
+.kv-iti .sdot{width:36px!important;height:36px!important}
+.kv-iti .ki-ai{width:36px;height:36px}
+.kv-itm{display:flex;flex-direction:column;gap:5px;min-width:0}
+.kv-itt{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.kv-itt b{font-size:14.5px;font-weight:600;letter-spacing:-.005em}
+.kv-badge{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--kv-crit);background:color-mix(in srgb,var(--kv-crit) 10%,var(--panel));border-radius:999px;padding:2px 8px}
+.kv-boat{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-2);background:var(--line-2);border:0;border-radius:999px;padding:3px 10px;cursor:pointer}
+.kv-boat:hover{background:var(--blue-soft);color:var(--blue-ink)}
+.kv-itl{display:flex;flex-wrap:wrap;gap:3px 16px;font-size:12.5px;color:var(--ink-3)}
+.kv-itl span{display:inline-flex;align-items:center;gap:5px;min-width:0}
+.kv-ita{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.kv-ip{white-space:nowrap}
+.kv-iq{display:inline-flex;align-items:center;gap:2px}
+.kv-ib{width:32px;height:32px;display:grid;place-items:center;border-radius:8px;color:var(--ink-3);background:none;border:0;cursor:pointer}
+.kv-ib:hover{background:var(--line-2);color:var(--ink)}
+.kv-ib:focus-visible,.kv-boat:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.kv-addc{display:inline-flex;align-items:center;gap:6px;width:fit-content;font:inherit;font-size:12.5px;font-weight:600;color:var(--blue-ink);background:none;border:0;padding:2px 0;cursor:pointer}
+.kv-addc:hover{text-decoration:underline}
+.kv-take{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--green-ink)}
+.kv-take b{font-weight:600}
+.kv-it .kv-diag{margin-top:4px}
+.ksec{gap:12px}
+.ksec-t{font-size:17px}
+.kv-more2{align-self:flex-start;font:inherit;font-size:13px;font-weight:600;color:var(--blue-ink);background:none;border:0;padding:4px 0;cursor:pointer}
+.kv-more2:hover{text-decoration:underline}
+
+/* En-tête des tuiles : une icône, le titre et la question, une étiquette de source */
+.kv-th{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.kv-thi{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;background:var(--blue-soft);color:var(--blue-ink)}
+.kv-tht{flex:1;min-width:180px}
+.kv-meta{font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--line-2);color:var(--ink-2);white-space:nowrap}
+.kv-meta.real{background:var(--green-bg);color:var(--green-ink)}
+.kv-tile{gap:16px}
+
+/* Chiffres du haut : un vrai tableau de bord */
+.kv-kpi{padding:14px 16px;border-radius:14px;row-gap:2px;align-content:start}
+.kv-kpi .kk-i{width:36px;height:36px;border-radius:10px}
+.kv-kpi .kk-n{font-size:26px;font-weight:650;letter-spacing:-.015em;line-height:1.05}
+.kv-kpi .kk-l{font-size:13px;color:var(--ink-2)}
+.kv-kpi .kk-s{margin-top:8px;padding-top:8px;border-top:1px solid var(--line-2);font-size:12.5px}
+
+/* Le parc en lignes : la phrase de l'assistant sur une seule ligne */
+.kmx tbody .bc .kbn .kv-chip{display:inline-flex;align-items:center;gap:4px;max-width:200px;margin-top:4px;padding:1px 8px 1px 6px;border-radius:999px;font-size:11px;line-height:1.5;white-space:nowrap;color:var(--new-ink);background:var(--new-bg)}
+.kmx tbody .bc .kbn .kv-chip span{display:block;font-size:11px;color:inherit;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kmx tbody .bc .kbn .kv-chip svg{margin:0}
+
+@media (max-width:1000px){
+  .kv-it{grid-template-columns:40px minmax(0,1fr);align-items:start}
+  .kv-ita{grid-column:2;justify-content:flex-start;margin-top:6px}
+}
+@media (max-width:640px){
+  .kv-it{padding:12px 14px;gap:4px 12px;grid-template-columns:36px minmax(0,1fr)}
+  .kv-iti{width:36px;height:36px}.kv-iti .sdot{width:32px!important;height:32px!important}
+  .kv-ita .kv-ip{flex:1 1 100%;justify-content:center}
+  .kv-meta{order:3}
+}
+.kv-svg .zn{font-weight:600;fill:var(--ink-2)}
+
+/* v6 · retouches : phrase du parc en lignes coupée proprement, actions resserrées sur mobile */
+.kmx tbody .bc .kbn .kv-chip{max-width:100%;overflow:hidden}
+.kmx tbody .bc .kbn .kv-chip span{min-width:0}
+@media (max-width:640px){
+  .kv-ita{gap:4px}
+  .kv-ita .btn-ghost{padding-left:9px;padding-right:9px}
+  .kv-ita .kv-why{padding:5px 7px}
+  .kv-iq{margin-left:auto}
+}
+@media (max-width:640px){.kv-ib{width:28px;height:28px}.kv-ita .btn-ghost{padding:5px 8px;font-size:13px}.kv-ita .kv-why{padding:4px 5px;font-size:12.5px}}

@@ -1,5 +1,10 @@
 [
   {
+    "v": "v6",
+    "date": "2026-11-17",
+    "t": "Finitions de l’interface : la liste à traiter devient une liste de travail sobre (une ligne par action, l’action conseillée à droite), en-têtes de tuiles avec icône et source, nombre de bateaux par zone de batterie, révisions dépliables, parc en lignes plus net"
+  },
+  {
     "v": "v5",
     "date": "2026-11-17",
     "t": "Graphiques redessinés : dessinés à la taille de l’écran, couleurs validées (clair et sombre), infobulles au survol ; page bateau réorganisée (l’essentiel avec la silhouette, journal de bord avec les sorties, puis tous les capteurs) ; le parc sans titre en double"
