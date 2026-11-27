@@ -820,6 +820,6 @@ render();
 /* icône en trait pour l'aperçu (déclarée en fonction pour être prête dès le premier affichage) */
 function apSV(p,c='#64748b',w=18){return `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;}
 
-/* aperçu : frise des 4 derniers événements du journal de bord */
-function apJournal(b){const E=d3journal(b).slice(0,4);
+/* aperçu : frise des 3 derniers événements du journal de bord */
+function apJournal(b){const E=d3journal(b).slice(0,3);
   return `<div class="ap-j"><p class="ap-jt">Journal de bord</p><ol>${E.map(([c,x,w])=>`<li><span class="ap-jd is-${c}" aria-hidden="true"></span><b>${esc(x)}</b><small>${esc(w)}</small></li>`).join('')}</ol></div>`;}
