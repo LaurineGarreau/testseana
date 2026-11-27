@@ -932,3 +932,13 @@ if(S.cmp&&!SC[S.cmp])S.cmp=RING2P[S.cmp]&&SC[RING2P[S.cmp]]?RING2P[S.cmp]:'';
   sel.innerHTML=`<option value="">Comparer un capteur sur le parc</option>`+ks.map(k=>`<option value="${k}" ${S.cmp===k?'selected':''}>${esc(SC[k][1])}</option>`).join('');
   sel.dataset.all='1';sel.classList.toggle('set',!!S.cmp);};}
 render();
+
+/* ======================= Valeurs d'exemple variées pour les capteurs OK (sinon tous les bateaux OK ont la même valeur et le tri ne se voit pas) ======================= */
+const OKV={carb:[35,95,'%'],eau:[40,100,'%'],noires:[5,55,'%'],hum:[45,64,'%'],charge:[70,100,'%'],batt:[12.5,12.9,'V',1],battM:[12.5,12.9,'V',1],temp:[10,19,'°C'],pres:[1005,1030,'hPa']};
+const OKDONE=new WeakSet();
+function okVary(b,L){if(OKDONE.has(b))return L;OKDONE.add(b);
+  L.forEach(o=>{const d=OKV[o.k];if(!d||o.st!=='ok'||o.v!==SC[o.k][7])return;const x=d[0]+hashN('ok|'+b.n+'|'+o.k)()*(d[1]-d[0]);
+    const n=d[3]?x.toFixed(1).replace('.',','):String(Math.round(x)).replace(/\B(?=(\d{3})+$)/,' ');o.v=`${n} ${d[2]}`;});
+  if(S.cmp)L.sort(()=>0);return L;}
+{const r0=rings;rings=function(b){return okVary(b,r0(b));};}
+render();
