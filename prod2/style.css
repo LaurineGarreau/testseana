@@ -672,3 +672,8 @@ body.nav-col .nav-lk{position:absolute;right:2px;top:0}
 .ap .ap-badge{display:none}
 /* aperçu : sans les deux boutons du bas */
 .ap .ap-d,.ap .ap-l{display:none}
+/* journal : « Voir plus » collé en bas du bloc */
+.p2d .dj{display:flex;flex-direction:column}
+.p2d .dj>*{flex:none}
+.p2d .dj .dj-more2{margin-top:auto;position:sticky;bottom:0}
+.p2d .dj3{margin-bottom:12px}
