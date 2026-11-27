@@ -1,5 +1,10 @@
 [
   {
+    "v": "v5",
+    "date": "2026-11-17",
+    "t": "Graphiques redessinés : dessinés à la taille de l’écran, couleurs validées (clair et sombre), infobulles au survol ; page bateau réorganisée (l’essentiel avec la silhouette, journal de bord avec les sorties, puis tous les capteurs) ; le parc sans titre en double"
+  },
+  {
     "v": "v4",
     "date": "2026-11-17",
     "t": "Capteurs en trois onglets : vue d’ensemble en courbes (sorties de la saison, révisions, batteries, météo, humidité, santé du parc, boîtiers), liste à traiter à part avec « Pourquoi ? », le parc avec la suggestion de l’assistant sous chaque bateau ; compteur « À traiter » en haut de toutes les pages ; page bateau avec silhouette, courbes hors de l’habitude, dernières sorties et bilan de saison"
