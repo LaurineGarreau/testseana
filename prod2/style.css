@@ -667,3 +667,6 @@ body.nav-col .nav-lk{position:absolute;right:2px;top:0}
 .ap-t p{font-size:14px}
 .ap-t.is-al{background:var(--alert-bg)}
 .ap-t.is-wa{background:var(--warn-bg)}
+/* aperçu plus sobre : pas d'encadré coloré ni de badge, seule la phrase porte la couleur */
+.ap-t,.ap-t.is-al,.ap-t.is-wa{padding:0;background:none}
+.ap .ap-badge{display:none}
