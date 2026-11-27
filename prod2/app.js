@@ -72,8 +72,7 @@ function apercu(b){const pb=b.list.filter(x=>x.st!=='ok'),m=k=>{const x=b.list.f
   const ini=b.owner.split(' ');const short=ini.length>1&&b.owner!=='Compte démo'?`${ini[0][0]}. ${ini.slice(1).join(' ')}`:b.owner;const city=b.port.split(', ').pop();
   return `<div class="ap" role="dialog" aria-label="Aperçu de ${esc(b.n)}">
     <div class="ap-h"><span class="ap-dot is-${b.st}" aria-hidden="true"></span><p>${esc(b.n)}</p><span class="ap-badge is-${b.st}">${ST[b.st]}</span></div>
-    <div class="ap-i"><div class="ap-r">${img('anchor',16)}<p>${b.sea?'En navigation au large':esc(b.port)}</p></div><div class="ap-r">${img('user',16)}<p>${esc(short)} · ${esc(city)} (3 km du bateau)</p></div></div>
-    <div class="ap-c"><button class="cta cta-a" data-soon="Appeler le client">06 12 48 77 30</button><button class="cta" data-soon="Message">Message</button></div>
+    <div class="ap-i"><div class="ap-r">${img('anchor',16)}<p>${b.sea?'En navigation au large':esc(b.port)}</p></div><div class="ap-r ap-u">${img('user',16)}<p>${esc(short)} · ${esc(city)}</p><button class="ap-ib" data-toast="Appel de ${esc(b.owner)} (démo)" title="Appeler" aria-label="Appeler ${esc(b.owner)}">${apSV('<path d="M5 4H9L11 9L8.5 10.5C9.6 12.7 11.3 14.4 13.5 15.5L15 13L20 15V19C20 20.1 19.1 21 18 21C9.7 20.5 3.5 14.3 3 6C3 4.9 3.9 4 5 4Z"/>','#334155',16)}</button><button class="ap-ib" data-soon="Envoyer un e-mail" title="Envoyer un e-mail" aria-label="Envoyer un e-mail à ${esc(b.owner)}">${apSV('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7L12 13L21 7"/>','#334155',16)}</button></div></div>
     <div class="ap-m">${[0,2].map(r=>`<div class="ap-ml">${meas.slice(r,r+2).map(([l,v])=>`<div class="ap-mm"><p>${l}</p><p>${esc(v)}</p></div>`).join('')}</div>`).join('')}</div>
     <div class="ap-t is-${b.st}">${img('info',16)}<p>${esc(b.todo)}</p></div>
     <div class="ap-d"></div>
@@ -818,3 +817,5 @@ render();
 {const r=render;render=function(){const was=S.cvWas;r();if(was&&!S.sel.keys.length){const d=document.querySelector('.p2d.d2');if(d)d.classList.add('dj-in');}};}
 /* ouverture de la page détail (depuis Insights ou depuis l'onglet Insight de la fiche bateau) : fondu doux */
 {const s=show;show=function(i){const r=s(i);const d=document.querySelector('.p2d.d2');if(d){d.classList.remove('pg-in');void d.offsetWidth;d.classList.add('pg-in');}return r;};}
+/* icône en trait pour l'aperçu (déclarée en fonction pour être prête dès le premier affichage) */
+function apSV(p,c='#64748b',w=18){return `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;}

@@ -655,3 +655,8 @@ body.nav-col .nav-lk{position:absolute;right:2px;top:0}
 .p2d.pg-in{animation:pgIn .45s cubic-bezier(.22,.61,.36,1)}
 @keyframes pgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.p2d.pg-in{animation:none}}
+/* aperçu : appel et e-mail en icônes, comme l'en-tête de la page détail */
+.ap-r.ap-u{align-items:center}
+.ap-ib{width:44px;height:44px;flex:none;display:grid;place-items:center;border:1px solid var(--bl);border-radius:12px;background:#fff;cursor:pointer}
+.ap-ib:hover{border-color:var(--bm)}
+.ap-ib:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
