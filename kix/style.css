@@ -1792,3 +1792,18 @@ html,body{margin:0}
 }
 .kv-leg i.kv-sw.h0{background:var(--kv-s0);border:1px solid var(--line)}.kv-leg i.kv-sw.h3{background:var(--kv-s3)}
 .kv-sil .kv-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* ======================= Kix v8 · Ports et contacts, carte en mode sombre ======================= */
+.kv-cmm{display:inline-flex;align-items:center;gap:8px;margin-left:auto;font-size:12.5px}
+.kv-cmb{display:inline-flex;align-items:center;gap:4px;font-weight:600;color:var(--ink-2);background:var(--line-2);border-radius:999px;padding:2px 9px}
+.kv-cmn{color:var(--ink-3)}
+.kv-cmx{display:inline-flex;align-items:center;gap:4px;font-weight:600;color:var(--orange-ink);background:var(--orange-bg);border-radius:999px;padding:2px 9px}
+.kv-cmwarn,.kv-cmok{display:flex;gap:10px;align-items:flex-start;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45;margin-bottom:4px}
+.kv-cmwarn{background:var(--orange-bg);color:var(--ink)}
+.kv-cmwarn svg{color:var(--orange-ink);flex:none;margin-top:1px}
+.kv-cmwarn b{font-weight:600}
+.kv-cmok{background:var(--green-bg);color:var(--green-ink);align-items:center}
+.kcm-p{transition:border-color .15s,box-shadow .15s}
+.kcm-pt{align-items:center}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .kmap{background:#1d222c}}
+:root[data-theme="dark"] .kmap{background:#1d222c}

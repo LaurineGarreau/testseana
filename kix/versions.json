@@ -1,5 +1,10 @@
 [
   {
+    "v": "v8",
+    "date": "2026-11-17",
+    "t": "Ports et contacts : le nombre de bateaux à chaque port et les ports sans contact signalés ; la carte passe en fond sombre en mode sombre"
+  },
+  {
     "v": "v7",
     "date": "2026-11-17",
     "t": "La carte du parc avec la liste des bateaux à côté, la météo propre à chaque site, la page bateau en deux colonnes sans trou, l’en-tête du bateau allégé"
