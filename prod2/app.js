@@ -802,3 +802,15 @@ window.addEventListener('click',e=>{const t=e.target.closest&&e.target;if(!t||S.
   if(x=t.closest('[data-jp]')){e.stopImmediatePropagation();S.jp=x.dataset.jp;render();document.querySelector(`[data-jp="${S.jp}"]`).focus();return;}
   if(x=t.closest('[data-jg]')){e.stopImmediatePropagation();S.jg=x.dataset.jg;render();document.querySelector(`[data-jg="${S.jg}"]`).focus();return;}},true);
 render();
+
+/* ======================= Courbe d'un capteur : s'ouvre à la place du journal de bord, la page reste en place ======================= */
+S.cvWas=false;
+splitView=function(b){let h=p2detail(b);const a=h.indexOf('<aside class="dj"'),z=h.indexOf('</aside>',a);
+  if(a>=0&&z>0)h=h.slice(0,a)+curvePanel(b)+h.slice(z+8);
+  h=h.replace('<div class="p2d d2">',`<div class="p2d d2 p2s has-cv ${S.sel.wide?'is-wide':''} ${S.cvWas?'':'cv-in'}">`);
+  S.sel.keys.forEach(k=>{h=h.split(`<button class="dr is-`).map((p,i)=>i&&p.includes(`data-sc="${b.i}|${k}"`)&&p.indexOf(`data-sc="${b.i}|${k}"`)<40?p.replace(/^(\w+)"/,'$1 on"'):p).join(`<button class="dr is-`);});
+  return h;};
+/* garder la position de défilement de la liste d'un affichage à l'autre */
+{const r=render;let last=null;render=function(){const l=document.querySelector('.d2-l'),st=l&&last===S.open?l.scrollTop:0;r();
+  const n=document.querySelector('.d2-l');if(n&&st)n.scrollTop=st;last=S.open;S.cvWas=S.open!=null&&S.sel.keys.length>0;};}
+render();
