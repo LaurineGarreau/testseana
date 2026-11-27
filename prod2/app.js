@@ -863,7 +863,7 @@ function jpdf(b){const days=JPER2[S.jp][1],from=new Date(+JNOW-days*864e5);from.
     y-=10;});
   pages.forEach((p,i)=>{ops=p;y=30;text(M,`Seanapps · ${b.n} · données de démonstration`,9,0,MUT);const r=`Page ${i+1} / ${pages.length}`;text(W-M-tw(r,9),r,9,0,MUT);});
   const objs=[],add=s=>{objs.push(s);return objs.length;};
-  add('<< /Type /Catalog /Pages 2 0 R >>');add('');
+  add('<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /DisplayDocTitle true >> >>');add('');
   add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
   const info=add(`<< /Title (${pdfEsc('Journal de bord · '+b.n)}) /Producer (Seanapps prototype) >>`),kids=[];
   pages.forEach(p=>{const st=p.join('\n'),c=add(`<< /Length ${st.length} >>\nstream\n${st}\nendstream`);
@@ -873,9 +873,9 @@ function jpdf(b){const days=JPER2[S.jp][1],from=new Date(+JNOW-days*864e5);from.
   const xr=out.length;out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(p=>String(p).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objs.length+1} /Root 1 0 R /Info ${info} 0 R >>\nstartxref\n${xr}\n%%EOF`;
   return out;}
 function jpdfName(b){const s=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');return `journal-${s(b.n)}-${S.jp}-${s(S.jg)}.pdf`;}
-{const j=jpage;jpage=function(b){return j(b).replace('data-toast="Journal téléchargé (démo)"','data-jpdf aria-label="Télécharger le journal en PDF (période et groupe choisis)"');};}
+{const j=jpage;jpage=function(b){return j(b).replace('data-toast="Journal téléchargé (démo)"','data-jpdf aria-label="Ouvrir le journal en PDF dans un nouvel onglet (période et groupe choisis)"');};}
 window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-jpdf]');if(!t||S.open==null)return;e.stopImmediatePropagation();
   const b=BOATS[S.open],u=URL.createObjectURL(new Blob([pdfBytes(jpdf(b))],{type:'application/pdf'})),a=document.createElement('a');
-  a.href=u;a.download=jpdfName(b);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
-  toast(`Journal téléchargé en PDF · ${JPER2[S.jp][0]} · ${S.jg==='Tous'?'tous les groupes':S.jg}`);},true);
+  const v=window.open(u,'_blank');if(!v){a.href=u;a.download=jpdfName(b);document.body.appendChild(a);a.click();a.remove();}setTimeout(()=>URL.revokeObjectURL(u),60000);
+  toast(`Journal ouvert en PDF · ${JPER2[S.jp][0]} · ${S.jg==='Tous'?'tous les groupes':S.jg}`);},true);
 render();
