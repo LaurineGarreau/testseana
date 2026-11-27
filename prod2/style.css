@@ -739,3 +739,9 @@ body.nav-col .nav-lk{position:absolute;right:2px;top:0}
 .p2d .dj .dj-more2:hover,.p2d .jp-dl:hover{background:#eef5ff}
 /* Badges de tendance (🔒Badges-Master) : 4 × 12 px, rayon 12,5, 14 px */
 .p2d .dr-bd{padding:4px 12px;border-radius:12.5px;font-size:14px;line-height:normal}
+
+/* « +N » : bouton avec infobulle listant les autres capteurs */
+.more{font:inherit;font-size:14px;font-weight:500;color:var(--t2);cursor:pointer}
+.more:hover{border-color:var(--bm);background:#fff}
+.more:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tt .tt-h{font-weight:600}

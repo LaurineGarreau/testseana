@@ -879,3 +879,21 @@ window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('
   const v=window.open(u,'_blank');if(!v){a.href=u;a.download=jpdfName(b);document.body.appendChild(a);a.click();a.remove();}setTimeout(()=>URL.revokeObjectURL(u),60000);
   toast(`Journal ouvert en PDF · ${JPER2[S.jp][0]} · ${S.jg==='Tous'?'tous les groupes':S.jg}`);},true);
 render();
+
+/* ======================= Insights : un picto ouvre la fiche sur le bon capteur, « +N » liste les autres capteurs au survol ======================= */
+const RING2P={moteur:'eh',charge:'batt'};
+function ringKey(k){const d=RING2P[k]||k;return P2FAM.some(f=>f[2].some(s=>s[0]===d))?d:null;}
+function ringState(o){return o.st==='al'?'alerte':o.st==='wa'?'à surveiller':o.st==='mute'?'n’émet plus':o.st==='never'?'jamais reçu':o.st==='off'?'éteint à quai':'OK';}
+{const rb=ringBtn;ringBtn=function(b,o,i){const d=ringKey(o.k);return rb(b,o,i).replace('<button class="sen',`<button data-rk="${o.k}" class="sen`).replace(/aria-label="([^"]*)"/,(m,a)=>`aria-label="${a}. ${d?'Voir ce capteur dans la fiche':'Voir la fiche du bateau'}"`);};}
+{const c0=card;card=function(b){const h=c0(b);let L=rings(b).slice();if(S.cmp){const x=L.find(y=>y.k===S.cmp);if(x){L.splice(L.indexOf(x),1);L.unshift(x);}}
+  const R=L.slice(5);if(!R.length)return h;
+  const lines=[`${R.length} autre${R.length>1?'s':''} capteur${R.length>1?'s':''}`,...R.map(o=>`${SC[o.k][1]} · ${ringState(o)}`),'Cliquer pour voir la fiche du bateau'];
+  return h.replace(/<span class="more"[^>]*>\+\d+<\/span>/,`<button class="more" data-more data-tip="${esc(lines.join('|'))}" aria-label="${esc(lines.slice(0,-1).join(', '))}. Voir la fiche du bateau">+${R.length}</button>`);};}
+{const st=showTip;showTip=function(el){if(!el.classList.contains('more'))return st(el);st(el);
+  const p=el.dataset.tip.split('|');tt.querySelector('.tt-b').innerHTML=p.map((x,i)=>`<p${i===0?' class="tt-h"':''}>${esc(x)}</p>`).join('');
+  const r=el.getBoundingClientRect(),w=tt.getBoundingClientRect();tt.style.top=(r.top-8)+'px';if(w.right>innerWidth-8){tt.style.left=(r.right-w.width-1.5)+'px';tt.classList.add('flip');}};}
+window.addEventListener('click',e=>{const t=e.target.closest&&e.target;if(!t)return;const s=t.closest('[data-rk]'),m=t.closest('[data-more]');if(!s&&!m)return;
+  const c=t.closest('[data-card]');if(!c)return;e.stopImmediatePropagation();e.preventDefault();hideTip();const i=+c.dataset.card;show(i);if(S.open!==i)return;
+  const d=s&&ringKey(s.dataset.rk);if(!d)return;pick(d);
+  const r=document.querySelector(`.d2-l [data-sc$="|${d}"]`);if(r){r.scrollIntoView({block:'center'});r.focus({preventScroll:true});}},true);
+render();
