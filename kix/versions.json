@@ -1,5 +1,10 @@
 [
   {
+    "v": "v4",
+    "date": "2026-11-17",
+    "t": "Capteurs en trois onglets : vue d’ensemble en courbes (sorties de la saison, révisions, batteries, météo, humidité, santé du parc, boîtiers), liste à traiter à part avec « Pourquoi ? », le parc avec la suggestion de l’assistant sous chaque bateau ; compteur « À traiter » en haut de toutes les pages ; page bateau avec silhouette, courbes hors de l’habitude, dernières sorties et bilan de saison"
+  },
+  {
     "v": "v3",
     "date": "2026-11-17",
     "t": "Capteurs en tableau de bord : l’assistant prépare la journée (urgences, tournée par site, questions), à faire maintenant avec la cause probable, où sont le bateau et le client, qui appeler ; à anticiper ; le parc en carte, cartes ou lignes ; ports et contacts sur place"
