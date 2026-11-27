@@ -4207,6 +4207,10 @@ document.title=(PHASE==='prod'?'Prod · ':'Exploratoire · ')+document.title.rep
   const b=l.querySelector('b');if(b)b.textContent=PHASE==='prod'?'Prod':'Exploratoire';
   l.insertAdjacentHTML('afterend',`<div class="seg phase" role="group" aria-label="Phase du prototype">${PHASES.map(([k,t,d])=>`<a href="${phaseHref(k)}" data-phase="${k}" ${PHASE===k?'aria-current="page"':''} title="${d}">${t}</a>`).join('')}</div>`);};}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-phase]');if(!a)return;if(a.dataset.phase===PHASE){e.preventDefault();return;}a.href=phaseHref(a.dataset.phase);},true);
+/* Espace Kix (version de Killian, dossier kix/) à la fin du sélecteur d'espaces */
+const kixHref=()=>verBase()+'kix/index.html'+(PHASE==='prod'?'':location.hash);
+{const rtK=renderTop;renderTop=function(){rtK.apply(this,arguments);const s=document.querySelector('#topbar .phase');if(s&&!s.querySelector('[data-kix]'))s.insertAdjacentHTML('beforeend',`<a href="${kixHref()}" data-kix title="Version de Kix (Killian) : page Capteurs en tableau de bord, survol et actions rapides">Kix</a>`);};}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-kix]');if(a)a.href=kixHref();},true);
 
 document.body.dataset.layout=S.layout;renderTop();render();fbBtn();tourBoot();
 

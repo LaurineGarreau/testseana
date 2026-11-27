@@ -14,6 +14,14 @@ La page d'accueil affiche une double vue : l'app Pro à gauche, l'arborescence S
 - **Prod** ([`prod/`](prod/)) : l’application telle qu’elle est proposée aux clients aujourd’hui (arborescence « Avant ») : menus d’origine, un seul tableau de bord, sans les ajouts exploratoires. C’est la base sur laquelle on ajoutera ce qui doit partir en production.
 - Le bouton « Exploratoire / Prod » de la barre Prototype (engrenage à côté du logo) passe de l’une à l’autre en restant sur le même écran.
 
+## Espace Kix
+
+- **Kix** ([`kix/`](kix/)) : la version de Killian. Elle part de la v25 et avance à côté des autres espaces : page Capteurs en tableau de bord « à faire » (où sont le bateau et le client, qui appeler, contacts par port), survol et actions rapides.
+- On l’ouvre avec « Kix » au bout du sélecteur d’espaces (Exploratoire · Prod · Prod 2 · Kix). Depuis Kix, le choix « Laurine | Kix » en haut à gauche ramène à l’Exploratoire.
+- Ses versions repartent de v1 : copies dans `kix/versions/vN/`, liste dans `kix/versions.json`, étiquettes git `kix-v1`, `kix-v2`… (pour ne pas se mélanger avec les étiquettes `vN` des autres espaces).
+- Données réelles : `node scripts/import-sensor-history.mjs kix` met à jour `kix/real-data.js` (sans argument, le script met à jour celui de la racine).
+- Kix ne modifie que le dossier `kix/` et, ici, le lien « Kix » du sélecteur.
+
 ## Versions
 
 Chaque version importante est conservée dans `versions/vN/` et listée dans `versions.json`. Les petits ajustements (icône, alignement) sont intégrés à la version suivante sans en créer une nouvelle. Le bouton « Versions » en haut de la page permet de les rouvrir.
