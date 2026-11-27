@@ -775,7 +775,7 @@ function jChip(b,k){const t=JTAG[k],x=b.list.find(y=>y.k===k),st=x?x.st:'ok';
   return `<button class="jp-tag" data-sc="${b.i}|${k}" aria-label="Voir la courbe : ${esc(t[1])}"><span class="jp-ti is-${st}">${img(t[2],12)}</span>${t[0]} · <b>${esc(t[1])}</b></button>`;}
 function jpage(b){const days=JPER2[S.jp][1],from=new Date(+JNOW-days*864e5);from.setHours(0,0,0,0);
   const all=jEvents(b).filter(e=>e[1]>=from),items=all.flatMap(e=>[[e[0],e[4]],...e[5].map(c=>[c[0],c[5]])]);
-  const cnt=f=>items.filter(i=>JTAG[i[1]][0]===f).length,inG=k=>S.jg==='Tous'||JTAG[k][0]===S.jg;
+  const by=c=>items.filter(i=>i[0]===c).length,cnt=f=>items.filter(i=>JTAG[i[1]][0]===f).length,inG=k=>S.jg==='Tous'||JTAG[k][0]===S.jg;
   const E=all.filter(e=>inG(e[4])||e[5].some(c=>inG(c[5]))),shown=E.flatMap(e=>[e[4],...e[5].map(c=>c[5])]).filter(inG).length;
   const chip=(attr,v,l,on)=>`<button class="dj-p jp-c ${on?'on':''}" ${attr}="${v}" aria-pressed="${on}">${l}</button>`;
   const per=Object.entries(JPER2).map(([v,[l]])=>chip('data-jp',v,l,S.jp===v)).join('');
@@ -784,17 +784,14 @@ function jpage(b){const days=JPER2[S.jp][1],from=new Date(+JNOW-days*864e5);from
   let last='',list='';
   E.forEach(e=>{const dl=jDay(e[1]);if(dl!==last){list+=`${last?'</ol>':''}<h2 class="jp-d">${dl}</h2><ol class="jp-l">`;last=dl;}
     const cons=e[5].filter(c=>inG(c[5]));
-    list+=`<li class="jp-e ${cons.length?'has-c':''}"><span class="jp-h">${e[1].getHours()} h</span><span class="dj-dot is-${e[0]}" aria-hidden="true"></span><div class="jp-b"><b>${esc(e[2])}</b><p>${esc(e[3])}</p>${jChip(b,e[4])}
-      ${cons.map(c=>`<div class="jp-cs"><small>↳ Conséquence · ${c[1]} · ${c[2].getHours()} h</small><b>${esc(c[3])}</b><p>${esc(c[4])}</p>${jChip(b,c[5])}</div>`).join('')}</div>
-      <button class="jp-v" data-sc="${b.i}|${e[4]}" aria-label="Voir la courbe : ${esc(JTAG[e[4]][1])}">Voir la courbe</button></li>`;});
+    list+=`<li class="jp-e ${cons.length?'has-c':''}"><span class="jp-h">${e[1].getHours()} h</span><span class="dj-dot is-${e[0]}" aria-hidden="true"></span><div class="jp-b"><b>${esc(e[2])}</b><p>${esc(e[3])}</p><div class="jp-r">${jChip(b,e[4])}<button class="jp-v" data-sc="${b.i}|${e[4]}" aria-label="Voir la courbe : ${esc(JTAG[e[4]][1])}">Voir la courbe</button></div>
+      ${cons.map(c=>`<div class="jp-cs"><small>↳ Conséquence · ${c[1]} · ${c[2].getHours()} h</small><b>${esc(c[3])}</b><p>${esc(c[4])}</p>${jChip(b,c[5])}</div>`).join('')}</div></li>`;});
   if(last)list+='</ol>';
-  const by=c=>items.filter(i=>i[0]===c).length;
   return `<div class="p2d jp"><div class="dh2"><button class="d-back" data-jback title="Retour au bateau" aria-label="Retour au bateau">${img('d-chevron-left',16)}</button><h1 class="dh2-t">Journal de bord</h1>
     <span class="jp-sub">${esc(b.n)} · ${esc(b.owner)}</span><span class="d-sp" style="flex:1"></span><button class="jp-dl" data-toast="Journal téléchargé (démo)">Télécharger le journal</button></div>
     <div class="jp-g"><div class="jp-m"><div class="jp-f" role="group" aria-label="Période"><span>Période</span>${per}</div><div class="jp-f" role="group" aria-label="Groupe de capteurs"><span>Groupe</span>${grp}</div>
-    <p class="jp-s">Du ${fd(from)} au ${fd(JNOW)} · ${shown} événement${shown>1?'s':''}, du plus récent au plus ancien</p>
-    ${list||'<p class="jp-s">Aucun événement pour ce groupe sur la période.</p>'}<p class="jp-end">Faites défiler pour charger les événements plus anciens</p></div>
-    <aside class="jp-sum" aria-label="Résumé"><h2>Sur ces ${JPER2[S.jp][0]}</h2><ul>${[['al','Alertes'],['wa','À surveiller'],['blue','Positifs'],['gray','Neutres']].map(([c,l])=>`<li><span class="dj-dot is-${c}" aria-hidden="true"></span>${l}<b>${by(c)}</b></li>`).join('')}</ul></aside></div></div>`;}
+    <div class="jp-sl"><p class="jp-s">Du ${fd(from)} au ${fd(JNOW)} · ${shown} événement${shown>1?'s':''}</p><ul class="jp-k" aria-label="Résumé sur ${JPER2[S.jp][0]}">${[['al','alerte','alertes'],['wa','à surveiller','à surveiller'],['blue','positif','positifs'],['gray','neutre','neutres']].map(([c,l1,l2])=>{const n=by(c);return `<li><span class="dj-dot is-${c}" aria-hidden="true"></span>${n} ${n>1?l2:l1}</li>`;}).join('')}</ul></div>
+    ${list||'<p class="jp-s">Aucun événement pour ce groupe sur la période.</p>'}<p class="jp-end">Faites défiler pour charger les événements plus anciens</p></div></div></div>`;}
 {const r=render;render=function(){if(S.open!=null&&BOATS[S.open]&&S.jfull===S.open){document.getElementById('page').innerHTML=jpage(BOATS[S.open]);return;}r();};}
 {const p=pick;pick=function(k){S.jfull=null;return p(k);};}
 {const s=show;show=function(i){S.jfull=null;return s(i);};}

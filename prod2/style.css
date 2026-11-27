@@ -619,3 +619,19 @@ body.nav-col .nav-lk{position:absolute;right:2px;top:0}
 @media (max-width:1100px){.p2d .jp-g{grid-template-columns:1fr}.p2d .jp-sum{position:static;margin-top:0;order:-1}}
 @media (max-width:700px){.p2d .jp-e{grid-template-columns:40px 18px minmax(0,1fr)}.p2d .jp-v{grid-column:3;justify-self:start;margin-top:8px}.p2d .jp-e.has-c::before{left:60px}}
 .p2d.jp .dh2{border-bottom:0;padding-bottom:0}
+/* Journal complet : une carte par événement, résumé sur la ligne du sous-titre */
+.p2d .jp-g{grid-template-columns:minmax(0,1fr)}
+.p2d .jp-sl{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 24px;margin:16px 0 4px}
+.p2d .jp-sl .jp-s{margin:0}
+.p2d .jp-k{display:flex;flex-wrap:wrap;gap:6px 20px;list-style:none;margin:0;padding:0}
+.p2d .jp-k li{position:relative;padding-left:14px;font-size:14px;color:var(--t1)}
+.p2d .jp-k .dj-dot{width:8px;height:8px;top:6px}
+.p2d .jp-e{grid-template-columns:48px 18px minmax(0,1fr);padding:4px 0 12px}
+.p2d .jp-e .dj-dot{top:16px}
+.p2d .jp-h{padding-top:12px}
+.p2d .jp-e.has-c::before{top:34px;bottom:12px}
+.p2d .jp-b{gap:8px;padding:14px 14px 12px;border:1px solid var(--bl);border-radius:8px;background:#f1f5f9}
+.p2d .jp-r{align-self:stretch;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.p2d .jp-v{background:#f8fafc;border-color:var(--bl)}
+.p2d .jp-cs{gap:6px;margin-top:4px;padding:12px;border-left:2px solid var(--bm);border-radius:4px;background:#fff}
+@media (max-width:700px){.p2d .jp-e{grid-template-columns:40px 18px minmax(0,1fr)}.p2d .jp-v{grid-column:auto;margin-top:0}}
