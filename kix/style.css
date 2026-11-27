@@ -1759,3 +1759,36 @@ html,body{margin:0}
   .kv-iq{margin-left:auto}
 }
 @media (max-width:640px){.kv-ib{width:28px;height:28px}.kv-ita .btn-ghost{padding:5px 8px;font-size:13px}.kv-ita .kv-why{padding:4px 5px;font-size:12.5px}}
+
+/* ======================= Kix v7 · Carte avec liste, page bateau en deux colonnes, en-tête sans cadre dans le cadre ======================= */
+.kv-mapsplit{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:12px;align-items:start}
+.kv-maplist{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;background:var(--panel);max-height:512px;min-width:0;overflow:hidden}
+.kv-mlh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line-2);font-size:13px}
+.kv-mlh .muted{font-size:12px}
+.kv-mlb{overflow-y:auto;display:flex;flex-direction:column}
+.kv-mlr{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;color:var(--ink);background:none;border:0;border-top:1px solid var(--line-2);padding:10px 14px;cursor:pointer}
+.kv-mlr:first-child{border-top:0}
+.kv-mlr:hover{background:color-mix(in srgb,var(--line-2) 55%,var(--panel))}
+.kv-mlr>i{width:9px;height:9px;border-radius:50%;flex:none;background:var(--kv-mid)}
+.kv-mlr>i.s-crit{background:var(--kv-crit)}.kv-mlr>i.s-warn{background:var(--kv-warn)}.kv-mlr>i.s-ok{background:var(--kv-good)}
+.kv-mln{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.kv-mln b{font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kv-mln small{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--ink-3);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.kv-mln .kv-chip{max-width:100%}
+.kv-mlr>svg{color:var(--ink-3);flex:none}
+
+/* Page bateau : deux colonnes qui se remplissent chacune (plus de trou sous la silhouette) */
+.kv-bcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start;margin-bottom:12px}
+.kv-bcol{display:flex;flex-direction:column;gap:12px;min-width:0}
+.kv-facts{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.kbhead .kv-list{border:0;box-shadow:none;border-radius:0;margin:0 -16px -14px;border-top:1px solid var(--line-2);background:transparent}
+.kbhead .kv-it{padding-left:16px;padding-right:16px}
+@media (max-width:1100px){
+  .kv-mapsplit{grid-template-columns:minmax(0,1fr)}
+  .kv-maplist{max-height:340px}
+  .kv-bcols{display:flex;flex-direction:column}
+  .kv-bcol{display:contents}
+  .kv-sil{order:1}.kv-bands{order:2}.kv-jrb{order:3}.kv-bil{order:4}
+}
+.kv-leg i.kv-sw.h0{background:var(--kv-s0);border:1px solid var(--line)}.kv-leg i.kv-sw.h3{background:var(--kv-s3)}
+.kv-sil .kv-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
