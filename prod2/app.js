@@ -897,3 +897,16 @@ window.addEventListener('click',e=>{const t=e.target.closest&&e.target;if(!t)ret
   const d=s&&ringKey(s.dataset.rk);if(!d)return;pick(d);
   const r=document.querySelector(`.d2-l [data-sc$="|${d}"]`);if(r){r.scrollIntoView({block:'center'});r.focus({preventScroll:true});}},true);
 render();
+
+/* ======================= Insights (maquette) : champ « Rechercher un bateau, un client… » en haut à droite ======================= */
+S.q='';
+const qNorm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+function qApply(){const q=qNorm(S.q),g=document.querySelector('.grille');if(!g)return;let n=0;
+  g.querySelectorAll('.card[data-card]').forEach(c=>{const b=BOATS[+c.dataset.card],ok=!q||[b.n,b.owner,b.port,b.model].some(v=>qNorm(v).includes(q));c.hidden=!ok;if(ok)n++;});
+  let v=document.querySelector('.q-vide');if(!n&&q){if(!v){v=document.createElement('p');v.className='vide q-vide';g.after(v);}v.textContent=`Aucun bateau ni client pour « ${S.q} ».`;}else if(v)v.remove();
+  const live=document.querySelector('.q-live');if(live)live.textContent=q?`${n} bateau${n>1?'x':''} trouvé${n>1?'s':''}`:'';}
+{const r=render;render=function(){r();const t=document.querySelector('#page .titre');if(S.open!=null||!t||!document.querySelector('#page .grille')||t.querySelector('.srch'))return;
+  t.insertAdjacentHTML('beforeend',`<label class="srch"><span class="sr">Rechercher un bateau, un client</span>${apSV('<circle cx="11" cy="11" r="7"/><path d="M20 20L16.5 16.5"/>','#64748b',20)}<input type="search" data-q placeholder="Rechercher un bateau, un client…" value="${esc(S.q)}" autocomplete="off"></label><span class="sr q-live" aria-live="polite"></span>`);
+  qApply();};}
+document.addEventListener('input',e=>{if(!e.target.matches||!e.target.matches('[data-q]'))return;S.q=e.target.value;qApply();});
+render();
